@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <title>XS</title>
+    <style>
+      /* JS/CSS が届く前から画面は黒で覆う（白い一瞬を見せない）。 */
+      html,
+      body {
+        background: #000;
+      }
+      /* React 起動前の素のスプラッシュ。 */
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #boot-splash img {
+        display: block;
+        width: 176px;
+        max-width: 55vw;
+        height: auto;
+        animation: boot-splash-logo-in 0.45s ease-out;
+      }
+      @keyframes boot-splash-logo-in {
+        from {
+          opacity: 0;
+          transform: scale(0.86);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash img {
+          animation: none;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-rQjN6mPa.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-6gJ9Kqgb.css">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+  </head>
+  <body>
+    <div data-generated-space-root=""></div>
+    <div id="boot-splash" aria-hidden="true">
+      <img src="./splash-logo.png" alt="" />
+    </div>
+    <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); }); }</script>
+  </body>
+</html>
