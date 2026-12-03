@@ -1,4 +1,4 @@
-# XS Companion かんたん更新スクリプト
+﻿# XS Companion かんたん更新スクリプト
 #
 # 使い方:
 #   update-extension.bat をダブルクリックする（このファイルと
