@@ -1,18 +1,17 @@
-﻿# XS Companion かんたん更新スクリプト
+# XS Companion easy update script (ASCII only, to avoid encoding issues)
 #
-# 使い方:
-#   update-extension.bat をダブルクリックする（このファイルと
-#   同じ場所に置くこと）。スクリプトを置いたフォルダの中に
-#   xs-companion フォルダが作られ、常に最新版に入れ替わる。
-#   初回だけ、Chrome の拡張機能画面で xs-companion フォルダを
-#   「パッケージ化されていない拡張機能を読み込む」で指定する。
-#   2回目以降は、このスクリプトを実行してから拡張機能画面で
-#   再読み込みを押す（または Chrome を再起動する）だけ。
+# Usage:
+#   Double-click update-extension.bat (keep it next to this file).
+#   The extension folder "xs-companion" is created next to this script
+#   and always replaced with the latest version.
+#   First time only: in Chrome's extensions page, load the xs-companion
+#   folder via "Load unpacked". After that: run this script, then press
+#   the reload button on the extensions page (or restart Chrome).
 #
-# 動作:
-#   公開先の latest.json を見て最新版の zip を取り、ダウンロードと
-#   展開が成功した時だけ xs-companion の中身を丸ごと入れ替える。
-#   失敗した場合は今のフォルダには触らない。
+# Behavior:
+#   Reads latest.json from the publish site, downloads the zip, and only
+#   replaces the xs-companion folder after a successful download and
+#   extraction. On failure the current folder is left untouched.
 
 $ErrorActionPreference = 'Stop'
 $base = 'https://4423ai.github.io/xs-web/extension/'
@@ -20,7 +19,7 @@ $target = Join-Path $PSScriptRoot 'xs-companion'
 
 try {
     $latest = Invoke-RestMethod ($base + 'latest.json')
-    Write-Host "最新版: $($latest.version)"
+    Write-Host "Latest version: $($latest.version)"
 
     $tmp = Join-Path $env:TEMP ('xs-ext-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tmp | Out-Null
@@ -30,7 +29,7 @@ try {
         Expand-Archive $zipPath (Join-Path $tmp 'out')
         $src = Join-Path $tmp 'out\extension'
         if (-not (Test-Path (Join-Path $src 'manifest.json'))) {
-            throw 'ダウンロードしたファイルの内容が正しくありませんでした。'
+            throw 'Downloaded file looks wrong.'
         }
         if (Test-Path $target) {
             Remove-Item $target -Recurse -Force
@@ -41,9 +40,9 @@ try {
         Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
     }
 
-    Write-Host "XS Companion を $($latest.version) に更新しました: $target"
-    Write-Host 'Chrome の拡張機能画面で再読み込みを押すか、Chrome を再起動してください。'
+    Write-Host "Updated XS Companion to $($latest.version): $target"
+    Write-Host 'Now press reload on the Chrome extensions page, or restart Chrome.'
 }
 catch {
-    Write-Host "更新できませんでした: $($_.Exception.Message)"
+    Write-Host "Update failed: $($_.Exception.Message)"
 }
