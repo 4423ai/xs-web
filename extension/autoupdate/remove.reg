@@ -1,0 +1,10 @@
+Windows Registry Editor Version 5.00
+
+; XS Companion - remove the force-install policy written by setup.reg
+; Deletes only the value "1" that setup.reg wrote (other entries, if
+; any, are left untouched). After merging this file, restart Chrome
+; completely; the extension then stays installed but can be removed
+; or disabled normally from chrome://extensions.
+
+[HKEY_CURRENT_USER\Software\Policies\Google\Chrome\ExtensionInstallForcelist]
+"1"=-

@@ -1,0 +1,10 @@
+Windows Registry Editor Version 5.00
+
+; XS Companion - Chrome policy: force-install + self-hosted auto-update
+; Extension ID : cnbhoppjdeejhijbgdfjpeailofnjgae
+; Value format : "<extension ID>;<update manifest URL>"
+; Policy used  : ExtensionInstallForcelist (HKCU, no admin rights needed)
+; After merging this file, restart Chrome completely.
+
+[HKEY_CURRENT_USER\Software\Policies\Google\Chrome\ExtensionInstallForcelist]
+"1"="cnbhoppjdeejhijbgdfjpeailofnjgae;https://4423ai.github.io/xs-web/extension/updates.xml"
