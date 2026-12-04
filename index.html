@@ -46,8 +46,8 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-gj5a8nou.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BmspvugW.css">
+    <script type="module" crossorigin src="./assets/index-DJdMtgLI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C2fj1Kwn.css">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icon-192.png">
   </head>
@@ -56,6 +56,50 @@
     <div id="boot-splash" aria-hidden="true">
       <img src="./splash-logo.png" alt="" />
     </div>
+    <script>
+      // テーマの先行適用: React が起きる前に保存済みのテーマを
+      // <html data-theme> へ付け、ライトを選んでいる場合に起動
+      // スプラッシュや地の色が一瞬暗くならないようにする。
+      // 解決規則は src/themeCore.ts と揃える（初期値はダーク、
+      // 「システム」は OS の配色へ追随）。本体側の適用と追随は
+      // src/theme.ts が引き継ぐ。読めなければ従来どおり黒で
+      // 起動する。
+      (function () {
+        try {
+          var setting = "dark";
+          var raw = localStorage.getItem("x-album-settings-v1");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (
+              parsed &&
+              (parsed.theme === "light" ||
+                parsed.theme === "dark" ||
+                parsed.theme === "system")
+            ) {
+              setting = parsed.theme;
+            }
+          }
+          var resolved = setting;
+          if (setting === "system") {
+            resolved = window.matchMedia("(prefers-color-scheme: light)")
+              .matches
+              ? "light"
+              : "dark";
+          }
+          document.documentElement.dataset.theme = resolved;
+          if (resolved === "light") {
+            document.documentElement.style.background = "#ffffff";
+            if (document.body) document.body.style.background = "#ffffff";
+            var splash = document.getElementById("boot-splash");
+            if (splash) splash.style.background = "#ffffff";
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", "#ffffff");
+          }
+        } catch (e) {
+          /* 失敗しても起動は続ける */
+        }
+      })();
+    </script>
     <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {}); }); }</script>
   </body>
 </html>
