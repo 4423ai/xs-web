@@ -1,9 +1,9 @@
 {
-  "bundle_version": 510,
-  "bundle_file": "xs-bundle-510.zip",
-  "sha256": "7a956b5e691c12d968f2ff35eb803785efabb6c81640c0cf6f01267858c744f6",
-  "size": 412664,
+  "bundle_version": 511,
+  "bundle_file": "xs-bundle-511.zip",
+  "sha256": "b80f3a1a4f1f1fc747811baf5688b5c4c1e6029ebad7c9b69147d3f69225f723",
+  "size": 412869,
   "compat_min": 1,
   "compat_max": null,
-  "built_at": "2026-12-07T07:28:36+09:00"
+  "built_at": "2026-12-07T07:46:26+09:00"
 }
