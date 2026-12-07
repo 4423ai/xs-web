@@ -1,6 +1,12 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>SATORI core — 機能確認ページ (無装飾)</title>
+<style>
+  /* カードの画像置き場は高さを固定する (画像サイズでボタン位置がずれないように)。
+     画像は枠に収まる範囲で表示し、読み込み中・失敗時の表示も同じ枠の中に収める。 */
+  .card-frame { height: 60vh; }
+  .card-frame .card-img { max-width: 100%; max-height: 100%; }
+</style>
 <h1>SATORI 核 機能確認</h1>
 <p>ジャンルのタグを1つ入れてください（例: cat_ears）。Danbooruから候補を取り、調査デッキ→本検索→通常デッキまで通します。見た目は作り込んでいません。</p>
 <input id="tag" value="cat_ears"> <button id="start">調査デッキを作る</button>
@@ -1290,8 +1296,8 @@ function clearCardImage() {
 function cardImageHtml(item) {
   const full = (item.media_urls || [])[0] || '';
   const thumb = item.thumbnail || full;
-  if (!thumb) return '<p>画像を表示できませんでした（画像URLがありません）</p>';
-  return `<span class="card-img-slot" data-thumb="${escAttr(thumb)}" data-full="${escAttr(full)}">画像を読み込み中…</span>`;
+  if (!thumb) return '<div class="card-frame"><p>画像を表示できませんでした（画像URLがありません）</p></div>';
+  return `<div class="card-frame"><span class="card-img-slot" data-thumb="${escAttr(thumb)}" data-full="${escAttr(full)}">画像を読み込み中…</span></div>`;
 }
 async function loadCardImage() {
   const slot = stage.querySelector('.card-img-slot');
