@@ -261,7 +261,7 @@
   "common": {
    "edgeGesturePx": 24,
    "searchFieldHeightPx": 44,
-   "tabBarHeightPx": 49
+   "tabBarHeightPx": 55
   },
   "deck": {
    "searchAutoApplyMs": 600
