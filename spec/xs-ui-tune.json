@@ -1,0 +1,286 @@
+{
+ "exclusions": {
+  "authors": [],
+  "words": []
+ },
+ "exportedAt": "2026-12-07T00:00:00.000Z",
+ "format": "xs-ui-tune",
+ "genreAliases": {
+  "おもらし": [
+   "omorashi"
+  ],
+  "ふたなり": [
+   "futanari"
+  ],
+  "ぶっかけ": [
+   "bukkake"
+  ],
+  "アンドロイド": [
+   "android"
+  ],
+  "エルフ": [
+   "elf"
+  ],
+  "グロ": [
+   "guro"
+  ],
+  "ケモノ": [
+   "kemono",
+   "furry"
+  ],
+  "コスプレ": [
+   "cosplay"
+  ],
+  "サキュバス": [
+   "succubus"
+  ],
+  "ショタ": [
+   "shota"
+  ],
+  "スカトロ": [
+   "scat"
+  ],
+  "スク水": [
+   "sukumizu",
+   "school swimsuit"
+  ],
+  "スパンキング": [
+   "spanking"
+  ],
+  "セーラー服": [
+   "sailor uniform"
+  ],
+  "ダークエルフ": [
+   "dark elf"
+  ],
+  "チャイナドレス": [
+   "qipao",
+   "china dress"
+  ],
+  "ナース": [
+   "nurse"
+  ],
+  "ニーハイ": [
+   "thigh highs",
+   "knee highs"
+  ],
+  "バニー": [
+   "bunny girl",
+   "bunnysuit"
+  ],
+  "パイズリ": [
+   "paizuri",
+   "titjob"
+  ],
+  "パンチラ": [
+   "panchira",
+   "panty shot"
+  ],
+  "ビキニ": [
+   "bikini"
+  ],
+  "フェラ": [
+   "fellatio",
+   "blowjob"
+  ],
+  "メイド": [
+   "maid"
+  ],
+  "メスガキ": [
+   "mesugaki"
+  ],
+  "モンスター娘": [
+   "monster girl"
+  ],
+  "リョナ": [
+   "ryona"
+  ],
+  "ロリ": [
+   "loli"
+  ],
+  "下着": [
+   "lingerie"
+  ],
+  "中出し": [
+   "creampie"
+  ],
+  "丸呑み": [
+   "vore"
+  ],
+  "人妻": [
+   "milf",
+   "married woman"
+  ],
+  "人格崩壊": [
+   "personality breakdown",
+   "mind break"
+  ],
+  "人格排泄": [
+   "personality excretion"
+  ],
+  "催眠": [
+   "hypnosis"
+  ],
+  "入れ替わり": [
+   "body swap"
+  ],
+  "制服": [
+   "uniform"
+  ],
+  "変身": [
+   "transformation"
+  ],
+  "太もも": [
+   "thighs"
+  ],
+  "女体化": [
+   "feminization",
+   "gender bender"
+  ],
+  "妊娠": [
+   "pregnancy"
+  ],
+  "寝取られ": [
+   "netorare",
+   "NTR"
+  ],
+  "寝取り": [
+   "netori"
+  ],
+  "巨大娘": [
+   "giantess"
+  ],
+  "巫女": [
+   "miko",
+   "shrine maiden"
+  ],
+  "悪堕ち": [
+   "corruption",
+   "fallen heroine"
+  ],
+  "憑依": [
+   "possession"
+  ],
+  "手コキ": [
+   "handjob"
+  ],
+  "拘束": [
+   "bondage",
+   "restraint"
+  ],
+  "搾乳": [
+   "lactation",
+   "milking"
+  ],
+  "放尿": [
+   "urination"
+  ],
+  "敗北": [
+   "defeat"
+  ],
+  "時間停止": [
+   "time stop"
+  ],
+  "母乳": [
+   "lactation",
+   "breast milk"
+  ],
+  "水着": [
+   "swimsuit"
+  ],
+  "洗脳": [
+   "brainwashing",
+   "mind control"
+  ],
+  "淫魔": [
+   "succubus"
+  ],
+  "熟女": [
+   "milf",
+   "mature woman"
+  ],
+  "猫耳": [
+   "nekomimi",
+   "cat ears"
+  ],
+  "獣人": [
+   "furry"
+  ],
+  "獣耳": [
+   "kemonomimi",
+   "animal ears"
+  ],
+  "男の娘": [
+   "femboy",
+   "otoko no ko"
+  ],
+  "百合": [
+   "yuri"
+  ],
+  "石化": [
+   "petrification"
+  ],
+  "精神崩壊": [
+   "mind break"
+  ],
+  "絶対領域": [
+   "zettai ryouiki",
+   "absolute territory"
+  ],
+  "緊縛": [
+   "shibari",
+   "bondage"
+  ],
+  "脇フェチ": [
+   "armpit fetish"
+  ],
+  "触手": [
+   "tentacle"
+  ],
+  "足コキ": [
+   "footjob"
+  ],
+  "足フェチ": [
+   "foot fetish"
+  ],
+  "近親相姦": [
+   "incest"
+  ],
+  "顔射": [
+   "facial"
+  ],
+  "魔法少女": [
+   "magical girl"
+  ],
+  "魔物娘": [
+   "monster girl"
+  ]
+ },
+ "settings": {},
+ "tuning": {
+  "common": {
+   "edgeGesturePx": 24,
+   "searchFieldHeightPx": 44,
+   "tabBarHeightPx": 49
+  },
+  "deck": {
+   "searchAutoApplyMs": 600
+  },
+  "gallery": {
+   "gapPx": 8,
+   "previewSideMarginPct": 3
+  },
+  "viewer": {
+   "armHoldMs": 350,
+   "sortSwipeCommitPx": 110,
+   "sortSwipeLockPx": 14,
+   "sortSwipeStampPx": 90
+  },
+  "waiting": {
+   "dustCount": 60,
+   "ringCount": 210,
+   "searchSpeedFactor": 2.2
+  }
+ },
+ "version": 1
+}
