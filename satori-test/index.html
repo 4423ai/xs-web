@@ -663,12 +663,12 @@ class DanbooruAdapter {
     this.requestLog.push({ url: path, at: new Date().toISOString(), status: res.status, rateLimitHeaders: headers });
     if (res.status === 429 || res.status >= 500) {
       const err = new Error(`danbooru stopped: HTTP ${res.status} at ${path}`);
-      err.status = res.status; err.partialStop = true;
+      err.status = res.status; err.partialStop = true; err.rateSignal = true; // 制限・警告の合図: 即停止の対象
       throw err;
     }
     if (!res.ok) {
       const err = new Error(`danbooru HTTP ${res.status} at ${path}`);
-      err.status = res.status; err.partialStop = true;
+      err.status = res.status; err.partialStop = true; err.rateSignal = false; // クエリ側の誤り等: その検索だけの問題
       throw err;
     }
     const data = await res.json();
@@ -688,11 +688,13 @@ class DanbooruAdapter {
    * 共通指定を受ける: { core: string[], related: string[], exclude: string[],
    *                      limit, order, dateFrom, dateTo, stage, loose }
    * 核+関連が2タグを超える場合は [核, 関連1つ] 等に分割して合体し重複を除く。
-   * @returns {Promise<{items: object[], stopped: null|{reason: string, status?: number}, requests: number}>}
+   * 除外タグはクエリには決して入れない (後段フィルタ専用)。理由は下記の枠計算を参照。
+   * @returns {Promise<{items: object[], stopped: null|{reason: string, status?: number},
+   *                     requests: number, queryErrors: object[], metaDropped: string[]}>}
    */
   async search(spec) {
     const leftStop = this._leftStop();
-    if (leftStop) return { items: [], stopped: leftStop, requests: 0 }; // 離れた土地: 取得自体を行わない
+    if (leftStop) return { items: [], stopped: leftStop, requests: 0, queryErrors: [], metaDropped: [] }; // 離れた土地: 取得自体を行わない
     const { core = [], related = [], exclude = [], limit = 20, stage = 'core', loose = false } = spec;
     const wanted = [...core, ...related];
     const chunks = [];
@@ -702,13 +704,32 @@ class DanbooruAdapter {
       for (const extra of wanted.slice(1)) chunks.push([wanted[0], extra]);
       if (core.length > 1) chunks.push(core.slice(0, ANON_TAG_LIMIT));
     }
-    const seen = new Map(); let stopped = null; let requests = 0;
+    // 匿名上限の「枠」はタグだけでなくメタタグ (order: / date:) も1つずつ使う (実測 2026-12-07:
+    // `cat_ears order:score` は 200、`cat_ears 1girl order:score` と `cat_ears -bed order:score` は
+    // HTTP 422)。以前の組み立ては、核だけの検索で空いた枠に除外タグを1つ入れてしまい、
+    // 除外があるだけで本検索のコア検索が 422 で即死していた (実地の取得0件の原因)。
+    // 対策: クエリに入れるのは wanted のチャンクだけ。除外は後段フィルタ専用にする。
+    // メタタグは、チャンクで枠が埋まっている場合は落として探し、落とした事実を metaDropped に残す。
+    const metaDropped = [];
+    const pathFor = (chunk) => {
+      const qs = { ...spec };
+      let room = ANON_TAG_LIMIT - chunk.length;
+      const drop = (what) => { if (!metaDropped.includes(what)) metaDropped.push(what); };
+      if (qs.dateFrom || qs.dateTo) {
+        if (room >= 1) room -= 1;
+        else { qs.dateFrom = undefined; qs.dateTo = undefined; drop('date-range'); }
+      }
+      if (qs.order && qs.order !== 'newest') {
+        if (room >= 1) room -= 1;
+        else { const was = qs.order; qs.order = 'newest'; drop(`order:${was}`); }
+      }
+      return this._postPath(chunk, qs);
+    };
+    const seen = new Map(); let stopped = null; let requests = 0; const queryErrors = [];
     for (const chunk of chunks) {
-      const tags = [...chunk, ...exclude.map((t) => `-${t}`)].slice(0, ANON_TAG_LIMIT + exclude.length);
-      // 除外タグも組み合わせ数に数えられるため、核+除外で上限を超える場合は核を優先し除外は後段フィルタにする
-      const queryTags = tags.slice(0, ANON_TAG_LIMIT);
+      const queryTags = chunk; // 除外タグは入れない
       try {
-        const { data } = await this._get(this._postPath(queryTags, spec));
+        const { data } = await this._get(pathFor(queryTags));
         requests++;
         for (const raw of data || []) {
           if (exclude.some((t) => splitWords(raw.tag_string_general).includes(t))) continue; // 後段フィルタ
@@ -718,12 +739,15 @@ class DanbooruAdapter {
           if (!seen.has(item.source_id)) seen.set(item.source_id, item);
         }
       } catch (e) {
-        stopped = { reason: e.message, status: e.status }; // 即停止。集まった分は返す
-        break;
+        // 制限・警告の合図 (429/5xx) と、状態の分からない失敗は即停止し、集まった分を返す。
+        // それ以外の HTTP エラー (422 等のクエリ側の問題) はそのチャンクだけの失敗として記録し、
+        // 残りのチャンクは続ける (1つの検索の誤りで全体を0件にしない)。
+        if (e.rateSignal || e.status === undefined) { stopped = { reason: e.message, status: e.status }; break; }
+        queryErrors.push({ reason: e.message, status: e.status, query: queryTags.join(' ') });
       }
       if (seen.size >= limit) break;
     }
-    return { items: [...seen.values()].slice(0, limit), stopped, requests };
+    return { items: [...seen.values()].slice(0, limit), stopped, requests, queryErrors, metaDropped };
   }
 
   /** 調べているジャンルのタグについてだけ alias / implication を地図へ取り込む (全体は取らない)。 */
@@ -1012,9 +1036,17 @@ function summariseResearch(personal, profile, deckCards) {
   const rejected = [...tagNo.keys()].filter((t) => (tagNo.get(t) || 0) > (tagYes.get(t) || 0));
   const ambiguous = [...tagUnknown.keys()];
   const lowConfidence = answers.length < 10;
+  // 除外への格上げは慎重にする: 「いいえ」は画像1枚への答えであり、その画像に付いていた
+  // だけの偶然のタグ (実測では1枚の no から 9〜36 個、3枚で 87 個) まで強い除外
+  // (取得後のハードフィルタ) にすると、本検索の候補を根こそぎ落としかねない。
+  // 2枚以上の no 画像に繰り返し現れたタグだけを除外候補にし、1枚だけのものは
+  // 要約の「違った要素」には残しつつ、除外には入れず heldBackExclude に明示する。
+  const strongRejected = rejected.filter((t) => (tagNo.get(t) || 0) >= 2);
+  const heldBackExclude = rejected.filter((t) => (tagNo.get(t) || 0) < 2);
   const proposal = {
     addRelated: confirmed.filter((t) => !profile.coreTags.includes(t) && !profile.relatedTags.includes(t)),
-    addExclude: rejected.filter((t) => !profile.excludeTags.includes(t)),
+    addExclude: strongRejected.filter((t) => !profile.excludeTags.includes(t)),
+    heldBackExclude,
     note: lowConfidence ? 'めくった数が少ないため、確かさは低め' : '',
   };
   return {
@@ -1178,7 +1210,7 @@ class SatoriCore {
   /** 本検索: expand -> adapter per stage -> noise stage 1 -> score/rank. */
   async mainSearch(profile, roomId = 'default', opts = {}) {
     const specs = expandSearch(profile, this.map);
-    const byKey = new Map(); const stops = [];
+    const byKey = new Map(); const stops = []; const specErrors = [];
     for (const spec of specs) {
       let coreTags = spec.core;
       if (spec.adjacentGenreId) {
@@ -1188,6 +1220,9 @@ class SatoriCore {
       }
       const r = await this.adapter.search({ ...spec, core: coreTags, exclude: profile.excludeTags, limit: opts.limit || 20 });
       for (const it of r.items) if (!byKey.has(keyOf(it))) byKey.set(keyOf(it), it);
+      // クエリ側の失敗 (422 等) はその段階だけの失敗として記録し、次の段階へ進む。
+      // 止めるのは制限・警告の合図 (アダプタ側で stopped になるもの) のときだけ。
+      if (r.queryErrors?.length) specErrors.push(...r.queryErrors.map((q) => ({ stage: spec.stage, ...q })));
       if (r.stopped) { stops.push(r.stopped); break; } // 合図が出たら止める
     }
     const all = [...byKey.values()];
@@ -1195,7 +1230,7 @@ class SatoriCore {
     if (all.length) this.map.learnCooccurrence(all.map((i) => i.tags));
     const noise = noiseStage(all, profile, opts);
     const ranked = rankCandidates(noise.kept, profile, this.map, this.personal, { roomId, seed: opts.seed ?? 1 });
-    return { ...ranked, noise, stopped: stops.length ? stops : null, totalFetched: all.length };
+    return { ...ranked, noise, stopped: stops.length ? stops : null, specErrors: specErrors.length ? specErrors : null, totalFetched: all.length };
   }
 }
 
@@ -1242,29 +1277,52 @@ document.getElementById('land-return').onclick = () => {
 let profile = null, deck = [], idx = 0;
 
 // カード画像の表示まわり（調査デッキ・通常デッキ共通）。
-// まずサムネイルを referrerpolicy="no-referrer" で読み、失敗したら大きい画像URL
-// (media_urls の先頭) へ自動で切り替える。それも失敗したら、壊れた画像アイコンの
-// まま放置せず、文と「画像URLを開く」リンク（新しいタブ）を出す。
+// 通常の <img src> 埋め込みはブラウザ環境によって失敗することがあるため、
+// fetch で画像の中身を取りに行き、Blob URL にしてから表示する（CDN は CORS を許可している）。
+// サムネイルで失敗したら大きい画像URL (media_urls の先頭) で再試行し、それも失敗したら
+// 文と「画像URLを開く」リンク（新しいタブ）を出す。Blob URL は表示中のカードの分だけを
+// 保持し、カードを離れるときに破棄する (revokeObjectURL)。
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+let cardBlobUrl = null;
+function clearCardImage() {
+  if (cardBlobUrl) { URL.revokeObjectURL(cardBlobUrl); cardBlobUrl = null; }
+}
 function cardImageHtml(item) {
   const full = (item.media_urls || [])[0] || '';
   const thumb = item.thumbnail || full;
   if (!thumb) return '<p>画像を表示できませんでした（画像URLがありません）</p>';
-  return `<img class="card-img" src="${escAttr(thumb)}" data-full="${escAttr(full)}" referrerpolicy="no-referrer" alt="">`;
+  return `<span class="card-img-slot" data-thumb="${escAttr(thumb)}" data-full="${escAttr(full)}">画像を読み込み中…</span>`;
 }
-function wireCardImage() {
-  const img = stage.querySelector('img.card-img');
-  if (!img) return;
-  const onFail = () => {
-    const full = img.dataset.full || '';
-    if (full && img.src !== full) { img.src = full; return; } // 大きい画像で再試行
-    const url = full || img.getAttribute('src') || '';
+async function loadCardImage() {
+  const slot = stage.querySelector('.card-img-slot');
+  if (!slot) return;
+  const showFallback = (url) => {
     const span = document.createElement('span');
     span.innerHTML = '画像を表示できませんでした' + (url ? `: <a href="${escAttr(url)}" target="_blank" rel="noopener">画像URLを開く</a>` : '');
-    img.replaceWith(span);
+    slot.replaceWith(span);
   };
-  img.addEventListener('error', onFail);
-  if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) onFail(); // 既に失敗済みの場合
+  const fetchAsBlobUrl = async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return URL.createObjectURL(await res.blob());
+  };
+  const thumb = slot.dataset.thumb || '', full = slot.dataset.full || '';
+  let blobUrl = null;
+  try {
+    blobUrl = await fetchAsBlobUrl(thumb);
+  } catch (e1) {
+    if (full && full !== thumb) {
+      try { blobUrl = await fetchAsBlobUrl(full); } catch (e2) { showFallback(full); return; }
+    } else { showFallback(thumb); return; }
+  }
+  if (!slot.isConnected) { URL.revokeObjectURL(blobUrl); return; } // 取得中に次のカードへ進んでいた場合
+  clearCardImage();
+  cardBlobUrl = blobUrl;
+  const img = document.createElement('img');
+  img.className = 'card-img';
+  img.alt = '';
+  img.src = blobUrl;
+  slot.replaceWith(img);
 }
 
 document.getElementById('start').onclick = async () => {
@@ -1281,24 +1339,36 @@ document.getElementById('start').onclick = async () => {
 };
 function showResearch() {
   if (idx >= deck.length) return finishResearch();
+  clearCardImage();
   const c = deck[idx];
   stage.innerHTML = `<p>調査デッキ ${idx + 1}/${deck.length} [${c.kind}] これは「${profile.name}」ですか？</p>
     ${cardImageHtml(c.item)}<br>
     <button data-d="right">右: はい</button><button data-d="left">左: いいえ</button>
     <button data-d="down">下: 分からない</button><button data-d="up">上: 好き＋強いはい</button>`;
-  wireCardImage();
+  loadCardImage();
   stage.querySelectorAll('button').forEach(b => b.onclick = () => { answerResearchCard(personal, c, b.dataset.d); idx++; showResearch(); });
 }
 async function finishResearch() {
   const s = summariseResearch(personal, profile, deck);
   log(`要約: 確認できた要素=${s.confirmed.join(',')} / 違った要素=${s.rejected.join(',')} / 曖昧=${s.ambiguous.join(',')}${s.lowConfidence ? ' (確かさ低め)' : ''}`);
-  applyProfileProposal(profile, s.proposal);
-  log(`更新案を反映: related=${profile.relatedTags.join(',')} exclude=${profile.excludeTags.join(',')}`);
+  // 核の作法どおり、更新案は「提案 → 利用者が確認 → 反映」。自動では反映しない。
+  log(`更新案: related に ${s.proposal.addRelated.length} 件追加 / exclude に ${s.proposal.addExclude.length} 件追加 (1枚だけの「違った要素」 ${s.proposal.heldBackExclude.length} 件は除外に入れない)`);
+  clearCardImage();
+  stage.innerHTML = `<p>調査が終わりました。ジャンルプロフィールの更新案を反映しますか？</p>
+    <button id="apply-yes">更新案を反映して本検索へ進む</button>
+    <button id="apply-no">更新案を反映せず本検索へ進む</button>`;
+  stage.querySelector('#apply-yes').onclick = () => { applyProfileProposal(profile, s.proposal); log(`更新案を反映: related=${profile.relatedTags.join(',')} exclude=${profile.excludeTags.join(',')}`); runMainSearch(); };
+  stage.querySelector('#apply-no').onclick = () => { log('更新案は反映しませんでした'); runMainSearch(); };
+}
+async function runMainSearch() {
   log('本検索を実行中…');
   const r = await core.mainSearch(profile, 'default', {});
+  if (r.stopped) log(`本検索の停止: ${r.stopped.map((x) => x.reason).join(' / ')}`);
+  if (r.specErrors) log(`一部の検索が失敗 (候補は他の検索から集めています): ${r.specErrors.map((x) => x.reason).join(' / ')}`);
   log(`本検索: 取得${r.totalFetched}件, デッキ${r.deck.length}枚, 保留${r.held.length}件, ノイズ後回し${r.noise.stats.deferred}件`);
   let i = 0;
   const showNormal = () => {
+    clearCardImage();
     if (i >= r.deck.length) { stage.innerHTML = '<p>通常デッキ終了。下に個人層の重みを表示します。</p>'; log('重み: ' + JSON.stringify(personal.toJSON().weights)); return; }
     const d = r.deck[i];
     stage.innerHTML = `<p>通常デッキ ${i + 1}/${r.deck.length} [${d.frame}] 点数 ${d.score} (証拠${d.breakdown.evidence}/好み${d.breakdown.taste}/確認${d.breakdown.confirm})</p>
@@ -1306,13 +1376,14 @@ async function finishResearch() {
       <button data-a="favourite">お気に入り</button><button data-a="like">好き</button>
       <button data-a="pass">パス</button><button data-a="hold">保留</button>
       <button id="leave-this-land">この候補の土地を離れる</button>`;
-    wireCardImage();
+    loadCardImage();
     stage.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => { const res = answerNormalCard(personal, d.item, b.dataset.a); log(`判断: ${b.dataset.a} (重み変化 ${res.delta ?? 'なし'})`); i++; showNormal(); });
     stage.querySelector('#leave-this-land').onclick = () => {
       const r = core.leaveLandForItem(d.item, { reason: document.getElementById('land-reason').value.trim() });
       if (r.error) { log('土地: ' + r.error); return; }
       log(`土地: 候補の出所 (${d.item.source}) を離れました (未判断候補 ${r.shelved.length} 件を後回しへ)`);
       landStatus();
+      clearCardImage();
       stage.innerHTML = '<p>この土地を離れたため、このデッキはここまでです。</p>';
     };
   };
