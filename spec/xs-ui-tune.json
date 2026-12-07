@@ -268,7 +268,7 @@
   },
   "gallery": {
    "gapPx": 8,
-   "previewSideMarginPct": 3
+   "previewSideMarginPct": 5
   },
   "viewer": {
    "armHoldMs": 350,
