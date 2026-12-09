@@ -1,9 +1,9 @@
 {
   "bundle_version": 601,
   "bundle_file": "xs-bundle-601.zip",
-  "sha256": "9e75d4ec64d95da345f6a64947dda445583214fff095fafd966b305a10a3be1d",
-  "size": 552691,
+  "sha256": "a1346f08168e706c9d14317cb248b22f1155d94fd4c24e197c3ad4b7245c413a",
+  "size": 552766,
   "compat_min": 1,
   "compat_max": null,
-  "built_at": "2026-12-09T15:43:54+09:00"
+  "built_at": "2026-12-09T15:42:14+09:00"
 }
