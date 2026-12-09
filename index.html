@@ -46,7 +46,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-CMAnVuHh.js"></script>
+    <script type="module" crossorigin src="./assets/index-DnlFc41X.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Bg40sbrb.css">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icon-192.png">
@@ -56,6 +56,24 @@
     <div id="boot-splash" aria-hidden="true">
       <img src="./splash-logo.png" alt="" />
     </div>
+    <script>
+      // パレットからホームへ戻る遷移では起動ロゴを挟まない:
+      // 橋（requestBack）が localStorage に立てる「ホームへ戻る」
+      // 旗（xs-return-home）があれば、React が起きる前に素の
+      // スプラッシュ自体を隠す。本体側のスプラッシュ省略は
+      // App.tsx の peekHomeReturnFlag が担う。旗はここでは
+      // 消さない（消費は本体側の shouldShowHomeOnLoad）。
+      (function () {
+        try {
+          if (localStorage.getItem("xs-return-home") === "1") {
+            var bootSplash = document.getElementById("boot-splash");
+            if (bootSplash) bootSplash.style.display = "none";
+          }
+        } catch (e) {
+          /* 失敗しても起動は続ける */
+        }
+      })();
+    </script>
     <script>
       // テーマの先行適用: React が起きる前に保存済みのテーマを
       // <html data-theme> へ付け、ライトを選んでいる場合に起動
