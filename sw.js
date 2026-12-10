@@ -1,6 +1,6 @@
 // XS web shell service worker (generated at build time).
-const CACHE = "xs-shell-1.0.0-f516825ebece";
-const PRECACHE = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./splash-logo.png","./assets/xs-logo-CMJBcPFC.png","./assets/satori-enso-xp3-ClBT.png","./assets/index-IIGNoxh0.css","./assets/index-DQosNgE0.js","./assets/web-D547CLsP.js","./assets/web-BTIC-xSs.js","./assets/web-B__p8GuQ.js","./assets/githubTransport-h4JZRQUd.js","./assets/web-9AY0xFEr.js"];
+const CACHE = "xs-shell-1.0.0-375f976a5969";
+const PRECACHE = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./splash-logo.png","./assets/xs-logo-CMJBcPFC.png","./assets/satori-enso-xp3-ClBT.png","./assets/index-pGSpBFW3.css","./assets/index-XUrH2vhJ.js","./assets/web-B1ju0qwy.js","./assets/web-CmOtxCdj.js","./assets/web-CwImmDi6.js","./assets/githubTransport-5lHnrLXX.js","./assets/web-xgfXSOGF.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
