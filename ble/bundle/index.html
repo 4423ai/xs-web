@@ -48,13 +48,10 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 #hueSlider,#satSlider{ height:21px; border-radius:11px; }
 #hueSlider::-webkit-slider-runnable-track,#satSlider::-webkit-slider-runnable-track{ background:transparent; }
 #hueSlider::-moz-range-track,#satSlider::-moz-range-track{ background:transparent; }
-#hueSlider{ background:transparent; }
-#rgbBri::-webkit-slider-runnable-track{ background:transparent; }
-#rgbBri::-moz-range-track{ background:transparent; }
+#hueSlider{ background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
 .preview{ display:flex; align-items:center; gap:11px; margin-top:8px; }
 .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.25); flex:none; box-shadow:0 0 14px rgba(255,255,255,.12); }
 .hex{ font-size:12.5px; color:#dfe3ee; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
-.divider{ border-top:1px solid rgba(255,255,255,.07); margin:9px -13px 0; }
 .subhead h3{ font-size:12px; font-weight:700; letter-spacing:.12em; color:#c6cbdd; margin:0; }
 .subrow{ display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
 .chips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
@@ -83,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 43</div>
+    <div id="menuVer">バンドル 44</div>
   </div>
 
   <section class="card">
@@ -102,7 +99,6 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     </div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="rgbVal">100</b>%</span></div>
     <div class="srow"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rgbBri" min="0" max="255" value="255"><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></div></div>
-    <div class="divider"></div>
     <div class="subrow"><div class="subhead"><h3>色設定</h3></div><button class="rainbow-btn" id="rainbowBtn">レインボー</button></div>
     <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
     <div class="srow"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="hueSlider" min="0" max="360" value="0"><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></div></div>
