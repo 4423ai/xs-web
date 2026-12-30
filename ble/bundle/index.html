@@ -24,8 +24,12 @@ h1{ font-size:16px; margin:0; font-weight:700; letter-spacing:.14em; background:
 .card{ background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:11px 13px 12px; box-shadow:0 10px 28px rgba(0,0,0,.35); }
 .card.grow{ flex:1; }
 h2{ font-size:12px; margin:0 0 7px; font-weight:700; letter-spacing:.12em; color:#c6cbdd; }
-.power{ display:block; width:144px; height:34px; border-radius:18px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07); color:#e8eaf3; font-size:13.5px; font-weight:700; letter-spacing:.06em; cursor:pointer; transition:all .2s; }
-.power.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); border-color:transparent; color:#fff; box-shadow:0 6px 18px rgba(150,110,255,.45); }
+.card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
+.card-head h2{ margin:0; }
+.switch{ width:52px; height:30px; border-radius:15px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.10); position:relative; cursor:pointer; transition:all .2s; padding:0; flex:none; }
+.switch .knob{ position:absolute; top:2px; left:2px; width:24px; height:24px; border-radius:50%; background:#cfd4e2; transition:all .2s; }
+.switch.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); border-color:transparent; box-shadow:0 4px 14px rgba(150,110,255,.4); }
+.switch.on .knob{ left:24px; background:#fff; }
 .row{ margin-top:7px; }
 .row-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1px; }
 .row-head label{ font-size:12px; color:#aab0c2; letter-spacing:.05em; }
@@ -74,8 +78,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
   </div>
 
   <section class="card">
-    <h2>通常照明</h2>
-    <button class="power" id="mainPower">ON にする</button>
+    <div class="card-head"><h2>通常照明</h2><button class="switch" id="mainPower" role="switch" aria-checked="false" aria-label="通常照明のオンオフ"><span class="knob"></span></button></div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="briVal">80</b>%</span></div>
     <input type="range" id="bri" min="0" max="100" value="80"></div>
     <div class="row"><div class="row-head"><label>色温度</label><span class="val"><b id="tmpVal">30</b>%（約<b id="kelvin">3840</b>K）</span></div>
@@ -83,8 +86,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
   </section>
 
   <section class="card grow">
-    <h2>間接照明（RGB）</h2>
-    <button class="power" id="rgbPower">ON にする</button>
+    <div class="card-head"><h2>間接照明（RGB）</h2><button class="switch" id="rgbPower" role="switch" aria-checked="false" aria-label="間接照明のオンオフ"><span class="knob"></span></button></div>
     <div class="preview">
       <div class="swatch" id="swatch"></div>
       <div class="hex" id="hexText">#FF0000</div>
@@ -148,7 +150,7 @@ function renderMain(){
   bri.value=S.brightness; tmp.value=S.colorTemp;
   briVal.textContent=S.brightness; tmpVal.textContent=S.colorTemp;
   kelvin.textContent=2700+S.colorTemp*38;
-  mainPower.textContent=S.powerOn?'OFF にする':'ON にする'; mainPower.classList.toggle('on',S.powerOn);
+  mainPower.classList.toggle('on',S.powerOn); mainPower.setAttribute('aria-checked',S.powerOn);
 }
 function mainInput(send){
   if (N) N.mainInput(S.brightness,S.colorTemp);
@@ -171,7 +173,7 @@ const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementBy
       hueSlider=document.getElementById('hueSlider'), satSlider=document.getElementById('satSlider'),
       hueVal=document.getElementById('hueVal'), satVal=document.getElementById('satVal');
 function renderRgb(){
-  rgbPower.textContent=S.rgbOn?'OFF にする':'ON にする'; rgbPower.classList.toggle('on',S.rgbOn);
+  rgbPower.classList.toggle('on',S.rgbOn); rgbPower.setAttribute('aria-checked',S.rgbOn);
   rgbBri.value=S.rgbValue; rgbVal.textContent=S.rgbValue;
   const [r,g,b]=hsvToRgb(S.hue,S.saturation,S.rgbValue/100);
   const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
