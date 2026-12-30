@@ -194,7 +194,7 @@ let lastRgbSend=0;
 const CAL_GAIN={ r:0.43, g:1.0, b:0.40 };
 // 低い明るさでは緑だけが強く出るため、暗いほど赤と青を持ち上げる
 function boostRB(x,p){ return x<=0?0:255*Math.pow(x/255,p); }
-function lowP(L){ return 1 - 0.3*Math.max(0, Math.min(1, (0.6-L)/0.6)); }
+function lowP(L){ return 1 - 0.25*Math.max(0, Math.min(1, (0.85-L)/0.85)); }
 function applyCal(r,g,b){
   const L=Math.max(r,g,b)/255, p=lowP(L);
   let cr=boostRB(r*CAL_GAIN.r,p), cg=g*CAL_GAIN.g, cb=boostRB(b*CAL_GAIN.b,p);
