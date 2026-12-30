@@ -80,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 40</div>
+    <div id="menuVer">バンドル 41</div>
   </div>
 
   <section class="card">
@@ -104,8 +104,6 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <div class="chips" id="colorChips"></div>
     <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
     <div class="srow"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="hueSlider" min="0" max="360" value="0"><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></div></div>
-    <div class="row"><div class="row-head"><label>彩度</label><span class="val"><b id="satVal">100</b>%</span></div>
-    <div class="srow"><button class="sbtn" data-t="satSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="satSlider" min="0" max="255" value="255"><button class="sbtn" data-t="satSlider" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="row" id="rainbowRow" style="display:none"><div class="row-head"><label>レインボーの速さ</label><span class="val"><b id="rainbowSpeedVal">25</b></span></div>
     <div class="srow"><button class="sbtn" data-t="rainbowSpeed" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rainbowSpeed" min="1" max="100" value="25"><button class="sbtn" data-t="rainbowSpeed" data-d="1" aria-label="増やす">▶</button></div></div>
   </section>
@@ -176,8 +174,8 @@ mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(
 const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementById('rgbBri'),
       rgbVal=document.getElementById('rgbVal'),
       swatch=document.getElementById('swatch'), hexText=document.getElementById('hexText'),
-      hueSlider=document.getElementById('hueSlider'), satSlider=document.getElementById('satSlider'),
-      hueVal=document.getElementById('hueVal'), satVal=document.getElementById('satVal');
+      hueSlider=document.getElementById('hueSlider'),
+      hueVal=document.getElementById('hueVal');
 function renderRgb(){
   rgbPower.classList.toggle('on',S.rgbOn); rgbPower.setAttribute('aria-checked',S.rgbOn);
   rgbBri.value=Math.round(S.rgbValue/100*255); rgbVal.textContent=Math.round(S.rgbValue);
@@ -186,9 +184,6 @@ function renderRgb(){
   swatch.style.background=hex;
   document.body.style.background=S.rgbOn?`radial-gradient(120% 55% at 50% -5%, rgba(${r},${g},${b},.20), rgba(0,0,0,0) 60%), #0a0c11`:'#0a0c11'; hexText.textContent=hex+`（R ${r} / G ${g} / B ${b}）`;
   if (!rainbowTimer){ hueSlider.value=Math.round(S.hue); hueVal.textContent=Math.round(S.hue); }
-  satSlider.value=Math.round(S.saturation*255); satVal.textContent=Math.round(S.saturation*100);
-  const [pr,pg,pb]=hsvToRgb(S.hue,1,1);
-  satSlider.style.background=`linear-gradient(to right,#ffffff,rgb(${pr},${pg},${pb}))`;
   document.querySelectorAll('.colorchip').forEach(ch=>{
     const h=+ch.dataset.h, s=+ch.dataset.s;
     ch.classList.toggle('sel', Math.abs(h-S.hue)<3 && Math.abs(s-S.saturation)<0.03 && S.rgbValue>=95);
@@ -262,7 +257,7 @@ function invertCalibratedState(){
   const ig=gg>0? Math.min(255, g/gg) : 0;
   const ib=gb>0? Math.min(255, b/gb) : 0;
   const [h,s,v]=rgbToHsv(ir, ig, ib);
-  S.hue=h; S.saturation=s; S.rgbValue=Math.round(v);
+  S.hue=h; S.saturation=1; S.rgbValue=Math.round(v);
 }
 function rgbMaybeSend(){
   if (!S.rgbRealtime || !S.rgbOn) return;
@@ -272,12 +267,10 @@ rgbBri.addEventListener('input',()=>{ S.rgbValue=+rgbBri.value/255*100; renderRg
 rgbBri.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 hueSlider.addEventListener('input',()=>{ stopRainbow(); S.hue=+hueSlider.value; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
-satSlider.addEventListener('input',()=>{ stopRainbow(); S.saturation=+satSlider.value/255; renderRgb(); rgbInput(false); rgbMaybeSend(); });
-satSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 rgbPower.addEventListener('click',()=>{ if(S.rgbOn) stopRainbow(); S.rgbOn=!S.rgbOn; renderRgb(); if(N)N.setRgbPower(S.rgbOn); });
 
 // 色パレット（白・暖かい白を含む）
-const COLOR_PRESETS=[['赤',0,1],['橙',30,1],['黄',60,1],['黄緑',90,1],['緑',120,1],['水色',190,1],['青',240,1],['紫',280,1],['ピンク',330,1],['ミント',160,0.45]];
+const COLOR_PRESETS=[['赤',0,1],['橙',30,1],['黄',60,1],['黄緑',90,1],['緑',120,1],['水色',190,1],['青',240,1],['紫',280,1],['ピンク',330,1],['ミント',160,1]];
 const cc=document.getElementById('colorChips');
 COLOR_PRESETS.forEach(([name,h,s])=>{
   const b=document.createElement('button'); b.className='chip colorchip'; b.title=name;
