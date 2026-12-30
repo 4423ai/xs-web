@@ -32,13 +32,12 @@ h2{ font-size:12px; margin:0 0 7px; font-weight:700; letter-spacing:.12em; color
 .switch.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); border-color:transparent; box-shadow:0 4px 14px rgba(150,110,255,.4); }
 .switch.on .knob{ left:24px; background:#fff; }
 .row{ margin-top:7px; }
-.row-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1px; }
+.row-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:1px; gap:6px; }
+.sbtns{ display:flex; gap:5px; margin-left:auto; }
 .row-head label{ font-size:12px; color:#aab0c2; letter-spacing:.05em; }
 .val{ font-size:12.5px; color:#eef; font-variant-numeric:tabular-nums; }
 .val b{ font-weight:600; }
 input[type=range]{ width:100%; height:21px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
-.srow{ display:flex; align-items:center; gap:8px; }
-.srow input[type=range]{ flex:1; width:auto; min-width:0; }
 .sbtn{ flex:0 0 auto; width:26px; height:26px; border-radius:50%; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#cfd4e4; font-size:10px; cursor:pointer; touch-action:none; -webkit-user-select:none; user-select:none; padding:0; }
 .sbtn:active{ background:rgba(255,255,255,.18); }
 input[type=range]::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:rgba(255,255,255,.16); }
@@ -80,15 +79,15 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 30</div>
+    <div id="menuVer">バンドル 32</div>
   </div>
 
   <section class="card">
     <div class="card-head"><h2>通常照明</h2><button class="switch" id="mainPower" role="switch" aria-checked="false" aria-label="通常照明のオンオフ"><span class="knob"></span></button></div>
-    <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="briVal">80</b>%</span></div>
-    <div class="srow"><button class="sbtn" data-t="bri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="bri" min="0" max="100" value="80"><button class="sbtn" data-t="bri" data-d="1" aria-label="増やす">▶</button></div></div>
-    <div class="row"><div class="row-head"><label>色温度</label><span class="val"><b id="tmpVal">30</b>%（約<b id="kelvin">3840</b>K）</span></div>
-    <div class="srow"><button class="sbtn" data-t="tmp" data-d="-1" aria-label="減らす">◀</button><input type="range" id="tmp" min="0" max="100" value="30"><button class="sbtn" data-t="tmp" data-d="1" aria-label="増やす">▶</button></div></div>
+    <div class="row"><div class="row-head"><label>明るさ</label><span class="sbtns"><button class="sbtn" data-t="bri" data-d="-1" aria-label="減らす">◀</button><button class="sbtn" data-t="bri" data-d="1" aria-label="増やす">▶</button></span><span class="val"><b id="briVal">80</b>%</span></div>
+    <input type="range" id="bri" min="0" max="100" value="80"></div>
+    <div class="row"><div class="row-head"><label>色温度</label><span class="sbtns"><button class="sbtn" data-t="tmp" data-d="-1" aria-label="減らす">◀</button><button class="sbtn" data-t="tmp" data-d="1" aria-label="増やす">▶</button></span><span class="val"><b id="tmpVal">30</b>%（約<b id="kelvin">3840</b>K）</span></div>
+    <input type="range" id="tmp" min="0" max="100" value="30"></div>
   </section>
 
   <section class="card grow">
@@ -97,17 +96,17 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
       <div class="swatch" id="swatch"></div>
       <div class="hex" id="hexText">#FF0000</div>
     </div>
-    <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="rgbVal">100</b>%</span></div>
-    <div class="srow"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rgbBri" min="0" max="255" value="255"><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></div></div>
+    <div class="row"><div class="row-head"><label>明るさ</label><span class="sbtns"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></span><span class="val"><b id="rgbVal">100</b>%</span></div>
+    <input type="range" id="rgbBri" min="0" max="255" value="255"></div>
     <div class="divider"></div>
     <div class="subrow"><div class="subhead"><h3>色設定</h3></div><button class="rainbow-btn" id="rainbowBtn">レインボー</button></div>
     <div class="chips" id="colorChips"></div>
-    <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
-    <div class="srow"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="hueSlider" min="0" max="360" value="0"><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></div></div>
-    <div class="row"><div class="row-head"><label>彩度</label><span class="val"><b id="satVal">100</b>%</span></div>
-    <div class="srow"><button class="sbtn" data-t="satSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="satSlider" min="0" max="255" value="255"><button class="sbtn" data-t="satSlider" data-d="1" aria-label="増やす">▶</button></div></div>
-    <div class="row" id="rainbowRow" style="display:none"><div class="row-head"><label>レインボーの速さ</label><span class="val"><b id="rainbowSpeedVal">25</b></span></div>
-    <div class="srow"><button class="sbtn" data-t="rainbowSpeed" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rainbowSpeed" min="1" max="100" value="25"><button class="sbtn" data-t="rainbowSpeed" data-d="1" aria-label="増やす">▶</button></div></div>
+    <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="sbtns"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></span><span class="val"><b id="hueVal">0</b>°</span></div>
+    <input type="range" id="hueSlider" min="0" max="360" value="0"></div>
+    <div class="row"><div class="row-head"><label>彩度</label><span class="sbtns"><button class="sbtn" data-t="satSlider" data-d="-1" aria-label="減らす">◀</button><button class="sbtn" data-t="satSlider" data-d="1" aria-label="増やす">▶</button></span><span class="val"><b id="satVal">100</b>%</span></div>
+    <input type="range" id="satSlider" min="0" max="255" value="255"></div>
+    <div class="row" id="rainbowRow" style="display:none"><div class="row-head"><label>レインボーの速さ</label><span class="sbtns"><button class="sbtn" data-t="rainbowSpeed" data-d="-1" aria-label="減らす">◀</button><button class="sbtn" data-t="rainbowSpeed" data-d="1" aria-label="増やす">▶</button></span><span class="val"><b id="rainbowSpeedVal">25</b></span></div>
+    <input type="range" id="rainbowSpeed" min="1" max="100" value="25"></div>
   </section>
 
   <section class="card">
