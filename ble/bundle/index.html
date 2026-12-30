@@ -97,6 +97,8 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <input type="range" id="hueSlider" min="0" max="360" value="0"></div>
     <div class="row"><div class="row-head"><label>彩度</label><span class="val"><b id="satVal">100</b>%</span></div>
     <input type="range" id="satSlider" min="0" max="100" value="100"></div>
+    <div class="row" id="rainbowRow" style="display:none"><div class="row-head"><label>レインボーの速さ</label><span class="val"><b id="rainbowSpeedVal">25</b></span></div>
+    <input type="range" id="rainbowSpeed" min="1" max="100" value="25"></div>
   </section>
 
   <section class="card">
@@ -277,18 +279,21 @@ document.getElementById('pairAll').addEventListener('click',()=>{ menu.style.dis
 
 // ---------- レインボーモード ----------
 let rainbowTimer=null;
+let rainbowSpeedStep=2.9;
+const rainbowRow=document.getElementById('rainbowRow'), rainbowSpeedEl=document.getElementById('rainbowSpeed'), rainbowSpeedVal=document.getElementById('rainbowSpeedVal');
+rainbowSpeedEl.addEventListener('input',()=>{ rainbowSpeedVal.textContent=rainbowSpeedEl.value; rainbowSpeedStep=0.5+(+rainbowSpeedEl.value)/100*9.5; });
 const rainbowBtn=document.getElementById('rainbowBtn');
 function setRainbow(on){
   if (on){
     if (rainbowTimer) return;
     S.rgbOn=true; S.saturation=1; renderRgb(); if(N)N.setRgbPower(true);
-    rainbowTimer=setInterval(()=>{ S.hue=(S.hue+2)%360; renderRgb(); rgbInput(true); }, 200);
-    rainbowBtn.classList.add('on');
+    rainbowTimer=setInterval(()=>{ S.hue=(S.hue+rainbowSpeedStep)%360; renderRgb(); rgbInput(true); }, 200);
+    rainbowBtn.classList.add('on'); rainbowRow.style.display='block';
   } else stopRainbow();
 }
 function stopRainbow(){
   if (rainbowTimer){ clearInterval(rainbowTimer); rainbowTimer=null; }
-  if (rainbowBtn) rainbowBtn.classList.remove('on');
+  if (rainbowBtn) rainbowBtn.classList.remove('on'); if (rainbowRow) rainbowRow.style.display='none';
 }
 rainbowBtn.addEventListener('click',()=>{ rainbowTimer? setRainbow(false) : setRainbow(true); });
 
