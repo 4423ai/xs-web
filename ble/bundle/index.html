@@ -37,6 +37,10 @@ h2{ font-size:12px; margin:0 0 7px; font-weight:700; letter-spacing:.12em; color
 .val{ font-size:12.5px; color:#eef; font-variant-numeric:tabular-nums; }
 .val b{ font-weight:600; }
 input[type=range]{ width:100%; height:21px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
+.srow{ display:flex; align-items:center; gap:8px; }
+.srow input[type=range]{ flex:1; width:auto; min-width:0; }
+.sbtn{ flex:0 0 auto; width:26px; height:26px; border-radius:50%; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#cfd4e4; font-size:10px; cursor:pointer; touch-action:none; -webkit-user-select:none; user-select:none; padding:0; }
+.sbtn:active{ background:rgba(255,255,255,.18); }
 input[type=range]::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:rgba(255,255,255,.16); }
 input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:17px; height:17px; border-radius:50%; background:#fff; margin-top:-5.5px; box-shadow:0 2px 8px rgba(0,0,0,.5); border:none; }
 input[type=range]::-moz-range-track{ height:6px; border-radius:3px; background:rgba(255,255,255,.16); }
@@ -77,15 +81,15 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 28</div>
+    <div id="menuVer">バンドル 29</div>
   </div>
 
   <section class="card">
     <div class="card-head"><h2>通常照明</h2><button class="switch" id="mainPower" role="switch" aria-checked="false" aria-label="通常照明のオンオフ"><span class="knob"></span></button></div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="briVal">80</b>%</span></div>
-    <input type="range" id="bri" min="0" max="100" value="80"></div>
+    <div class="srow"><button class="sbtn" data-t="bri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="bri" min="0" max="100" value="80"><button class="sbtn" data-t="bri" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="row"><div class="row-head"><label>色温度</label><span class="val"><b id="tmpVal">30</b>%（約<b id="kelvin">3840</b>K）</span></div>
-    <input type="range" id="tmp" min="0" max="100" value="30"></div>
+    <div class="srow"><button class="sbtn" data-t="tmp" data-d="-1" aria-label="減らす">◀</button><input type="range" id="tmp" min="0" max="100" value="30"><button class="sbtn" data-t="tmp" data-d="1" aria-label="増やす">▶</button></div></div>
   </section>
 
   <section class="card grow">
@@ -95,16 +99,16 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
       <div class="hex" id="hexText">#FF0000</div>
     </div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="rgbVal">100</b>%</span></div>
-    <input type="range" id="rgbBri" min="0" max="100" value="100"></div>
+    <div class="srow"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rgbBri" min="0" max="255" value="255"><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="divider"></div>
     <div class="subrow"><div class="subhead"><h3>色設定</h3></div><button class="rainbow-btn" id="rainbowBtn">レインボー</button></div>
     <div class="chips" id="colorChips"></div>
     <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
-    <input type="range" id="hueSlider" min="0" max="360" value="0"></div>
+    <div class="srow"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="hueSlider" min="0" max="360" value="0"><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="row"><div class="row-head"><label>彩度</label><span class="val"><b id="satVal">100</b>%</span></div>
-    <input type="range" id="satSlider" min="0" max="100" value="100"></div>
+    <div class="srow"><button class="sbtn" data-t="satSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="satSlider" min="0" max="255" value="255"><button class="sbtn" data-t="satSlider" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="row" id="rainbowRow" style="display:none"><div class="row-head"><label>レインボーの速さ</label><span class="val"><b id="rainbowSpeedVal">25</b></span></div>
-    <input type="range" id="rainbowSpeed" min="1" max="100" value="25"></div>
+    <div class="srow"><button class="sbtn" data-t="rainbowSpeed" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rainbowSpeed" min="1" max="100" value="25"><button class="sbtn" data-t="rainbowSpeed" data-d="1" aria-label="増やす">▶</button></div></div>
   </section>
 
   <section class="card">
@@ -177,13 +181,13 @@ const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementBy
       hueVal=document.getElementById('hueVal'), satVal=document.getElementById('satVal');
 function renderRgb(){
   rgbPower.classList.toggle('on',S.rgbOn); rgbPower.setAttribute('aria-checked',S.rgbOn);
-  rgbBri.value=S.rgbValue; rgbVal.textContent=S.rgbValue;
+  rgbBri.value=Math.round(S.rgbValue/100*255); rgbVal.textContent=Math.round(S.rgbValue);
   const [r,g,b]=hsvToRgb(S.hue,S.saturation,S.rgbValue/100);
   const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
   swatch.style.background=hex;
   document.body.style.background=S.rgbOn?`radial-gradient(120% 55% at 50% -5%, rgba(${r},${g},${b},.20), rgba(0,0,0,0) 60%), #0a0c11`:'#0a0c11'; hexText.textContent=hex+`（R ${r} / G ${g} / B ${b}）`;
   if (!rainbowTimer){ hueSlider.value=Math.round(S.hue); hueVal.textContent=Math.round(S.hue); }
-  satSlider.value=Math.round(S.saturation*100); satVal.textContent=Math.round(S.saturation*100);
+  satSlider.value=Math.round(S.saturation*255); satVal.textContent=Math.round(S.saturation*100);
   const [pr,pg,pb]=hsvToRgb(S.hue,1,1);
   satSlider.style.background=`linear-gradient(to right,#ffffff,rgb(${pr},${pg},${pb}))`;
   document.querySelectorAll('.colorchip').forEach(ch=>{
@@ -247,11 +251,11 @@ function rgbMaybeSend(){
   if (!S.rgbRealtime || !S.rgbOn) return;
   const now=Date.now(); if (now-lastRgbSend>=180){ lastRgbSend=now; rgbInput(true); }
 }
-rgbBri.addEventListener('input',()=>{ S.rgbValue=+rgbBri.value; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+rgbBri.addEventListener('input',()=>{ S.rgbValue=+rgbBri.value/255*100; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 rgbBri.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 hueSlider.addEventListener('input',()=>{ stopRainbow(); S.hue=+hueSlider.value; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
-satSlider.addEventListener('input',()=>{ stopRainbow(); S.saturation=+satSlider.value/100; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+satSlider.addEventListener('input',()=>{ stopRainbow(); S.saturation=+satSlider.value/255; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 satSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 rgbPower.addEventListener('click',()=>{ if(S.rgbOn) stopRainbow(); S.rgbOn=!S.rgbOn; renderRgb(); if(N)N.setRgbPower(S.rgbOn); });
 
@@ -302,6 +306,18 @@ document.getElementById('savePreset').addEventListener('click',()=>{
   refreshSoon(); toast('保存しました');
 });
 function refreshSoon(){ setTimeout(()=>{ if(N){ try{ S=Object.assign(S,JSON.parse(N.getStateJson())); invertCalibratedState(); }catch(e){} renderMain(); renderRgb(); renderPresets(); } },350); }
+
+// ---------- 矢印ボタン（微調整） ----------
+document.querySelectorAll('.sbtn').forEach(btn=>{
+  const target=document.getElementById(btn.dataset.t), d=+btn.dataset.d;
+  const stepOnce=()=>{ const nv=Math.min(+target.max, Math.max(+target.min, +target.value+d)); if (nv!==+target.value){ target.value=nv; target.dispatchEvent(new Event('input')); } };
+  let t1=null, t2=null;
+  const stop=()=>{ if (t1||t2){ clearTimeout(t1); clearInterval(t2); t1=t2=null; target.dispatchEvent(new Event('change')); } };
+  btn.addEventListener('pointerdown', e=>{ e.preventDefault(); stepOnce(); t1=setTimeout(()=>{ t2=setInterval(stepOnce,55); },380); });
+  btn.addEventListener('pointerup', stop);
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('pointercancel', stop);
+});
 
 // ---------- メニュー（ペアリング） ----------
 const menu=document.getElementById('menu');
