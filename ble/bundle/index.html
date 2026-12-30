@@ -172,7 +172,7 @@ function renderRgb(){
 let lastRgbSend=0;
 // 色補正（キャリブレーション）: このライトは緑の出方が弱い（実測で約63%）。
 // 送る前に赤と青を緑に合わせて弱め、色味を正しく保つ（明るさは一律に下がる）。
-const CAL_GAIN={ r:0.54, g:1.0, b:0.54 };
+const CAL_GAIN={ r:0.44, g:1.0, b:0.56 };
 function rgbToHsv(r,g,b){
   r/=255; g/=255; b/=255;
   const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn;
