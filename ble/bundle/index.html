@@ -80,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 39</div>
+    <div id="menuVer">バンドル 40</div>
   </div>
 
   <section class="card">
@@ -277,7 +277,7 @@ satSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 rgbPower.addEventListener('click',()=>{ if(S.rgbOn) stopRainbow(); S.rgbOn=!S.rgbOn; renderRgb(); if(N)N.setRgbPower(S.rgbOn); });
 
 // 色パレット（白・暖かい白を含む）
-const COLOR_PRESETS=[['白',0,0],['暖かい白',38,0.45],['赤',0,1],['橙',30,1],['黄',60,1],['黄緑',90,1],['緑',120,1],['水色',190,1],['青',240,1],['紫',280,1],['ピンク',330,1],['ミント',160,0.45]];
+const COLOR_PRESETS=[['赤',0,1],['橙',30,1],['黄',60,1],['黄緑',90,1],['緑',120,1],['水色',190,1],['青',240,1],['紫',280,1],['ピンク',330,1],['ミント',160,0.45]];
 const cc=document.getElementById('colorChips');
 COLOR_PRESETS.forEach(([name,h,s])=>{
   const b=document.createElement('button'); b.className='chip colorchip'; b.title=name;
