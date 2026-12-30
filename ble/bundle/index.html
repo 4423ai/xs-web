@@ -70,9 +70,7 @@
 </div>
 
 <div class="card">
-  <div class="cardhead"><h2>通常照明</h2>
-    <span><span class="rtlabel">操作中に送る</span><span class="switch"><input type="checkbox" id="mainRt" checked><span class="track"></span></span></span>
-  </div>
+  <div class="cardhead"><h2>通常照明</h2></div>
   <button class="power" id="mainPower">ON にする</button>
   <div class="val"><span>明るさ</span><b><span id="briVal">80</span>%</b></div>
   <input type="range" id="bri" min="0" max="100" value="80">
@@ -81,9 +79,7 @@
 </div>
 
 <div class="card">
-  <div class="cardhead"><h2>間接照明（RGB）</h2>
-    <span><span class="rtlabel">操作中に送る</span><span class="switch"><input type="checkbox" id="rgbRt" checked><span class="track"></span></span></span>
-  </div>
+  <div class="cardhead"><h2>間接照明（RGB）</h2></div>
   <button class="power" id="rgbPower">ON にする</button>
   <div class="preview">
     <div class="swatch" id="swatch"></div>
@@ -116,6 +112,9 @@ function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg
 let S = { powerOn:false, brightness:80, colorTemp:30, realtimeSend:true,
           rgbOn:false, hue:0, saturation:1, rgbValue:100, rgbRealtime:true, presets:[] };
 if (N) { try { S = Object.assign(S, JSON.parse(N.getStateJson())); } catch(e){} }
+// 操作中の送信は常時オン（切り替えスイッチは廃止）
+S.realtimeSend = true; S.rgbRealtime = true;
+if (N) { N.setMainRealtime(true); N.setRgbRealtime(true); }
 
 function hsvToRgb(h,s,v){
   const c=v*s, x=c*(1-Math.abs(((h/60)%2)-1)), m=v-c; let r=0,g=0,b=0;
@@ -127,14 +126,13 @@ function hsvToRgb(h,s,v){
 // ---------- 通常照明 ----------
 const bri=document.getElementById('bri'), tmp=document.getElementById('tmp');
 const briVal=document.getElementById('briVal'), tmpVal=document.getElementById('tmpVal'), kelvin=document.getElementById('kelvin');
-const mainPower=document.getElementById('mainPower'), mainRt=document.getElementById('mainRt');
+const mainPower=document.getElementById('mainPower');
 let lastMainSend=0;
 function renderMain(){
   bri.value=S.brightness; tmp.value=S.colorTemp;
   briVal.textContent=S.brightness; tmpVal.textContent=S.colorTemp;
   kelvin.textContent=2700+S.colorTemp*38;
   mainPower.textContent=S.powerOn?'OFF にする':'ON にする';
-  mainRt.checked=S.realtimeSend;
 }
 function mainInput(send){
   if (N) N.mainInput(S.brightness,S.colorTemp);
@@ -149,17 +147,16 @@ tmp.addEventListener('input',()=>{ S.colorTemp=+tmp.value; renderMain(); if(N)N.
 bri.addEventListener('change',()=>mainInput(true));
 tmp.addEventListener('change',()=>mainInput(true));
 mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(N)N.setPower(S.powerOn); });
-mainRt.addEventListener('change',()=>{ S.realtimeSend=mainRt.checked; if(N)N.setMainRealtime(S.realtimeSend); });
 
 // ---------- RGB ----------
 const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementById('rgbBri'),
-      rgbVal=document.getElementById('rgbVal'), rgbRt=document.getElementById('rgbRt'),
+      rgbVal=document.getElementById('rgbVal'),
       swatch=document.getElementById('swatch'), hexText=document.getElementById('hexText'),
       hueSlider=document.getElementById('hueSlider'), satSlider=document.getElementById('satSlider'),
       hueVal=document.getElementById('hueVal'), satVal=document.getElementById('satVal');
 function renderRgb(){
   rgbPower.textContent=S.rgbOn?'OFF にする':'ON にする';
-  rgbBri.value=S.rgbValue; rgbVal.textContent=S.rgbValue; rgbRt.checked=S.rgbRealtime;
+  rgbBri.value=S.rgbValue; rgbVal.textContent=S.rgbValue;
   const [r,g,b]=hsvToRgb(S.hue,S.saturation,S.rgbValue/100);
   const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
   swatch.style.background=hex; hexText.textContent=hex+`（R ${r} / G ${g} / B ${b}）`;
@@ -188,7 +185,6 @@ hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 satSlider.addEventListener('input',()=>{ S.saturation=+satSlider.value/100; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 satSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 rgbPower.addEventListener('click',()=>{ S.rgbOn=!S.rgbOn; renderRgb(); if(N)N.setRgbPower(S.rgbOn); });
-rgbRt.addEventListener('change',()=>{ S.rgbRealtime=rgbRt.checked; if(N)N.setRgbRealtime(S.rgbRealtime); });
 
 // 色パレット（白・暖かい白を含む）
 const COLOR_PRESETS=[['白',0,0],['暖かい白',38,0.45],['赤',0,1],['橙',30,1],['黄',60,1],['黄緑',90,1],['緑',130,1],['水色',190,1],['青',240,1],['紫',280,1],['ピンク',330,1],['ミント',160,0.45]];
