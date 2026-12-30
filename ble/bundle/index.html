@@ -80,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 34</div>
+    <div id="menuVer">バンドル 35</div>
   </div>
 
   <section class="card">
@@ -197,7 +197,7 @@ function renderRgb(){
 let lastRgbSend=0;
 // 色補正（キャリブレーション）: 明るさごとに実測した「白く見える送信値」へ寄せる（補色相殺）。
 // 実測点はプロジェクトの CALIBRATION.md に記録。間の明るさは線形補間する。
-const CAL_W=[ [0.07,10,4,17], [0.10,21,6,26], [0.30,71,77,71], [1.00,110,255,102] ];
+const CAL_W=[ [0.07,10,4,17], [0.10,21,6,26], [0.16,30,41,29], [0.30,71,77,71], [1.00,110,255,102] ];
 // 実測点は目合わせのため、単調3次補間（PCHIP）で滑らかな曲線にして使う
 function pchip(xs, ys){
   const n=xs.length, h=[], d=[];
