@@ -48,7 +48,9 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 #hueSlider,#satSlider{ height:21px; border-radius:11px; }
 #hueSlider::-webkit-slider-runnable-track,#satSlider::-webkit-slider-runnable-track{ background:transparent; }
 #hueSlider::-moz-range-track,#satSlider::-moz-range-track{ background:transparent; }
-#hueSlider{ background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
+#hueSlider{ background:transparent; }
+#rgbBri::-webkit-slider-runnable-track{ background:transparent; }
+#rgbBri::-moz-range-track{ background:transparent; }
 .preview{ display:flex; align-items:center; gap:11px; margin-top:8px; }
 .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.25); flex:none; box-shadow:0 0 14px rgba(255,255,255,.12); }
 .hex{ font-size:12.5px; color:#dfe3ee; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
@@ -58,7 +60,8 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .chips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
 .chip{ border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#eef; border-radius:999px; padding:8px 13px; font-size:12.5px; cursor:pointer; }
 .chip:active{ background:rgba(255,255,255,.14); }
-.chip.colorchip{ width:27px; height:27px; border-radius:50%; border:2px solid rgba(255,255,255,.16); padding:0; transition:transform .12s; }
+#colorChips{ flex-wrap:nowrap; }
+.chip.colorchip{ width:26px; height:26px; flex:none; border-radius:50%; border:2px solid rgba(255,255,255,.16); padding:0; transition:transform .12s; }
 .chip.colorchip.sel{ border-color:#fff; transform:scale(1.14); box-shadow:0 0 10px rgba(255,255,255,.35); }
 .presets-row{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
 #presetChips{ display:contents; }
@@ -80,7 +83,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 41</div>
+    <div id="menuVer">バンドル 42</div>
   </div>
 
   <section class="card">
@@ -101,9 +104,9 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <div class="srow"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rgbBri" min="0" max="255" value="255"><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="divider"></div>
     <div class="subrow"><div class="subhead"><h3>色設定</h3></div><button class="rainbow-btn" id="rainbowBtn">レインボー</button></div>
-    <div class="chips" id="colorChips"></div>
     <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
     <div class="srow"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="hueSlider" min="0" max="360" value="0"><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></div></div>
+    <div class="chips" id="colorChips"></div>
     <div class="row" id="rainbowRow" style="display:none"><div class="row-head"><label>レインボーの速さ</label><span class="val"><b id="rainbowSpeedVal">25</b></span></div>
     <div class="srow"><button class="sbtn" data-t="rainbowSpeed" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rainbowSpeed" min="1" max="100" value="25"><button class="sbtn" data-t="rainbowSpeed" data-d="1" aria-label="増やす">▶</button></div></div>
   </section>
@@ -186,7 +189,7 @@ function renderRgb(){
   if (!rainbowTimer){ hueSlider.value=Math.round(S.hue); hueVal.textContent=Math.round(S.hue); }
   document.querySelectorAll('.colorchip').forEach(ch=>{
     const h=+ch.dataset.h, s=+ch.dataset.s;
-    ch.classList.toggle('sel', Math.abs(h-S.hue)<3 && Math.abs(s-S.saturation)<0.03 && S.rgbValue>=95);
+    ch.classList.toggle('sel', Math.abs(h-S.hue)<3 && Math.abs(s-S.saturation)<0.03);
   });
 }
 let lastRgbSend=0;
@@ -276,7 +279,7 @@ COLOR_PRESETS.forEach(([name,h,s])=>{
   const b=document.createElement('button'); b.className='chip colorchip'; b.title=name;
   b.dataset.h=h; b.dataset.s=s;
   const [r,g,bl]=hsvToRgb(h,s,1); b.style.background=`rgb(${r},${g},${bl})`;
-  b.addEventListener('click',()=>{ stopRainbow(); S.hue=h; S.saturation=s; S.rgbValue=100; renderRgb(); rgbInput(S.rgbOn); });
+  b.addEventListener('click',()=>{ stopRainbow(); S.hue=h; S.saturation=s; renderRgb(); rgbInput(S.rgbOn); });
   cc.appendChild(b);
 });
 
