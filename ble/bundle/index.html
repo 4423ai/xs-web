@@ -80,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 36</div>
+    <div id="menuVer">バンドル 37</div>
   </div>
 
   <section class="card">
@@ -195,14 +195,16 @@ function renderRgb(){
   });
 }
 let lastRgbSend=0;
-// 色補正（キャリブレーション）: 明るさごとに実測した「白く見える送信値」へ寄せる（補色相殺）。
-// 実測点はプロジェクトの CALIBRATION.md に記録。間の明るさは線形補間する。
+// 色補正（キャリブレーション）: 明るさごとに実測した「白く見える送信値」から、
+// 色ごとの倍率（ゲイン）を割り出し、その倍率をベジェ風カーブでつないで使う（補色相殺）。
+// 絶対値ではなく倍率でつなぐことで、点と点の間で色の比率が崩れない。
+// 実測点はプロジェクトの CALIBRATION.md に記録。
 const CAL_W=[ [0.07,10,4,17], [0.10,21,6,26], [0.12,23,31,22], [0.16,30,41,29], [0.30,71,77,71], [1.00,110,255,102] ];
-// 実測点を通る、色ごとのベジェ風カーブで補正値を計算する。
-// 緑の挙動が切り替わる10%と12%は「角」として扱い、前後の傾きを混ぜない（折れ目を残す）。
+const CAL_G=CAL_W.map(([L,r,g,b])=>[L, r/(255*L), g/(255*L), b/(255*L)]);
+// 緑の倍率が切り替わる10%と12%は「角」として扱い、前後の傾きを混ぜない（折れ目を残す）。
 const KINK=new Set([0.10, 0.12]);
 function channelCurve(ci){
-  const xs=CAL_W.map(p=>p[0]), ys=CAL_W.map(p=>p[ci+1]), n=xs.length;
+  const xs=CAL_G.map(p=>p[0]), ys=CAL_G.map(p=>p[ci+1]), n=xs.length;
   const tanL=[], tanR=[];
   for (let i=0;i<n;i++){
     tanL.push(i===0? null : (ys[i]-ys[i-1])/(xs[i]-xs[i-1]));
@@ -227,18 +229,17 @@ function channelCurve(ci){
   };
 }
 const CAL_F=[0,1,2].map(channelCurve);
-function whiteSend(L){
-  if (L<=0) return [0,0,0];
-  const f=CAL_W[0];
-  if (L<=f[0]){ const t=L/f[0]; return [f[1]*t, f[2]*t, f[3]*t]; }
-  if (L>=1) { const l=CAL_W[CAL_W.length-1]; return [l[1], l[2], l[3]]; }
+function gainAt(L){
+  const f=CAL_G[0], l=CAL_G[CAL_G.length-1];
+  if (L<=f[0]) return [f[1], f[2], f[3]];
+  if (L>=1) return [l[1], l[2], l[3]];
   return [CAL_F[0](L), CAL_F[1](L), CAL_F[2](L)];
 }
 function applyCal(r,g,b){
   const L=Math.max(r,g,b)/255;
   if (L<=0) return [0,0,0];
-  const W=whiteSend(L), base=L*255;
-  return [ r*W[0]/base, g*W[1]/base, b*W[2]/base ];
+  const [gr,gg,gb]=gainAt(L);
+  return [ Math.min(255, r*gr), Math.min(255, g*gg), Math.min(255, b*gb) ];
 }
 function rgbToHsv(r,g,b){
   r/=255; g/=255; b/=255;
@@ -262,10 +263,10 @@ function invertCalibratedState(){
   const [r,g,b]=hsvToRgb(S.hue,S.saturation,S.rgbValue/100);
   const L=Math.max(r,g,b)/255;
   if (L<=0) return;
-  const W=whiteSend(L), base=L*255;
-  const ir=W[0]>0? Math.min(255, r*base/W[0]) : 0;
-  const ig=W[1]>0? Math.min(255, g*base/W[1]) : 0;
-  const ib=W[2]>0? Math.min(255, b*base/W[2]) : 0;
+  const [gr,gg,gb]=gainAt(L);
+  const ir=gr>0? Math.min(255, r/gr) : 0;
+  const ig=gg>0? Math.min(255, g/gg) : 0;
+  const ib=gb>0? Math.min(255, b/gb) : 0;
   const [h,s,v]=rgbToHsv(ir, ig, ib);
   S.hue=h; S.saturation=s; S.rgbValue=Math.round(v);
 }
