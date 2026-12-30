@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>照明コントロール</title>
+<style>
+  :root{
+    --bg:#f6f2fb; --card:#ffffff; --ink:#221c2e; --sub:#6d6580;
+    --accent:#6750a4; --accent-ink:#ffffff; --line:#ddd3ee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#17131f; --card:#241d33; --ink:#f0eaf8; --sub:#a99ec4; --accent:#a98fdd; --accent-ink:#241536; --line:#3d3358; }
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{ margin:0; font-family:sans-serif; background:var(--bg); color:var(--ink); padding:10px 12px; display:flex; flex-direction:column; gap:10px; overflow:hidden; }
+  h1{ font-size:19px; margin:0; display:flex; justify-content:space-between; align-items:center; }
+  .card{ background:var(--card); border-radius:16px; padding:12px 14px; box-shadow:0 1px 3px rgba(30,10,60,.12); }
+  .cardhead{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .cardhead h2{ font-size:15px; margin:0; }
+  .power{ width:100%; height:46px; border:none; border-radius:23px; background:var(--accent); color:var(--accent-ink); font-size:15px; font-weight:bold; }
+  .power:active{ opacity:.8; }
+  .val{ font-size:13px; color:var(--sub); margin:6px 0 0; display:flex; justify-content:space-between; }
+  .val b{ color:var(--ink); font-weight:normal; }
+  input[type=range]{ width:100%; height:30px; accent-color:var(--accent); margin:0; }
+  .switch{ position:relative; width:42px; height:24px; flex:none; display:inline-block; vertical-align:middle; }
+  .switch input{ opacity:0; width:100%; height:100%; margin:0; position:absolute; }
+  .track{ position:absolute; inset:0; border-radius:12px; background:var(--line); transition:.15s; pointer-events:none; }
+  .track::after{ content:""; position:absolute; width:18px; height:18px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.15s; box-shadow:0 1px 2px rgba(0,0,0,.3); }
+  .switch input:checked + .track{ background:var(--accent); }
+  .switch input:checked + .track::after{ left:21px; }
+  .rtlabel{ font-size:11px; color:var(--sub); margin-right:6px; }
+  .preview{ display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .swatch{ width:34px; height:34px; border-radius:50%; border:1px solid var(--line); flex:none; }
+  .hex{ font-family:monospace; font-size:12px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:7px; }
+  .chip{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:17px; padding:7px 12px; font-size:12px; }
+  .chip:active{ background:var(--line); }
+  .colorchip{ width:32px; height:32px; border-radius:50%; border:2px solid var(--line); padding:0; }
+  .colorchip.sel{ border-color:var(--accent); border-width:3px; }
+  .wide{ width:100%; height:40px; border-radius:20px; border:1px solid var(--accent); background:transparent; color:var(--accent); font-size:13px; margin-top:9px; }
+  #menuBtn{ border:none; background:transparent; color:var(--ink); font-size:22px; padding:0 6px; }
+  #menu{ display:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:6px; }
+  #menu button{ display:block; width:100%; text-align:left; border:none; background:transparent; color:var(--ink); font-size:14px; padding:10px; border-radius:8px; }
+  #colorBox{ display:none; border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
+  #hueSlider{ -webkit-appearance:none; appearance:none; height:26px; border-radius:13px; background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); outline:none; }
+  #hueSlider::-webkit-slider-thumb{ -webkit-appearance:none; width:24px; height:24px; border-radius:50%; background:#fff; border:2px solid rgba(0,0,0,.35); }
+  #satSlider{ -webkit-appearance:none; appearance:none; height:26px; border-radius:13px; outline:none; }
+  #satSlider::-webkit-slider-thumb{ -webkit-appearance:none; width:24px; height:24px; border-radius:50%; background:#fff; border:2px solid rgba(0,0,0,.35); }
+  #editBar{ display:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:13px; }
+  #editBar .rowb{ display:flex; gap:8px; margin-top:8px; }
+  #editBar button{ flex:1; height:36px; border-radius:18px; border:1px solid var(--line); background:transparent; color:var(--ink); }
+  #toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:rgba(30,20,50,.92); color:#fff; padding:9px 16px; border-radius:20px; font-size:13px; display:none; max-width:86%; text-align:center; z-index:9; }
+</style>
+</head>
+<body>
+<h1>照明コントロール <button id="menuBtn" aria-label="メニュー">⋯</button></h1>
+<div id="menu">
+  <button id="pairOne">ペアリング送信</button>
+  <button id="pairAll">全方式一括ペアリング</button>
+</div>
+<div id="editBar">
+  <div id="editLabel"></div>
+  <div class="rowb">
+    <button id="editRename">名前を変更</button>
+    <button id="editDelete">削除</button>
+    <button id="editClose">閉じる</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardhead"><h2>通常照明</h2>
+    <span><span class="rtlabel">操作中に送る</span><span class="switch"><input type="checkbox" id="mainRt" checked><span class="track"></span></span></span>
+  </div>
+  <button class="power" id="mainPower">ON にする</button>
+  <div class="val"><span>明るさ</span><b><span id="briVal">80</span>%</b></div>
+  <input type="range" id="bri" min="0" max="100" value="80">
+  <div class="val"><span>色温度</span><b><span id="tmpVal">30</span>%（約<span id="kelvin">3840</span>K）</b></div>
+  <input type="range" id="tmp" min="0" max="100" value="30">
+</div>
+
+<div class="card">
+  <div class="cardhead"><h2>間接照明（RGB）</h2>
+    <span><span class="rtlabel">操作中に送る</span><span class="switch"><input type="checkbox" id="rgbRt" checked><span class="track"></span></span></span>
+  </div>
+  <button class="power" id="rgbPower">ON にする</button>
+  <div class="preview">
+    <div class="swatch" id="swatch"></div>
+    <div class="hex" id="hexText">#FF0000</div>
+  </div>
+  <div class="val"><span>明るさ</span><b><span id="rgbVal">100</span>%</b></div>
+  <input type="range" id="rgbBri" min="0" max="100" value="100">
+</div>
+
+<div class="card">
+  <div class="cardhead"><h2>プリセット</h2></div>
+  <div class="chips" id="presetChips"></div>
+  <button class="wide" id="toggleColor">色設定を開く</button>
+  <div id="colorBox">
+    <div class="chips" id="colorChips"></div>
+    <div class="val"><span>色相</span><b><span id="hueVal">0</span>°</b></div>
+    <input type="range" id="hueSlider" min="0" max="360" value="0">
+    <div class="val"><span>彩度</span><b><span id="satVal">100</span>%</b></div>
+    <input type="range" id="satSlider" min="0" max="100" value="100">
+  </div>
+  <button class="wide" id="savePreset">現在の設定をプリセット保存</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const N = window.BleNative || null;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); }
+
+// ---------- 状態 ----------
+let S = { powerOn:false, brightness:80, colorTemp:30, realtimeSend:true,
+          rgbOn:false, hue:0, saturation:1, rgbValue:100, rgbRealtime:true, presets:[] };
+if (N) { try { S = Object.assign(S, JSON.parse(N.getStateJson())); } catch(e){} }
+
+function hsvToRgb(h,s,v){
+  const c=v*s, x=c*(1-Math.abs(((h/60)%2)-1)), m=v-c; let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+  return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+}
+
+// ---------- 通常照明 ----------
+const bri=document.getElementById('bri'), tmp=document.getElementById('tmp');
+const briVal=document.getElementById('briVal'), tmpVal=document.getElementById('tmpVal'), kelvin=document.getElementById('kelvin');
+const mainPower=document.getElementById('mainPower'), mainRt=document.getElementById('mainRt');
+let lastMainSend=0;
+function renderMain(){
+  bri.value=S.brightness; tmp.value=S.colorTemp;
+  briVal.textContent=S.brightness; tmpVal.textContent=S.colorTemp;
+  kelvin.textContent=2700+S.colorTemp*38;
+  mainPower.textContent=S.powerOn?'OFF にする':'ON にする';
+  mainRt.checked=S.realtimeSend;
+}
+function mainInput(send){
+  if (N) N.mainInput(S.brightness,S.colorTemp);
+  if (send && N) N.sendLevelNow();
+}
+function mainMaybeSend(){
+  if (!S.realtimeSend) return;
+  const now=Date.now(); if (now-lastMainSend>=180){ lastMainSend=now; mainInput(true); }
+}
+bri.addEventListener('input',()=>{ S.brightness=+bri.value; renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
+tmp.addEventListener('input',()=>{ S.colorTemp=+tmp.value; renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
+bri.addEventListener('change',()=>mainInput(true));
+tmp.addEventListener('change',()=>mainInput(true));
+mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(N)N.setPower(S.powerOn); });
+mainRt.addEventListener('change',()=>{ S.realtimeSend=mainRt.checked; if(N)N.setMainRealtime(S.realtimeSend); });
+
+// ---------- RGB ----------
+const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementById('rgbBri'),
+      rgbVal=document.getElementById('rgbVal'), rgbRt=document.getElementById('rgbRt'),
+      swatch=document.getElementById('swatch'), hexText=document.getElementById('hexText'),
+      hueSlider=document.getElementById('hueSlider'), satSlider=document.getElementById('satSlider'),
+      hueVal=document.getElementById('hueVal'), satVal=document.getElementById('satVal');
+function renderRgb(){
+  rgbPower.textContent=S.rgbOn?'OFF にする':'ON にする';
+  rgbBri.value=S.rgbValue; rgbVal.textContent=S.rgbValue; rgbRt.checked=S.rgbRealtime;
+  const [r,g,b]=hsvToRgb(S.hue,S.saturation,S.rgbValue/100);
+  const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
+  swatch.style.background=hex; hexText.textContent=hex+`（R ${r} / G ${g} / B ${b}）`;
+  hueSlider.value=Math.round(S.hue); hueVal.textContent=Math.round(S.hue);
+  satSlider.value=Math.round(S.saturation*100); satVal.textContent=Math.round(S.saturation*100);
+  const [pr,pg,pb]=hsvToRgb(S.hue,1,1);
+  satSlider.style.background=`linear-gradient(to right,#ffffff,rgb(${pr},${pg},${pb}))`;
+  document.querySelectorAll('.colorchip').forEach(ch=>{
+    const h=+ch.dataset.h, s=+ch.dataset.s;
+    ch.classList.toggle('sel', Math.abs(h-S.hue)<3 && Math.abs(s-S.saturation)<0.03 && S.rgbValue>=95);
+  });
+}
+let lastRgbSend=0;
+function rgbInput(send){
+  if (N) N.rgbInput(S.hue,S.saturation,S.rgbValue);
+  if (send && N) N.sendRgbNow();
+}
+function rgbMaybeSend(){
+  if (!S.rgbRealtime || !S.rgbOn) return;
+  const now=Date.now(); if (now-lastRgbSend>=180){ lastRgbSend=now; rgbInput(true); }
+}
+rgbBri.addEventListener('input',()=>{ S.rgbValue=+rgbBri.value; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+rgbBri.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
+hueSlider.addEventListener('input',()=>{ S.hue=+hueSlider.value; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
+satSlider.addEventListener('input',()=>{ S.saturation=+satSlider.value/100; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+satSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
+rgbPower.addEventListener('click',()=>{ S.rgbOn=!S.rgbOn; renderRgb(); if(N)N.setRgbPower(S.rgbOn); });
+rgbRt.addEventListener('change',()=>{ S.rgbRealtime=rgbRt.checked; if(N)N.setRgbRealtime(S.rgbRealtime); });
+
+// 色パレット（白・暖かい白を含む）
+const COLOR_PRESETS=[['白',0,0],['暖かい白',38,0.45],['赤',0,1],['橙',30,1],['黄',60,1],['黄緑',90,1],['緑',130,1],['水色',190,1],['青',240,1],['紫',280,1],['ピンク',330,1],['ミント',160,0.45]];
+const cc=document.getElementById('colorChips');
+COLOR_PRESETS.forEach(([name,h,s])=>{
+  const b=document.createElement('button'); b.className='chip colorchip'; b.title=name;
+  b.dataset.h=h; b.dataset.s=s;
+  const [r,g,bl]=hsvToRgb(h,s,1); b.style.background=`rgb(${r},${g},${bl})`;
+  b.addEventListener('click',()=>{ S.hue=h; S.saturation=s; S.rgbValue=100; renderRgb(); rgbInput(S.rgbOn); });
+  cc.appendChild(b);
+});
+const colorBox=document.getElementById('colorBox'), toggleColor=document.getElementById('toggleColor');
+toggleColor.addEventListener('click',()=>{
+  const open=colorBox.style.display==='block';
+  colorBox.style.display=open?'none':'block';
+  toggleColor.textContent=open?'色設定を開く':'色設定を閉じる';
+});
+
+// ---------- プリセット ----------
+const pc=document.getElementById('presetChips');
+let editingIndex=null, pressTimer=null;
+function renderPresets(){
+  pc.innerHTML='';
+  S.presets.forEach((p,i)=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=p.label;
+    b.addEventListener('click',()=>{ if(N)N.applyPreset(i); refreshSoon(); toast('プリセット「'+p.label+'」を適用'); });
+    b.addEventListener('pointerdown',()=>{ pressTimer=setTimeout(()=>{ editingIndex=i; showEdit(p); },550); });
+    ['pointerup','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(pressTimer)));
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+    pc.appendChild(b);
+  });
+}
+const editBar=document.getElementById('editBar'), editLabel=document.getElementById('editLabel');
+function showEdit(p){ editLabel.textContent='プリセット「'+p.label+'」'; editBar.style.display='block'; }
+document.getElementById('editClose').addEventListener('click',()=>{ editBar.style.display='none'; editingIndex=null; });
+document.getElementById('editRename').addEventListener('click',()=>{
+  if(editingIndex===null)return;
+  const name=prompt('新しい名前',S.presets[editingIndex].label);
+  if(name){ if(N)N.renamePreset(editingIndex,name); refreshSoon(); }
+  editBar.style.display='none'; editingIndex=null;
+});
+document.getElementById('editDelete').addEventListener('click',()=>{
+  if(editingIndex===null)return;
+  if(N)N.deletePreset(editingIndex);
+  editBar.style.display='none'; editingIndex=null; refreshSoon();
+});
+document.getElementById('savePreset').addEventListener('click',()=>{
+  if (S.presets.length>=6){ toast('プリセットは最大6件までです'); return; }
+  const name=prompt('プリセット名','プリセット'+(S.presets.length+1));
+  if(name===null)return;
+  if(N)N.savePreset(name||('プリセット'+(S.presets.length+1)));
+  refreshSoon(); toast('保存しました');
+});
+function refreshSoon(){ setTimeout(()=>{ if(N){ try{ S=Object.assign(S,JSON.parse(N.getStateJson())); }catch(e){} renderMain(); renderRgb(); renderPresets(); } },350); }
+
+// ---------- メニュー（ペアリング） ----------
+const menu=document.getElementById('menu');
+document.getElementById('menuBtn').addEventListener('click',()=>{ menu.style.display=menu.style.display==='block'?'none':'block'; });
+document.getElementById('pairOne').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairing(); toast('ペアリング送信'); });
+document.getElementById('pairAll').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairingAll(); toast('全方式一括ペアリング送信'); });
+
+renderMain(); renderRgb(); renderPresets();
+</script>
+</body>
+</html>
