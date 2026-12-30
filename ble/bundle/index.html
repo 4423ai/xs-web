@@ -76,7 +76,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
   <div id="menu">
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
-    <div id="menuVer">バンドル 25</div>
+    <div id="menuVer">バンドル 26</div>
   </div>
 
   <section class="card">
@@ -202,6 +202,10 @@ function applyCal(r,g,b){
   let cr=boostRB(r*CAL_GAIN.r,p), cg=g*CAL_GAIN.g, cb=boostRB(b*CAL_GAIN.b,p);
   // ごく暗い領域では緑だけ点きにくいので、緑に下限を設ける
   if (cg>0 && L<0.3){ const fl=24*(1-L/0.3); if (cg<fl) cg=fl; }
+  if (L>0 && L<0.15){
+    const mx=Math.max(cr,cg,cb);
+    if (mx>0 && mx<34){ const k=34/mx; cr*=k; cg*=k; cb*=k; }
+  }
   return [cr,cg,cb];
 }
 function rgbToHsv(r,g,b){
@@ -317,6 +321,7 @@ function rainbowTick(){
   const A=RB_KEYS[i], B=RB_KEYS[(i+1)%36], k=S.rgbValue/100*yf;
   let cr=(A[0]+(B[0]-A[0])*f)*k, cg=(A[1]+(B[1]-A[1])*f)*k, cb=(A[2]+(B[2]-A[2])*f)*k;
   const lp=lowP(k); cr=boostRB(cr,lp); cb=boostRB(cb,lp); if (cg>0 && k<0.3){ const fl=24*(1-k/0.3); if (cg<fl) cg=fl; }
+  if (k>0 && k<0.15){ const mx=Math.max(cr,cg,cb); if (mx>0 && mx<34){ const kk=34/mx; cr*=kk; cg*=kk; cb*=kk; } }
   const [h,s,v]=rgbToHsv(cr,cg,cb);
   if (N){ N.rgbInput(h,s,Math.round(v)); N.sendRgbNow(); }
   renderRgb();
