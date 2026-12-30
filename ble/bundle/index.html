@@ -80,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 37</div>
+    <div id="menuVer">バンドル 38</div>
   </div>
 
   <section class="card">
@@ -199,7 +199,7 @@ let lastRgbSend=0;
 // 色ごとの倍率（ゲイン）を割り出し、その倍率をベジェ風カーブでつないで使う（補色相殺）。
 // 絶対値ではなく倍率でつなぐことで、点と点の間で色の比率が崩れない。
 // 実測点はプロジェクトの CALIBRATION.md に記録。
-const CAL_W=[ [0.07,10,4,17], [0.10,21,6,26], [0.12,23,31,22], [0.16,30,41,29], [0.30,71,77,71], [1.00,110,255,102] ];
+const CAL_W=[ [0.07,10,4,17], [0.10,21,6,26], [0.12,23,31,22], [0.15,28,37,27], [0.16,30,41,29], [0.30,71,77,71], [1.00,110,255,102] ];
 const CAL_G=CAL_W.map(([L,r,g,b])=>[L, r/(255*L), g/(255*L), b/(255*L)]);
 // 緑の倍率が切り替わる10%と12%は「角」として扱い、前後の傾きを混ぜない（折れ目を残す）。
 const KINK=new Set([0.10, 0.12]);
