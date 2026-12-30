@@ -1,8 +1,8 @@
 {
-  "app_version_name": "1.0.681",
-  "app_version_code": 681,
+  "app_version_name": "1.0.683",
+  "app_version_code": 683,
   "apk_file": "xs.apk",
-  "sha256": "cace06483950b25668422091cef28eae8726cca117eda3ba838b1d0b3c9f73a4",
-  "size": 22111874,
-  "built_at": "2026-12-30T16:59:11+09:00"
+  "sha256": "ba1816c07f46084c8372605b1fa7de85fcf88dc74798429ee3503c940cb88af1",
+  "size": 22112242,
+  "built_at": "2026-12-30T18:45:29+09:00"
 }
