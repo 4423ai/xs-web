@@ -198,26 +198,35 @@ let lastRgbSend=0;
 // 色補正（キャリブレーション）: 明るさごとに実測した「白く見える送信値」へ寄せる（補色相殺）。
 // 実測点はプロジェクトの CALIBRATION.md に記録。間の明るさは線形補間する。
 const CAL_W=[ [0.07,10,4,17], [0.10,21,6,26], [0.12,23,31,22], [0.16,30,41,29], [0.30,71,77,71], [1.00,110,255,102] ];
-// 実測点は目合わせのため、単調3次補間（PCHIP）で滑らかな曲線にして使う
-function pchip(xs, ys){
-  const n=xs.length, h=[], d=[];
-  for (let i=0;i<n-1;i++){ h.push(xs[i+1]-xs[i]); d.push((ys[i+1]-ys[i])/h[i]); }
-  const m=new Array(n).fill(0);
-  for (let i=1;i<n-1;i++){
-    if (d[i-1]*d[i]<=0) m[i]=0;
-    else { const w1=2*h[i]+h[i-1], w2=h[i]+2*h[i-1]; m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i]); }
+// 実測点を通る、色ごとのベジェ風カーブで補正値を計算する。
+// 緑の挙動が切り替わる10%と12%は「角」として扱い、前後の傾きを混ぜない（折れ目を残す）。
+const KINK=new Set([0.10, 0.12]);
+function channelCurve(ci){
+  const xs=CAL_W.map(p=>p[0]), ys=CAL_W.map(p=>p[ci+1]), n=xs.length;
+  const tanL=[], tanR=[];
+  for (let i=0;i<n;i++){
+    tanL.push(i===0? null : (ys[i]-ys[i-1])/(xs[i]-xs[i-1]));
+    tanR.push(i===n-1? null : (ys[i+1]-ys[i])/(xs[i+1]-xs[i]));
   }
-  const end=(i,di)=>{ let v=di; if (v*d[i]<0) v=0; else if (Math.abs(v)>3*Math.abs(d[i])) v=3*d[i]; return v; };
-  m[0]=end(0, ((2*h[0]+h[1])*d[0]-h[0]*d[1])/(h[0]+h[1]));
-  m[n-1]=end(n-2, ((2*h[n-2]+h[n-3])*d[n-2]-h[n-2]*d[n-3])/(h[n-2]+h[n-3]));
-  return (x)=>{
-    let i=0; while (i<n-2 && x>xs[i+1]) i++;
-    const t=(x-xs[i])/h[i], t2=t*t, t3=t2*t;
-    return Math.max(0, (2*t3-3*t2+1)*ys[i] + h[i]*(t3-2*t2+t)*m[i] + (-2*t3+3*t2)*ys[i+1] + h[i]*(t3-t2)*m[i+1]);
+  const seg=[];
+  for (let i=0;i<n-1;i++){
+    const h=xs[i+1]-xs[i];
+    let m0, m1;
+    if (KINK.has(xs[i]) || KINK.has(xs[i+1])){ m0=tanR[i]; m1=tanL[i+1]; }
+    else {
+      m0=(i===0)? tanR[0] : (ys[i+1]-ys[i-1])/(xs[i+1]-xs[i-1]);
+      m1=(i===n-2)? tanL[n-1] : (ys[i+2]-ys[i])/(xs[i+2]-xs[i]);
+    }
+    seg.push([ys[i], ys[i]+m0*h/3, ys[i+1]-m1*h/3, ys[i+1]]);
+  }
+  return (L)=>{
+    let i=0; while (i<n-2 && L>xs[i+1]) i++;
+    const t=(L-xs[i])/(xs[i+1]-xs[i]), u=1-t;
+    const [a,b,c,d]=seg[i];
+    return Math.max(0, u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d);
   };
 }
-const CAL_XS=CAL_W.map(p=>p[0]);
-const CAL_F=[1,2,3].map(c=>pchip(CAL_XS, CAL_W.map(p=>p[c])));
+const CAL_F=[0,1,2].map(channelCurve);
 function whiteSend(L){
   if (L<=0) return [0,0,0];
   const f=CAL_W[0];
