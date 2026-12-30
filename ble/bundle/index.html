@@ -80,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 45</div>
+    <div id="menuVer">バンドル 46</div>
   </div>
 
   <section class="card">
@@ -99,6 +99,9 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     </div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="rgbVal">100</b>%</span></div>
     <div class="srow"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rgbBri" min="0" max="255" value="255"><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></div></div>
+    <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
+    <div class="srow"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="hueSlider" min="0" max="360" value="0"><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></div></div>
+    <div class="chips" id="colorChips"></div>
   </section>
 
   <section class="card">
@@ -166,13 +169,20 @@ mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(
 // ---------- RGB ----------
 const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementById('rgbBri'),
       rgbVal=document.getElementById('rgbVal'),
-      swatch=document.getElementById('swatch'), hexText=document.getElementById('hexText');
+      swatch=document.getElementById('swatch'), hexText=document.getElementById('hexText'),
+      hueSlider=document.getElementById('hueSlider'),
+      hueVal=document.getElementById('hueVal');
 function renderRgb(){
   rgbPower.classList.toggle('on',S.rgbOn); rgbPower.setAttribute('aria-checked',S.rgbOn);
   rgbBri.value=Math.round(S.rgbValue/100*255); rgbVal.textContent=Math.round(S.rgbValue);
   const [r,g,b]=hsvToRgb(S.hue,S.saturation,S.rgbValue/100);
   const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
   swatch.style.background=hex;
+  hueSlider.value=Math.round(S.hue); hueVal.textContent=Math.round(S.hue);
+  document.querySelectorAll('.colorchip').forEach(ch=>{
+    const h=+ch.dataset.h, s=+ch.dataset.s;
+    ch.classList.toggle('sel', Math.abs(h-S.hue)<3 && Math.abs(s-S.saturation)<0.03);
+  });
   document.body.style.background=S.rgbOn?`radial-gradient(120% 55% at 50% -5%, rgba(${r},${g},${b},.20), rgba(0,0,0,0) 60%), #0a0c11`:'#0a0c11'; hexText.textContent=hex+`（R ${r} / G ${g} / B ${b}）`;
 }
 let lastRgbSend=0;
@@ -251,7 +261,20 @@ function rgbMaybeSend(){
 }
 rgbBri.addEventListener('input',()=>{ S.rgbValue=+rgbBri.value/255*100; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 rgbBri.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
+hueSlider.addEventListener('input',()=>{ S.hue=+hueSlider.value; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 rgbPower.addEventListener('click',()=>{ S.rgbOn=!S.rgbOn; renderRgb(); if(N)N.setRgbPower(S.rgbOn); });
+
+// 色パレット
+const COLOR_PRESETS=[['赤',0,1],['橙',30,1],['黄',60,1],['黄緑',90,1],['緑',120,1],['水色',190,1],['青',240,1],['紫',280,1],['ピンク',330,1],['ミント',160,1]];
+const cc=document.getElementById('colorChips');
+COLOR_PRESETS.forEach(([name,h,s])=>{
+  const b=document.createElement('button'); b.className='chip colorchip'; b.title=name;
+  b.dataset.h=h; b.dataset.s=s;
+  const [r,g,bl]=hsvToRgb(h,s,1); b.style.background=`rgb(${r},${g},${bl})`;
+  b.addEventListener('click',()=>{ S.hue=h; S.saturation=s; renderRgb(); rgbInput(S.rgbOn); });
+  cc.appendChild(b);
+});
 
 // ---------- プリセット ----------
 const pc=document.getElementById('presetChips');
