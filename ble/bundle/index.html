@@ -80,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 38</div>
+    <div id="menuVer">バンドル 39</div>
   </div>
 
   <section class="card">
@@ -199,10 +199,8 @@ let lastRgbSend=0;
 // 色ごとの倍率（ゲイン）を割り出し、その倍率をベジェ風カーブでつないで使う（補色相殺）。
 // 絶対値ではなく倍率でつなぐことで、点と点の間で色の比率が崩れない。
 // 実測点はプロジェクトの CALIBRATION.md に記録。
-const CAL_W=[ [0.07,10,4,17], [0.10,21,6,26], [0.12,23,31,22], [0.15,28,37,27], [0.16,30,41,29], [0.30,71,77,71], [1.00,110,255,102] ];
+const CAL_W=[ [0.07,13,18,13], [0.10,19,26,18], [0.15,28,37,27], [0.16,30,41,29], [0.30,44,76,40], [1.00,110,255,102] ];
 const CAL_G=CAL_W.map(([L,r,g,b])=>[L, r/(255*L), g/(255*L), b/(255*L)]);
-// 緑の倍率が切り替わる10%と12%は「角」として扱い、前後の傾きを混ぜない（折れ目を残す）。
-const KINK=new Set([0.10, 0.12]);
 function channelCurve(ci){
   const xs=CAL_G.map(p=>p[0]), ys=CAL_G.map(p=>p[ci+1]), n=xs.length;
   const tanL=[], tanR=[];
@@ -213,12 +211,8 @@ function channelCurve(ci){
   const seg=[];
   for (let i=0;i<n-1;i++){
     const h=xs[i+1]-xs[i];
-    let m0, m1;
-    if (KINK.has(xs[i]) || KINK.has(xs[i+1])){ m0=tanR[i]; m1=tanL[i+1]; }
-    else {
-      m0=(i===0)? tanR[0] : (ys[i+1]-ys[i-1])/(xs[i+1]-xs[i-1]);
-      m1=(i===n-2)? tanL[n-1] : (ys[i+2]-ys[i])/(xs[i+2]-xs[i]);
-    }
+    const m0=(i===0)? tanR[0] : (ys[i+1]-ys[i-1])/(xs[i+1]-xs[i-1]);
+    const m1=(i===n-2)? tanL[n-1] : (ys[i+2]-ys[i])/(xs[i+2]-xs[i]);
     seg.push([ys[i], ys[i]+m0*h/3, ys[i+1]-m1*h/3, ys[i+1]]);
   }
   return (L)=>{
