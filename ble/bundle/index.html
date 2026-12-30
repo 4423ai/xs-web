@@ -199,7 +199,7 @@ function applyCal(r,g,b){
   const L=Math.max(r,g,b)/255, p=lowP(L);
   let cr=boostRB(r*CAL_GAIN.r,p), cg=g*CAL_GAIN.g, cb=boostRB(b*CAL_GAIN.b,p);
   // ごく暗い領域では緑だけ点きにくいので、緑に下限を設ける
-  if (cg>0 && L<0.3){ const fl=12*(1-L/0.3); if (cg<fl) cg=fl; }
+  if (cg>0 && L<0.3){ const fl=26*(1-L/0.3); if (cg<fl) cg=fl; }
   return [cr,cg,cb];
 }
 function rgbToHsv(r,g,b){
@@ -303,13 +303,18 @@ const rainbowBtn=document.getElementById('rainbowBtn');
 const RB_KEYS=[];
 for (let h=0; h<360; h+=10){ const [r,g,b]=hsvToRgb(h,1,1); RB_KEYS.push([r*CAL_GAIN.r, g*CAL_GAIN.g, b*CAL_GAIN.b]); }
 let rainbowPhase=0;
+const RB_YREF=90, RB_YEXP=0.6;
 function rainbowTick(){
   rainbowPhase=(rainbowPhase+rainbowSpeedStep)%360;
   S.hue=rainbowPhase;
+  const [dr,dg,db]=hsvToRgb(rainbowPhase,1,1);
+  const Y=0.299*dr+0.587*dg+0.114*db;
+  let yf=Y>0?Math.pow(RB_YREF/Y, RB_YEXP):1;
+  if (yf>1) yf=1; if (yf<0.35) yf=0.35;
   const i=Math.floor(rainbowPhase/10)%36, f=(rainbowPhase%10)/10;
-  const A=RB_KEYS[i], B=RB_KEYS[(i+1)%36], k=S.rgbValue/100;
+  const A=RB_KEYS[i], B=RB_KEYS[(i+1)%36], k=S.rgbValue/100*yf;
   let cr=(A[0]+(B[0]-A[0])*f)*k, cg=(A[1]+(B[1]-A[1])*f)*k, cb=(A[2]+(B[2]-A[2])*f)*k;
-  const lp=lowP(k); cr=boostRB(cr,lp); cb=boostRB(cb,lp); if (cg>0 && k<0.3){ const fl=12*(1-k/0.3); if (cg<fl) cg=fl; }
+  const lp=lowP(k); cr=boostRB(cr,lp); cb=boostRB(cb,lp); if (cg>0 && k<0.3){ const fl=26*(1-k/0.3); if (cg<fl) cg=fl; }
   const [h,s,v]=rgbToHsv(cr,cg,cb);
   if (N){ N.rgbInput(h,s,Math.round(v)); N.sendRgbNow(); }
   renderRgb();
