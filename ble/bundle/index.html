@@ -80,7 +80,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 33</div>
+    <div id="menuVer">バンドル 34</div>
   </div>
 
   <section class="card">
@@ -195,30 +195,41 @@ function renderRgb(){
   });
 }
 let lastRgbSend=0;
-// 色補正（キャリブレーション）: このライトは緑の出方が弱い（実測で約63%）。
-// 送る前に赤と青を緑に合わせて弱め、色味を正しく保つ（明るさは一律に下がる）。
-const CAL_GAIN={ r:0.43, g:1.0, b:0.40 };
-// 低い明るさでは緑だけが強く出るため、暗いほど赤と青を持ち上げる
-function boostRB(x,p){ return x<=0?0:255*Math.pow(x/255,p); }
-function lowP(L){ return 1 - 0.25*Math.max(0, Math.min(1, (0.85-L)/0.85)); }
-const TH={ r:18, g:28, b:16 }, TS={ r:110, g:255, b:102 };
-function thInv(r,g,b){
-  return [
-    r<=0?0: TH.r + (r/255)*(TS.r-TH.r),
-    g<=0?0: TH.g + (g/255)*(TS.g-TH.g),
-    b<=0?0: TH.b + (b/255)*(TS.b-TH.b)
-  ];
+// 色補正（キャリブレーション）: 明るさごとに実測した「白く見える送信値」へ寄せる（補色相殺）。
+// 実測点はプロジェクトの CALIBRATION.md に記録。間の明るさは線形補間する。
+const CAL_W=[ [0.07,10,4,17], [0.10,21,6,26], [0.30,71,77,71], [1.00,110,255,102] ];
+// 実測点は目合わせのため、単調3次補間（PCHIP）で滑らかな曲線にして使う
+function pchip(xs, ys){
+  const n=xs.length, h=[], d=[];
+  for (let i=0;i<n-1;i++){ h.push(xs[i+1]-xs[i]); d.push((ys[i+1]-ys[i])/h[i]); }
+  const m=new Array(n).fill(0);
+  for (let i=1;i<n-1;i++){
+    if (d[i-1]*d[i]<=0) m[i]=0;
+    else { const w1=2*h[i]+h[i-1], w2=h[i]+2*h[i-1]; m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i]); }
+  }
+  const end=(i,di)=>{ let v=di; if (v*d[i]<0) v=0; else if (Math.abs(v)>3*Math.abs(d[i])) v=3*d[i]; return v; };
+  m[0]=end(0, ((2*h[0]+h[1])*d[0]-h[0]*d[1])/(h[0]+h[1]));
+  m[n-1]=end(n-2, ((2*h[n-2]+h[n-3])*d[n-2]-h[n-2]*d[n-3])/(h[n-2]+h[n-3]));
+  return (x)=>{
+    let i=0; while (i<n-2 && x>xs[i+1]) i++;
+    const t=(x-xs[i])/h[i], t2=t*t, t3=t2*t;
+    return Math.max(0, (2*t3-3*t2+1)*ys[i] + h[i]*(t3-2*t2+t)*m[i] + (-2*t3+3*t2)*ys[i+1] + h[i]*(t3-t2)*m[i+1]);
+  };
+}
+const CAL_XS=CAL_W.map(p=>p[0]);
+const CAL_F=[1,2,3].map(c=>pchip(CAL_XS, CAL_W.map(p=>p[c])));
+function whiteSend(L){
+  if (L<=0) return [0,0,0];
+  const f=CAL_W[0];
+  if (L<=f[0]){ const t=L/f[0]; return [f[1]*t, f[2]*t, f[3]*t]; }
+  if (L>=1) { const l=CAL_W[CAL_W.length-1]; return [l[1], l[2], l[3]]; }
+  return [CAL_F[0](L), CAL_F[1](L), CAL_F[2](L)];
 }
 function applyCal(r,g,b){
-  const L=Math.max(r,g,b)/255, p=lowP(L);
-  let cr=boostRB(r*CAL_GAIN.r,p), cg=g*CAL_GAIN.g, cb=boostRB(b*CAL_GAIN.b,p);
-  // 暗い領域では、各色の「反応しない底」を足した値へ寄せる
-  if (L<0.25){
-    const w=L<=0.1?1:(0.25-L)/0.15;
-    const [tr,tg,tb]=thInv(r,g,b);
-    cr+=(tr-cr)*w; cg+=(tg-cg)*w; cb+=(tb-cb)*w;
-  }
-  return [cr,cg,cb];
+  const L=Math.max(r,g,b)/255;
+  if (L<=0) return [0,0,0];
+  const W=whiteSend(L), base=L*255;
+  return [ r*W[0]/base, g*W[1]/base, b*W[2]/base ];
 }
 function rgbToHsv(r,g,b){
   r/=255; g/=255; b/=255;
@@ -240,10 +251,13 @@ function rgbInput(send){
 // ネイティブ側に保存されている補正済みの色を、表示用の元の色に戻す
 function invertCalibratedState(){
   const [r,g,b]=hsvToRgb(S.hue,S.saturation,S.rgbValue/100);
-  const p=lowP(Math.max(r,g,b)/255), ip=1/p;
-  const ir=r<=0?0:Math.min(255, 255*Math.pow(r/255,ip)/CAL_GAIN.r);
-  const ib=b<=0?0:Math.min(255, 255*Math.pow(b/255,ip)/CAL_GAIN.b);
-  const [h,s,v]=rgbToHsv(ir, Math.min(255,g/CAL_GAIN.g), ib);
+  const L=Math.max(r,g,b)/255;
+  if (L<=0) return;
+  const W=whiteSend(L), base=L*255;
+  const ir=W[0]>0? Math.min(255, r*base/W[0]) : 0;
+  const ig=W[1]>0? Math.min(255, g*base/W[1]) : 0;
+  const ib=W[2]>0? Math.min(255, b*base/W[2]) : 0;
+  const [h,s,v]=rgbToHsv(ir, ig, ib);
   S.hue=h; S.saturation=s; S.rgbValue=Math.round(v);
 }
 function rgbMaybeSend(){
@@ -334,8 +348,6 @@ let rainbowSpeedStep=1.35;
 const rainbowRow=document.getElementById('rainbowRow'), rainbowSpeedEl=document.getElementById('rainbowSpeed'), rainbowSpeedVal=document.getElementById('rainbowSpeedVal');
 rainbowSpeedEl.addEventListener('input',()=>{ rainbowSpeedVal.textContent=rainbowSpeedEl.value; rainbowSpeedStep=0.3+(+rainbowSpeedEl.value)/100*4.2; });
 const rainbowBtn=document.getElementById('rainbowBtn');
-const RB_KEYS=[];
-for (let h=0; h<360; h+=10){ const [r,g,b]=hsvToRgb(h,1,1); RB_KEYS.push([r*CAL_GAIN.r, g*CAL_GAIN.g, b*CAL_GAIN.b]); }
 let rainbowPhase=0;
 const RB_YREF=90, RB_YEXP=0.6;
 function rainbowTick(){
@@ -345,11 +357,8 @@ function rainbowTick(){
   const Y=0.299*dr+0.587*dg+0.114*db;
   let yf=Y>0?Math.pow(RB_YREF/Y, RB_YEXP):1;
   if (yf>1) yf=1; if (yf<0.35) yf=0.35;
-  const i=Math.floor(rainbowPhase/10)%36, f=(rainbowPhase%10)/10;
-  const A=RB_KEYS[i], B=RB_KEYS[(i+1)%36], k=S.rgbValue/100*yf;
-  let cr=(A[0]+(B[0]-A[0])*f)*k, cg=(A[1]+(B[1]-A[1])*f)*k, cb=(A[2]+(B[2]-A[2])*f)*k;
-  const lp=lowP(k); cr=boostRB(cr,lp); cb=boostRB(cb,lp);
-  if (k<0.25){ const w=k<=0.1?1:(0.25-k)/0.15; const [tr,tg,tb]=thInv(dr*k,dg*k,db*k); cr+=(tr-cr)*w; cg+=(tg-cg)*w; cb+=(tb-cb)*w; }
+  const k=S.rgbValue/100*yf;
+  let [cr,cg,cb]=applyCal(dr*k, dg*k, db*k);
   if (rawMode){ const [rr,gg,bb]=hsvToRgb(rainbowPhase,1,S.rgbValue/100); const [h,s,v]=rgbToHsv(rr,gg,bb); if (N){ N.rgbInput(h,s,Math.round(v)); N.sendRgbNow(); } renderRgb(); return; }
   const [h,s,v]=rgbToHsv(cr,cg,cb);
   if (N){ N.rgbInput(h,s,Math.round(v)); N.sendRgbNow(); }
