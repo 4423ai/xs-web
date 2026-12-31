@@ -126,7 +126,7 @@ header h1{ flex:1; margin-left:8px; }
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b9b4aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l10 8-5 4V4l5 4L7 16"/></svg>
   </div>
   <div class="r-stage" id="rStage">
-    <div class="r-halo"></div><div class="r-glow"></div><div class="r-line"></div>
+    <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div>
     <div class="r-lines"><i class="a"></i><i class="b"></i></div>
     <div class="r-pm plus">＋</div>
     <div class="r-pm minus">−</div>
@@ -154,7 +154,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 47</div>
+    <div id="menuVer">バンドル 48</div>
   </div>
 
   <section class="card">
@@ -412,46 +412,60 @@ rawToggle.addEventListener('click',()=>{ menu.style.display='none'; rawMode=!raw
 // ---------- リモコン画面 ----------
 const remoteScreen=document.getElementById('remoteScreen'), detailScreen=document.getElementById('detailScreen');
 const stage=document.getElementById('rStage'), knob=document.getElementById('rKnob'),
+      rLine=document.getElementById('rLine'), rGlow=document.getElementById('rGlow'), rHalo=document.getElementById('rHalo'),
       centerBtn=document.getElementById('rCenter'),
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
-function centerMode(){ if(!S.powerOn && !S.rgbOn) return 'off'; return nightOn?'night':'on'; }
+function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
 function renderRemote(light){
   const R=stage.getBoundingClientRect().width/2;
   if (R>0){
-    const frac=S.rgbOn? S.rgbValue/100 : 0;
-    const kr=R*(0.56+0.41*frac), rad=S.hue*Math.PI/180;
+    const kr=R*0.975, rad=S.hue*Math.PI/180;
     knob.style.left=(R + kr*Math.sin(rad))+'px';
     knob.style.top=(R - kr*Math.cos(rad))+'px';
   }
   const warm=1-S.colorTemp/100, cool=S.colorTemp/100;
   dotW.style.opacity=0.35+0.65*warm; dotW.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*warm})`;
   dotC.style.opacity=0.35+0.65*cool; dotC.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*cool})`;
-  knob.style.display=S.rgbOn?'block':'none';
+  const gf=S.rgbOn? S.rgbValue/100 : 0;
+  knob.style.opacity=S.rgbOn?1:0.45;
+  rLine.style.opacity=0.2+0.8*gf;
+  rGlow.style.opacity=0.95*gf;
+  rHalo.style.opacity=0.35*gf;
   const m=centerMode();
   centerBtn.classList.toggle('night', m==='night');
   centerBtn.classList.toggle('off', m==='off');
   if (!light) renderRemotePresets();
 }
-// リング操作：角度＝色相、中心からの距離＝RGBの明るさ（一番内側で消灯）
-let ringDrag=false;
+// リング操作：角度＝色相、内←→外へのスライド量＝RGBの明るさ（相対調整）。つまみは常にリングの上
+let ringDrag=false, lastR=null, lastDragSend=0;
 function stagePos(e){ const r=stage.getBoundingClientRect(); return { x:e.clientX-(r.left+r.width/2), y:e.clientY-(r.top+r.height/2), R:r.width/2 }; }
 function ringMove(e){
   const p=stagePos(e); const r=Math.hypot(p.x,p.y);
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
-  const frac=Math.min(1, Math.max(0, (r - p.R*0.56) / (p.R*0.97 - p.R*0.56)));
-  S.hue=hue; S.rgbValue=Math.round(frac*100);
+  S.hue=hue;
+  if (lastR!==null){
+    const dBri=(r-lastR)/p.R*160;
+    if (dBri!==0) S.rgbValue=Math.min(100, Math.max(0, S.rgbValue+dBri));
+  }
+  lastR=r;
   if (S.rgbValue>0 && !S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
-  renderRgb(); renderRemote(true); rgbInput(false); rgbMaybeSend();
+  renderRemote(true); rgbInput(false);
+  const now=Date.now(); if (now-lastDragSend>=80){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
 }
 function ringEnd(){
-  if (S.rgbValue<=0){ if(S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); } renderRgb(); renderRemote(true); }
+  S.rgbValue=Math.round(S.rgbValue);
+  if (S.rgbValue<=0){ if(S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); } }
   else if (S.rgbOn) rgbInput(true);
+  lastR=null; renderRgb(); renderRemote(true);
 }
 stage.addEventListener('pointerdown', e=>{
   const p=stagePos(e); if (Math.hypot(p.x,p.y) < p.R*0.40) return;
-  ringDrag=true; try{ stage.setPointerCapture(e.pointerId); }catch(err){} ringMove(e);
+  ringDrag=true; lastR=Math.hypot(p.x,p.y);
+  try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+  let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
+  S.hue=hue; renderRemote(true); rgbInput(false); rgbMaybeSend();
 });
 stage.addEventListener('pointermove', e=>{ if(ringDrag) ringMove(e); });
 stage.addEventListener('pointerup', ()=>{ if(ringDrag){ ringDrag=false; ringEnd(); } });
@@ -480,12 +494,14 @@ centerBtn.addEventListener('click',()=>{
     prevMain={b:S.brightness, t:S.colorTemp}; nightOn=true;
     S.brightness=10; S.colorTemp=0; ensureMainOn(); renderMain(); mainInput(true);
   } else if (m==='night'){
-    savedRgbOn=S.rgbOn; S.rgbOn=false; S.powerOn=false; nightOn=false;
-    if(N)N.setPower(false); renderMain(); renderRgb();
+    // 通常照明だけを消す（全体オフでリングも消えるため、RGBは後から送り直して残す）
+    S.powerOn=false; nightOn=false;
+    if(N)N.setPower(false); renderMain();
+    if (S.rgbOn){ setTimeout(()=>{ if(S.rgbOn && !S.powerOn) rgbInput(true); }, 2300); }
   } else {
     if (prevMain){ S.brightness=prevMain.b; S.colorTemp=prevMain.t; prevMain=null; }
     S.powerOn=true; if(N)N.setPower(true);
-    S.rgbOn=savedRgbOn; renderMain(); renderRgb(); mainInput(true); if(S.rgbOn) rgbInput(true);
+    renderMain(); mainInput(true);
   }
   renderRemote(true);
 });
