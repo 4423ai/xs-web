@@ -194,7 +194,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 104</div>
+    <div id="menuVer">バンドル 105</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -497,7 +497,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:104, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:105, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -722,7 +722,7 @@ function renderRemote(light){
 }
 // リング操作：回す動き＝色相、内←→外へのスライド＝色の強さ（彩度）。指の動きを「回転」と「半径方向」に分け、
 // 強い方の動きだけを効かせる（回している最中に彩度が勝手に下がったり、スライドで色相がずれたりしないように）。
-let ringDrag=false, lastPt=null, dragMode=null, lastDragSend=0;
+let ringDrag=false, lastPt=null, dragMode=null, lastDragSend=0, __valVirt=null;
 let __dragRect=null;
 function stagePos(e){ const r=__dragRect||stage.getBoundingClientRect(); return { x:e.clientX-(r.left+r.width/2), y:e.clientY-(r.top+r.height/2), R:r.width/2 }; }
 let __mvN=0;
@@ -740,7 +740,11 @@ function ringMove(e){
     else if (!dragMode) dragMode = at>=ar*1.4? 'hue' : (ar>=at*1.4? 'val' : null);
     if (dragMode==='val'){
       const dV=Math.max(-12, Math.min(12, rad/p.R*160));
-      if (dV!==0) S.rgbValue=Math.min(100, Math.max(0, Math.round(S.rgbValue+dV)));
+      if (dV!==0){
+        if (__valVirt===null) __valVirt=S.rgbValue;
+        __valVirt=Math.min(100, Math.max(0, __valVirt+dV));
+        S.rgbValue = __valVirt<10 ? 0 : Math.round(__valVirt);
+      }
     } else if (dragMode==='hue'){
       let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
       S.hue=hue;
@@ -756,7 +760,9 @@ function ringMove(e){
   const now=Date.now(); if (now-lastDragSend>=50){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
 }
 function ringEnd(){
+  __valVirt=null;
   if (S.rgbOn) rgbInput(true);
+  else if (N) N.setRgbPower(false);
   diagLog('end',{hue:Math.round(S.hue), sat:+S.saturation.toFixed(2), rgbOn:S.rgbOn});
   lastPt=null; dragMode=null; __dragRect=null; renderRgb(); renderRemote(true);
   flushDiag();
