@@ -92,12 +92,12 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-dot{ position:absolute; top:50%; width:15px; height:15px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:3; }
 .r-dot.warm{ left:15%; background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c); box-shadow:0 0 15px rgba(255,160,60,.85), inset 0 0 4px rgba(255,255,255,.5); }
 .r-dot.cool{ left:85%; background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff); box-shadow:0 0 15px rgba(160,200,255,.85), inset 0 0 4px rgba(255,255,255,.6); }
-.r-zone{ position:absolute; z-index:4; cursor:pointer; }
-.r-zone.top{ left:33%; top:9%; width:34%; height:20%; }
-.r-zone.bottom{ left:33%; bottom:9%; width:34%; height:20%; }
-.r-zone.left{ left:9%; top:33%; width:20%; height:34%; }
-.r-zone.right{ right:9%; top:33%; width:20%; height:34%; }
-.r-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:40%; aspect-ratio:1; border-radius:50%;
+.r-zone{ position:absolute; z-index:4; cursor:pointer; touch-action:none; }
+.r-zone.top{ left:31%; top:7%; width:38%; height:24%; }
+.r-zone.bottom{ left:31%; bottom:7%; width:38%; height:24%; }
+.r-zone.left{ left:7%; top:31%; width:24%; height:38%; }
+.r-zone.right{ right:7%; top:31%; width:24%; height:38%; }
+.r-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); touch-action:none; width:40%; aspect-ratio:1; border-radius:50%;
   background:linear-gradient(165deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
   border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 22px rgba(0,0,0,.18), 0 14px 32px rgba(0,0,0,.45);
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
@@ -157,7 +157,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 54</div>
+    <div id="menuVer">バンドル 55</div>
   </div>
 
   <section class="card">
@@ -488,7 +488,7 @@ stage.addEventListener('pointermove', e=>{ if(ringDrag) ringMove(e); });
 stage.addEventListener('pointerup', ()=>{ if(ringDrag){ ringDrag=false; ringEnd(); } });
 stage.addEventListener('pointercancel', ()=>{ if(ringDrag){ ringDrag=false; ringEnd(); } });
 // 十字ゾーン：上下＝通常の明るさ5段階（最下段でも消灯しない）、左右＝色温度5段階
-const STEPS_B=[20,40,60,80,100], STEPS_T=[0,25,50,75,100];
+const STEPS_B=[1,25,50,75,100], STEPS_T=[0,25,50,75,100];
 function stepIdx(steps, v, dir){
   if (dir>0){ for(let i=0;i<steps.length;i++) if(steps[i]>v) return i; return steps.length-1; }
   for(let i=steps.length-1;i>=0;i--) if(steps[i]<v) return i; return 0;
@@ -507,18 +507,17 @@ function stepT(dir){ nightOn=false; S.colorTemp=STEPS_T[stepIdx(STEPS_T,S.colorT
 const zoneTop=document.getElementById('zoneTop'), zoneBottom=document.getElementById('zoneBottom'),
       zoneLeft=document.getElementById('zoneLeft'), zoneRight=document.getElementById('zoneRight');
 [zoneTop,zoneBottom,zoneLeft,zoneRight].forEach(z=>z.addEventListener('pointerdown',e=>e.stopPropagation()));
-zoneTop.addEventListener('click',()=>stepB(1));
-zoneBottom.addEventListener('click',()=>stepB(-1));
-zoneLeft.addEventListener('click',()=>stepT(-1));
-zoneRight.addEventListener('click',()=>stepT(1));
+zoneTop.addEventListener('pointerdown',e=>{ e.stopPropagation(); stepB(1); });
+zoneBottom.addEventListener('pointerdown',e=>{ e.stopPropagation(); stepB(-1); });
+zoneLeft.addEventListener('pointerdown',e=>{ e.stopPropagation(); stepT(-1); });
+zoneRight.addEventListener('pointerdown',e=>{ e.stopPropagation(); stepT(1); });
 // 中央ボタン：点灯 → 常夜灯（通常10%・一番暖かい色） → 消灯 のトグル
-centerBtn.addEventListener('pointerdown',e=>e.stopPropagation());
-centerBtn.addEventListener('click',()=>{
+centerBtn.addEventListener('pointerdown',e=>{ e.stopPropagation();
   const m=centerMode();
   if (m==='off'){
     // 点灯：通常照明だけ（色温度は真ん中）。RGBは点けも消しもしない
-    if (prevMain){ S.brightness=prevMain.b; prevMain=null; }
-    S.colorTemp=50; nightOn=false;
+    prevMain=null;
+    S.brightness=75; S.colorTemp=50; nightOn=false;
     renderMain(); sendMainNow();
   } else if (m==='on'){
     // 常夜灯：通常照明を暗く暖かく
