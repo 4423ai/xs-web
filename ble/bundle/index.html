@@ -172,10 +172,10 @@ header h1{ flex:1; margin-left:8px; }
 #rTempArcs{ position:absolute; inset:0; pointer-events:none; z-index:10; }
 #arcWarm{ filter:drop-shadow(0 0 3px rgba(255,170,80,.8)); }
 #arcCool{ filter:drop-shadow(0 0 3px rgba(170,205,255,.8)); }
-.r-dot{ width:7px !important; height:7px !important; border:none !important; -webkit-mask:none !important; mask:none !important; }
+.r-dot{ width:4px !important; height:4px !important; border:none !important; -webkit-mask:none !important; mask:none !important; }
 .r-dot i, .r-dot::before, .r-dot::after{ display:none !important; }
-.r-dot.warm{ background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c) !important; box-shadow:0 0 15px rgba(255,160,60,.85), inset 0 0 4px rgba(255,255,255,.5) !important; }
-.r-dot.cool{ background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff) !important; box-shadow:0 0 15px rgba(160,200,255,.85), inset 0 0 4px rgba(255,255,255,.6) !important; }
+.r-dot.warm{ background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c) !important; box-shadow:0 0 8px rgba(255,160,60,.85), inset 0 0 2px rgba(255,255,255,.5) !important; }
+.r-dot.cool{ background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff) !important; box-shadow:0 0 8px rgba(160,200,255,.85), inset 0 0 2px rgba(255,255,255,.6) !important; }
 #dotWarm, #dotCool{ display:block !important; }
 #rTempArcs{ display:none !important; }
 .r-lines{ z-index:3; }
@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 139</div>
+    <div id="menuVer">バンドル 141</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -592,7 +592,7 @@ function drawBumpNow(){
             const lf=0.15+0.85*ggW;
             if (__hueHalo){ const c=hsvToRgb(tt,1,1); col='rgba('+c[0]+','+c[1]+','+c[2]+','+lf.toFixed(3)+')'; }
             else col='rgba(255,255,255,'+lf.toFixed(3)+')';
-          } else { const df=0.25+0.75*Math.exp(-(d*d)/(95*95)); const c=hsvToRgb(tt,1,df); col='rgb('+c[0]+','+c[1]+','+c[2]+')'; }
+          } else { const df=S.rgbOn? 0.25+0.75*Math.exp(-(d*d)/(95*95)) : 1; const c=hsvToRgb(tt,1,df); col='rgb('+c[0]+','+c[1]+','+c[2]+')'; }
           grad.addColorStop(t/360, col);
         }
         const pts=[];
@@ -637,7 +637,7 @@ function drawBumpNow(){
         step = glow? 2 : 2; ov = glow? 1.6 : 1.25; wmod=1-0.8*Math.exp(-Math.pow((ad-180)/70,2)); col=__farCols[t];
       }
       if (core){ col = __hueHalo? __farCols[t] : __coreCols[t]; }
-      if (!core){ const df=0.25+0.75*Math.exp(-(d*d)/(95*95)); const m=/rgb\((\d+),(\d+),(\d+)\)/.exec(col); if (m) col='rgb('+Math.round(m[1]*df)+','+Math.round(m[2]*df)+','+Math.round(m[3]*df)+')'; }
+      if (!core){ const df=S.rgbOn? 0.25+0.75*Math.exp(-(d*d)/(95*95)) : 1; const m=/rgb\((\d+),(\d+),(\d+)\)/.exec(col); if (m) col='rgb('+Math.round(m[1]*df)+','+Math.round(m[2]*df)+','+Math.round(m[3]*df)+')'; }
       if (!S.rgbOn) wmod=1;
       const wdt=1.8*wmod*k*(core?1.25:1);
       const r=(Rbase+1.8*(wmod-1)/2)*k;
