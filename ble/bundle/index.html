@@ -195,7 +195,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 122</div>
+    <div id="menuVer">バンドル 123</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -227,7 +227,7 @@ header h1{ flex:1; margin-left:8px; }
   <section class="card">
     <div class="card-head"><h2>通常照明</h2><button class="switch" id="mainPower" role="switch" aria-checked="false" aria-label="通常照明のオンオフ"><span class="knob"></span></button></div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="briVal">80</b>%</span></div>
-    <div class="srow"><button class="sbtn" data-t="bri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="bri" min="0" max="100" value="80"><button class="sbtn" data-t="bri" data-d="1" aria-label="増やす">▶</button></div></div>
+    <div class="srow"><button class="sbtn" data-t="bri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="bri" min="1" max="100" value="80"><button class="sbtn" data-t="bri" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="row"><div class="row-head"><label>色温度</label><span class="val"><b id="tmpVal">30</b>%（約<b id="kelvin">3840</b>K）</span></div>
     <div class="srow"><button class="sbtn" data-t="tmp" data-d="-1" aria-label="減らす">◀</button><input type="range" id="tmp" min="0" max="100" value="30"><button class="sbtn" data-t="tmp" data-d="1" aria-label="増やす">▶</button></div></div>
   </section>
@@ -239,7 +239,7 @@ header h1{ flex:1; margin-left:8px; }
       <div class="hex" id="hexText">#FF0000</div>
     </div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="rgbVal">100</b>%</span></div>
-    <div class="srow"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rgbBri" min="0" max="255" value="255"><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></div></div>
+    <div class="srow"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rgbBri" min="3" max="255" value="255"><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
     <div class="srow"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="hueSlider" min="0" max="360" value="0"><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="chips" id="colorChips"></div>
@@ -318,7 +318,7 @@ function mainMaybeSend(){
   if (!S.realtimeSend) return;
   const now=Date.now(); if (now-lastMainSend>=180){ lastMainSend=now; mainInput(true); }
 }
-bri.addEventListener('input',()=>{ S.brightness=+bri.value; renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
+bri.addEventListener('input',()=>{ S.brightness=Math.max(1,+bri.value); renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
 tmp.addEventListener('input',()=>{ S.colorTemp=+tmp.value; renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
 bri.addEventListener('change',()=>mainInput(true));
 tmp.addEventListener('change',()=>mainInput(true));
@@ -421,7 +421,7 @@ function rgbMaybeSend(){
   if (!S.rgbRealtime || !S.rgbOn) return;
   const now=Date.now(); if (now-lastRgbSend>=180){ lastRgbSend=now; rgbInput(true); }
 }
-rgbBri.addEventListener('input',()=>{ S.rgbValue=+rgbBri.value/255*100; S.saturation=1; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+rgbBri.addEventListener('input',()=>{ S.rgbValue=Math.max(1,+rgbBri.value/255*100); S.saturation=1; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 rgbBri.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 hueSlider.addEventListener('input',()=>{ S.hue=+hueSlider.value; S.saturation=1; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
@@ -769,7 +769,8 @@ function ringMove(e){
         if (dV!==0){
           if (__valVirt===null) __valVirt=S.rgbValue;
           __valVirt=Math.min(100, Math.max(0, __valVirt+dV));
-          S.rgbValue = __valVirt<10 ? 0 : Math.round(__valVirt);
+          if (S.rgbOn && __valVirt<1) __valVirt=1;
+          S.rgbValue = __valVirt<=0 ? 0 : Math.max(1, Math.round(__valVirt));
         }
         stickAng=ang; stickDist=dist;
       }
