@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 77</div>
+    <div id="menuVer">バンドル 78</div>
   </div>
 
   <section class="card">
@@ -670,6 +670,7 @@ function ringEnd(){
 }
 remoteScreen.addEventListener('pointerdown', e=>{
   if (e.target.closest && e.target.closest('#rPresets, .r-top')) return;
+  if (e.target.closest && e.target.closest('#rCenter, .r-zone, .r-pm, .r-dot')) return;
   const p=stagePos(e); const rr=Math.hypot(p.x,p.y);
   if (rr < p.R*0.40 || rr > p.R*1.6) return;
   ringDrag=true; lastR=rr;
