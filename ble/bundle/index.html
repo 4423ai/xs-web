@@ -77,7 +77,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-stage{ position:relative; width:min(67vw,256px); aspect-ratio:1; margin:20vh auto 0; flex:none; touch-action:none; }
 #rHit{ position:absolute; inset:-9%; border-radius:50%; z-index:0; }
 .r-halo,.r-glow,.r-line{ position:absolute; border-radius:50%; pointer-events:none;
-  background:conic-gradient(from -90deg,#f00,#ff8000,#ff0,#80ff00,#0f0,#00ff80,#0ff,#0080ff,#00f,#8000ff,#f0f,#ff0080,#f00); }
+  background:conic-gradient(from 0deg,#f00,#ff8000,#ff0,#80ff00,#0f0,#00ff80,#0ff,#0080ff,#00f,#8000ff,#f0f,#ff0080,#f00); }
 .r-halo{ inset:-6%; -webkit-mask:radial-gradient(farthest-side, transparent 88%, #000 92%); mask:radial-gradient(farthest-side, transparent 88%, #000 92%); filter:blur(30px); opacity:.55; }
 .r-glow{ inset:0; -webkit-mask:radial-gradient(farthest-side, transparent 94.5%, #000 96%); mask:radial-gradient(farthest-side, transparent 94.5%, #000 96%); filter:blur(14px); opacity:1; }
 .r-line{ inset:0; -webkit-mask:radial-gradient(farthest-side, transparent 96.5%, #000 97.5%); mask:radial-gradient(farthest-side, transparent 96.5%, #000 97.5%); }
@@ -157,7 +157,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 55</div>
+    <div id="menuVer">バンドル 56</div>
   </div>
 
   <section class="card">
@@ -241,7 +241,7 @@ bri.addEventListener('input',()=>{ S.brightness=+bri.value; renderMain(); if(N)N
 tmp.addEventListener('input',()=>{ S.colorTemp=+tmp.value; renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
 bri.addEventListener('change',()=>mainInput(true));
 tmp.addEventListener('change',()=>mainInput(true));
-mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(N)N.setPower(S.powerOn); if(!S.powerOn && S.rgbOn){ setTimeout(()=>{ if(S.rgbOn) rgbInput(true); }, 2300); } });
+mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(N)N.setPower(S.powerOn); if(!S.powerOn && S.rgbOn){ setTimeout(()=>{ if(S.rgbOn) rgbInput(true); }, 2300); } if(S.powerOn && !S.rgbOn){ setTimeout(()=>{ if(S.powerOn && !S.rgbOn && N) N.setRgbPower(false); }, 1500); } });
 
 // ---------- RGB ----------
 const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementById('rgbBri'),
@@ -495,11 +495,14 @@ function stepIdx(steps, v, dir){
 }
 // 消灯中に電源オンと明るさを続けて送ると、電源オンの送信が明るさに上書きされて届かず点灯しないことがある。
 // 電源オンを先に送りきってから、少し置いて明るさを送る。
-let levelTimer=null;
+let levelTimer=null, rgbOffTimer=null;
 function sendMainNow(){
   if (!S.powerOn){
     S.powerOn=true; if(N)N.setPower(true); renderMain();
     clearTimeout(levelTimer); levelTimer=setTimeout(()=>mainInput(true), 900);
+    // 電源オンで器具がリングまで復活させるため、RGBがオフ指定なら少し置いて消し直す（連動させない）
+    clearTimeout(rgbOffTimer);
+    if (!S.rgbOn) rgbOffTimer=setTimeout(()=>{ if(S.powerOn && !S.rgbOn && N) N.setRgbPower(false); }, 1900);
   } else mainInput(true);
 }
 function stepB(dir){ nightOn=false; S.brightness=STEPS_B[stepIdx(STEPS_B,S.brightness,dir)]; renderMain(); sendMainNow(); renderRemote(true); }
@@ -584,7 +587,7 @@ document.getElementById('presetBarSave').addEventListener('click',()=>{
 window.addEventListener('resize',()=>renderRemote(true));
 
 
-// リングの色は、補正をかけた後に実際に灯る色で作る（サークルと実際の色を合わせる）
+// リングの色は通常の色相環（真上が赤）。実際に灯る色は補正で少しずれるので、つまみの光を実際の色で光らせる
 function calRGB(h){
   const [r,g,b]=hsvToRgb(h,1,1);
   const [cr,cg,cb]=rawMode?[r,g,b]:applyCal(r,g,b);
@@ -594,9 +597,9 @@ function calRGB(h){
 }
 function calDisplayColor(h){ const c=calRGB(h); return 'rgb('+c[0]+','+c[1]+','+c[2]+')'; }
 function updateGradients(){
-  const stops=[]; for(let a=0;a<360;a+=15) stops.push(calDisplayColor(a)); stops.push(stops[0]);
+  const stops=[]; for(let a=0;a<360;a+=15){ const c=hsvToRgb(a,1,1); stops.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); } stops.push(stops[0]);
   const joined=stops.join(',');
-  const cg='conic-gradient(from -90deg, '+joined+')';
+  const cg='conic-gradient(from 0deg, '+joined+')';
   rLine.style.background=cg; rGlow.style.background=cg; rHalo.style.background=cg;
   hueSlider.style.background='linear-gradient(90deg, '+joined+')';
 }
