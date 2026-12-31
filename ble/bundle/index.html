@@ -62,7 +62,9 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .chip.colorchip.sel{ border-color:#fff; transform:scale(1.14); box-shadow:0 0 10px rgba(255,255,255,.35); }
 .timer-add{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
 .timer-add input[type="date"], .timer-add input[type="time"]{ background:rgba(255,255,255,.08); color:#f3ead8; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:7px 8px; font-size:14px; color-scheme:dark; }
-.timer-daily{ font-size:13px; color:#cfc9bd; display:flex; align-items:center; gap:4px; }
+.timer-wd{ display:flex; gap:6px; margin-top:10px; }
+.timer-wd button{ width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:13px; cursor:pointer; padding:0; }
+.timer-wd button.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-color:transparent; }
 .timer-note{ font-size:11.5px; color:#8f8b82; margin:8px 0 0; }
 .timer-row{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.06); }
 .timer-row .t-label{ flex:1; font-size:15px; color:#f3ead8; }
@@ -201,7 +203,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 84</div>
+    <div id="menuVer">バンドル 85</div>
   </div>
 
   <section class="card">
@@ -231,10 +233,12 @@ header h1{ flex:1; margin-left:8px; }
     <div class="timer-add">
       <input type="date" id="timerDate">
       <input type="time" id="timerTime">
-      <label class="timer-daily"><input type="checkbox" id="timerDaily"> 毎日</label>
       <button class="save-chip" id="timerAdd">今の設定で追加</button>
     </div>
-    <p class="timer-note">追加した時点の明るさ・色で、通常照明と間接照明の両方が点きます。</p>
+    <div class="timer-wd" id="timerWd">
+      <button data-d="0">日</button><button data-d="1">月</button><button data-d="2">火</button><button data-d="3">水</button><button data-d="4">木</button><button data-d="5">金</button><button data-d="6">土</button>
+    </div>
+    <p class="timer-note">追加した時点の明るさ・色で、通常照明と間接照明の両方が点きます。曜日を選ぶと、その曜日だけ繰り返します（日付は使いません）。全部選ぶと毎日になります。</p>
   </section>
 </div>
 
@@ -827,8 +831,11 @@ function renderTimers(){
   box.innerHTML='';
   timers.slice().sort((a,b)=>a.triggerAt-b.triggerAt).forEach(t=>{
     const d=new Date(t.triggerAt);
-    const label=t.daily? ('毎日 ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0'))
-      : ((d.getMonth()+1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0'));
+    const hm=d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+    let label;
+    if (t.weekdays){ const names=['日','月','火','水','木','金','土']; label = t.weekdays===127 ? ('毎日 ' + hm) : (names.filter((_,i)=> (t.weekdays>>i)&1).join('') + ' ' + hm); }
+    else if (t.daily) label='毎日 ' + hm;
+    else label=(d.getMonth()+1) + '月' + d.getDate() + '日 ' + hm;
     const row=document.createElement('div'); row.className='timer-row'+(t.enabled?'':' off');
     const lab=document.createElement('span'); lab.className='t-label'; lab.textContent=label; row.appendChild(lab);
     const sw=document.createElement('button'); sw.className='switch'+(t.enabled?' on':''); sw.setAttribute('role','switch'); sw.setAttribute('aria-checked', t.enabled?'true':'false'); sw.innerHTML='<span class="knob"></span>';
@@ -846,12 +853,23 @@ function initTimerForm(){
   const dateEl=document.getElementById('timerDate'), timeEl=document.getElementById('timerTime');
   if (dateEl && !dateEl.value) dateEl.value=iso(tmr);
   if (timeEl && !timeEl.value) timeEl.value='07:45';
+  const wdBox=document.getElementById('timerWd');
+  if (wdBox && !wdBox.__wired){ wdBox.__wired=true; wdBox.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>b.classList.toggle('on'))); }
   const add=document.getElementById('timerAdd');
   if (add && !add.__wired){ add.__wired=true; add.addEventListener('click', ()=>{
-    if (!dateEl.value || !timeEl.value) return;
-    const ms=new Date(dateEl.value+'T'+timeEl.value+':00').getTime();
-    if (isNaN(ms)) return;
-    N.addTimer(ms, document.getElementById('timerDaily').checked);
+    if (!timeEl.value) return;
+    let mask=0;
+    if (wdBox) wdBox.querySelectorAll('button.on').forEach(b=>{ mask |= (1 << Number(b.dataset.d)); });
+    const tp=timeEl.value.split(':').map(Number); const today=new Date();
+    const msToday=new Date(today.getFullYear(), today.getMonth(), today.getDate(), tp[0], tp[1]).getTime();
+    if (mask===127){ N.addTimer(msToday, true); }
+    else if (mask>0){ N.addTimerW(msToday, mask); }
+    else {
+      if (!dateEl.value) return;
+      const ms=new Date(dateEl.value+'T'+timeEl.value+':00').getTime();
+      if (isNaN(ms)) return;
+      N.addTimer(ms, false);
+    }
     renderTimers();
     toast('タイマーを追加しました');
   }); }
