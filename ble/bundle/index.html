@@ -74,7 +74,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-top{ display:flex; justify-content:space-between; align-items:center; padding:2px 4px 0; }
 .r-ble{ font-size:11.5px; letter-spacing:.22em; color:#b9b4aa; display:flex; align-items:center; gap:7px; }
 .r-ble i{ width:7px; height:7px; border-radius:50%; background:#ffd9a0; box-shadow:0 0 8px rgba(255,217,160,.9); }
-.r-stage{ position:relative; width:min(67vw,256px); aspect-ratio:1; margin:20vh auto 0; flex:none; touch-action:none; }
+.r-stage{ position:relative; width:min(76vw,292px); aspect-ratio:1; margin:20vh auto 0; flex:none; touch-action:none; }
 #rHit{ position:absolute; inset:-22%; border-radius:50%; z-index:0; }
 .r-halo,.r-glow,.r-line{ position:absolute; border-radius:50%; pointer-events:none;
   background:conic-gradient(from 0deg,#f00,#ff8000,#ff0,#80ff00,#0f0,#00ff80,#0ff,#0080ff,#00f,#8000ff,#f0f,#ff0080,#f00); }
@@ -87,16 +87,16 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-lines i.a{ transform:translate(-50%,-50%) rotate(45deg); }
 .r-lines i.b{ transform:translate(-50%,-50%) rotate(-45deg); }
 .r-pm{ position:absolute; left:50%; transform:translateX(-50%); font-size:21px; font-weight:300; color:#f3ead8; text-shadow:0 0 10px rgba(255,220,150,.5); pointer-events:none; z-index:3; line-height:1; }
-.r-pm.plus{ top:10%; }
-.r-pm.minus{ bottom:10%; }
+.r-pm.plus{ top:13%; }
+.r-pm.minus{ bottom:13%; }
 .r-dot{ position:absolute; top:50%; width:15px; height:15px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:3; }
-.r-dot.warm{ left:15%; background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c); box-shadow:0 0 15px rgba(255,160,60,.85), inset 0 0 4px rgba(255,255,255,.5); }
-.r-dot.cool{ left:85%; background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff); box-shadow:0 0 15px rgba(160,200,255,.85), inset 0 0 4px rgba(255,255,255,.6); }
+.r-dot.warm{ left:18%; background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c); box-shadow:0 0 15px rgba(255,160,60,.85), inset 0 0 4px rgba(255,255,255,.5); }
+.r-dot.cool{ left:82%; background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff); box-shadow:0 0 15px rgba(160,200,255,.85), inset 0 0 4px rgba(255,255,255,.6); }
 .r-zone{ position:absolute; z-index:4; cursor:pointer; touch-action:none; }
-.r-zone.top{ left:31%; top:10%; width:38%; height:21%; }
-.r-zone.bottom{ left:31%; bottom:10%; width:38%; height:21%; }
-.r-zone.left{ left:10%; top:31%; width:21%; height:38%; }
-.r-zone.right{ right:10%; top:31%; width:21%; height:38%; }
+.r-zone.top{ left:31%; top:14%; width:38%; height:21%; }
+.r-zone.bottom{ left:31%; bottom:14%; width:38%; height:21%; }
+.r-zone.left{ left:14%; top:31%; width:21%; height:38%; }
+.r-zone.right{ right:14%; top:31%; width:21%; height:38%; }
 .r-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); touch-action:none; width:40%; aspect-ratio:1; border-radius:50%;
   background:linear-gradient(165deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
   border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 22px rgba(0,0,0,.18), 0 14px 32px rgba(0,0,0,.45);
@@ -129,8 +129,8 @@ header h1{ flex:1; margin-left:8px; }
     <div id="rHit"></div>
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div>
     <div class="r-lines"><i class="a"></i><i class="b"></i></div>
-    <div class="r-pm plus">＋</div>
-    <div class="r-pm minus">−</div>
+    <div class="r-pm plus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#f3ead8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
+    <div class="r-pm minus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h14" stroke="#f3ead8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
     <div class="r-dot warm" id="dotWarm"></div>
     <div class="r-dot cool" id="dotCool"></div>
     <div class="r-zone top" id="zoneTop"></div>
@@ -156,7 +156,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 60</div>
+    <div id="menuVer">バンドル 61</div>
   </div>
 
   <section class="card">
@@ -432,8 +432,15 @@ function renderRemote(light){
     rKnobGlow.style.background='radial-gradient(circle, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',.55) 0%, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',.18) 40%, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',0) 70%)';
   }
   const warm=1-S.colorTemp/100, cool=S.colorTemp/100;
-  dotW.style.opacity=0.35+0.65*warm; dotW.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*warm})`;
-  dotC.style.opacity=0.35+0.65*cool; dotC.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*cool})`;
+  if (!S.powerOn){
+    dotW.style.opacity=0.3; dotC.style.opacity=0.3;
+    dotW.style.transform='translate(-50%,-50%) scale(1)'; dotC.style.transform='translate(-50%,-50%) scale(1)';
+    dotW.style.filter='grayscale(1)'; dotC.style.filter='grayscale(1)';
+  } else {
+    dotW.style.filter=''; dotC.style.filter='';
+    dotW.style.opacity=0.35+0.65*warm; dotW.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*warm})`;
+    dotC.style.opacity=0.35+0.65*cool; dotC.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*cool})`;
+  }
   const gf=S.rgbOn? S.rgbValue/100 : 0;
   knob.style.display=S.rgbOn?'block':'none';
   if (S.rgbOn){
@@ -526,7 +533,7 @@ zoneBottom.addEventListener('pointerdown',e=>{ e.stopPropagation(); stepB(-1); }
 zoneLeft.addEventListener('pointerdown',e=>{ e.stopPropagation(); stepT(-1); });
 zoneRight.addEventListener('pointerdown',e=>{ e.stopPropagation(); stepT(1); });
 // 中央ボタン：点灯 → 常夜灯（通常10%・一番暖かい色） → 消灯 のトグル
-centerBtn.addEventListener('pointerdown',e=>{ e.stopPropagation();
+function centerTap(){
   const m=centerMode();
   if (m==='off'){
     // 点灯：通常照明だけ（色温度は真ん中）。RGBは点けも消しもしない
@@ -542,7 +549,17 @@ centerBtn.addEventListener('pointerdown',e=>{ e.stopPropagation();
     S.powerOn=false; nightOn=false; renderMain(); sendMainOff();
   }
   renderRemote(true);
-});
+}
+let centerTimer=null, centerLongFired=false;
+function centerLong(){
+  centerLongFired=true;
+  if (S.powerOn){ S.powerOn=false; nightOn=false; renderMain(); sendMainOff(); }
+  else { nightOn=true; S.brightness=10; S.colorTemp=0; renderMain(); sendMainNow(); }
+  renderRemote(true);
+}
+centerBtn.addEventListener('pointerdown', e=>{ e.stopPropagation(); centerLongFired=false; clearTimeout(centerTimer); centerTimer=setTimeout(centerLong, 550); });
+centerBtn.addEventListener('pointerup', ()=>{ clearTimeout(centerTimer); if(!centerLongFired) centerTap(); });
+centerBtn.addEventListener('pointercancel', ()=>{ clearTimeout(centerTimer); });
 // リモコン画面のプリセット（文字だけ）：タップ適用、長押しで詳細設定へ
 const rPresets=document.getElementById('rPresets');
 let rpTimer=null, rpLong=false;
