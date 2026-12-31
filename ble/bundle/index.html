@@ -93,10 +93,10 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-dot.warm{ left:15%; background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c); box-shadow:0 0 15px rgba(255,160,60,.85), inset 0 0 4px rgba(255,255,255,.5); }
 .r-dot.cool{ left:85%; background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff); box-shadow:0 0 15px rgba(160,200,255,.85), inset 0 0 4px rgba(255,255,255,.6); }
 .r-zone{ position:absolute; z-index:4; cursor:pointer; touch-action:none; }
-.r-zone.top{ left:31%; top:7%; width:38%; height:24%; }
-.r-zone.bottom{ left:31%; bottom:7%; width:38%; height:24%; }
-.r-zone.left{ left:7%; top:31%; width:24%; height:38%; }
-.r-zone.right{ right:7%; top:31%; width:24%; height:38%; }
+.r-zone.top{ left:31%; top:10%; width:38%; height:21%; }
+.r-zone.bottom{ left:31%; bottom:10%; width:38%; height:21%; }
+.r-zone.left{ left:10%; top:31%; width:21%; height:38%; }
+.r-zone.right{ right:10%; top:31%; width:21%; height:38%; }
 .r-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); touch-action:none; width:40%; aspect-ratio:1; border-radius:50%;
   background:linear-gradient(165deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
   border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 22px rgba(0,0,0,.18), 0 14px 32px rgba(0,0,0,.45);
@@ -161,7 +161,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 57</div>
+    <div id="menuVer">バンドル 58</div>
   </div>
 
   <section class="card">
@@ -245,7 +245,7 @@ bri.addEventListener('input',()=>{ S.brightness=+bri.value; renderMain(); if(N)N
 tmp.addEventListener('input',()=>{ S.colorTemp=+tmp.value; renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
 bri.addEventListener('change',()=>mainInput(true));
 tmp.addEventListener('change',()=>mainInput(true));
-mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(N)N.setPower(S.powerOn); if(!S.powerOn && S.rgbOn){ setTimeout(()=>{ if(S.rgbOn) rgbInput(true); }, 2300); } if(S.powerOn && !S.rgbOn){ setTimeout(()=>{ if(S.powerOn && !S.rgbOn && N) N.setRgbPower(false); }, 1500); } });
+mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(S.powerOn){ if(needPower){ needPower=false; if(N)N.setPower(true); setTimeout(()=>{ if(S.powerOn) mainInput(true); }, 500); if(!S.rgbOn) setTimeout(()=>{ if(S.powerOn && !S.rgbOn && N) N.setRgbPower(false); }, 1600); } else mainInput(true); } else sendMainOff(); });
 
 // ---------- RGB ----------
 const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementById('rgbBri'),
@@ -426,7 +426,7 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       rBriVal=document.getElementById('rBriVal'), rPowerIcon=document.getElementById('rPowerIcon'),
       rArc=document.getElementById('rArc');
 let valTimer=null;
-function showBriVal(){ rBriVal.textContent=Math.round(S.rgbValue)+'%'; rBriVal.style.display='block'; rPowerIcon.style.display='none'; }
+function showBriVal(){ rBriVal.textContent=Math.round(S.saturation*100)+'%'; rBriVal.style.display='block'; rPowerIcon.style.display='none'; }
 function hideBriValSoon(){ clearTimeout(valTimer); valTimer=setTimeout(()=>{ rBriVal.style.display='none'; rPowerIcon.style.display=''; },900); }
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
@@ -462,7 +462,7 @@ function renderRemote(light){
   centerBtn.classList.toggle('off', m==='off');
   if (!light) renderRemotePresets();
 }
-// リング操作：角度＝色相、内←→外へのスライド量＝RGBの明るさ（相対調整）。つまみは常にリングの上
+// リング操作：角度＝色相、内←→外へのスライド量＝色の強さ（彩度）。明るさは変えない。つまみは常にリングの上
 let ringDrag=false, lastR=null, lastDragSend=0;
 function stagePos(e){ const r=stage.getBoundingClientRect(); return { x:e.clientX-(r.left+r.width/2), y:e.clientY-(r.top+r.height/2), R:r.width/2 }; }
 function ringMove(e){
@@ -470,18 +470,15 @@ function ringMove(e){
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
   S.hue=hue;
   if (lastR!==null){
-    const dBri=(r-lastR)/p.R*160;
-    if (dBri!==0) S.rgbValue=Math.min(100, Math.max(0, S.rgbValue+dBri));
+    const dSat=(r-lastR)/p.R*1.6;
+    if (dSat!==0) S.saturation=Math.min(1, Math.max(0, S.saturation+dSat));
   }
   lastR=r;
-  if (S.rgbValue>0 && !S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
   renderRemote(true); rgbInput(false); showBriVal();
   const now=Date.now(); if (now-lastDragSend>=50){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
 }
 function ringEnd(){
-  S.rgbValue=Math.round(S.rgbValue);
-  if (S.rgbValue<=0){ if(S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); } }
-  else if (S.rgbOn) rgbInput(true);
+  if (S.rgbOn) rgbInput(true);
   lastR=null; renderRgb(); renderRemote(true); hideBriValSoon();
 }
 stage.addEventListener('pointerdown', e=>{
@@ -490,7 +487,9 @@ stage.addEventListener('pointerdown', e=>{
   ringDrag=true; lastR=Math.hypot(p.x,p.y);
   try{ stage.setPointerCapture(e.pointerId); }catch(err){}
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
-  S.hue=hue; renderRemote(true); rgbInput(false); rgbMaybeSend(); showBriVal();
+  S.hue=hue;
+  if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
+  renderRemote(true); rgbInput(false); rgbMaybeSend(); showBriVal();
 });
 stage.addEventListener('pointermove', e=>{ if(ringDrag) ringMove(e); });
 stage.addEventListener('pointerup', ()=>{ if(ringDrag){ ringDrag=false; ringEnd(); } });
@@ -503,15 +502,24 @@ function stepIdx(steps, v, dir){
 }
 // 消灯中に電源オンと明るさを続けて送ると、電源オンの送信が明るさに上書きされて届かず点灯しないことがある。
 // 電源オンを先に送りきってから、少し置いて明るさを送る。
-let levelTimer=null, rgbOffTimer=null;
+let levelTimer=null, levelTimer2=null, rgbOffTimer=null, needPower=true;
 function sendMainNow(){
   if (!S.powerOn){
-    S.powerOn=true; if(N)N.setPower(true); renderMain();
-    clearTimeout(levelTimer); levelTimer=setTimeout(()=>mainInput(true), 900);
-    // 電源オンで器具がリングまで復活させるため、RGBがオフ指定なら少し置いて消し直す（連動させない）
-    clearTimeout(rgbOffTimer);
-    if (!S.rgbOn) rgbOffTimer=setTimeout(()=>{ if(S.powerOn && !S.rgbOn && N) N.setRgbPower(false); }, 1900);
+    S.powerOn=true; renderMain();
+    if (needPower){
+      // 器具が全体オフ状態かもしれない初回だけ、電源オン→明るさの順に送る（間を詰めて常夜灯の割り込みを短くする）
+      needPower=false;
+      if(N)N.setPower(true);
+      clearTimeout(levelTimer); levelTimer=setTimeout(()=>mainInput(true), 450);
+      clearTimeout(levelTimer2); levelTimer2=setTimeout(()=>{ if(S.powerOn) mainInput(true); }, 1400);
+      clearTimeout(rgbOffTimer);
+      if (!S.rgbOn) rgbOffTimer=setTimeout(()=>{ if(S.powerOn && !S.rgbOn && N) N.setRgbPower(false); }, 1600);
+    } else mainInput(true);
   } else mainInput(true);
+}
+// 通常照明を消すときは全体オフを使わず、明るさ0のレベル送信だけにする（カラーサークルに触らない）
+function sendMainOff(){
+  if(N){ N.mainInput(0, S.colorTemp); N.sendLevelNow(); N.mainInput(S.brightness, S.colorTemp); }
 }
 function stepB(dir){ nightOn=false; S.brightness=STEPS_B[stepIdx(STEPS_B,S.brightness,dir)]; renderMain(); sendMainNow(); renderRemote(true); }
 function stepT(dir){ nightOn=false; S.colorTemp=STEPS_T[stepIdx(STEPS_T,S.colorTemp,dir)]; renderMain(); sendMainNow(); renderRemote(true); }
@@ -535,10 +543,8 @@ centerBtn.addEventListener('pointerdown',e=>{ e.stopPropagation();
     prevMain={b:S.brightness, t:S.colorTemp}; nightOn=true;
     S.brightness=10; S.colorTemp=0; renderMain(); mainInput(true);
   } else {
-    // 消灯：通常照明だけを消す（全体オフでリングも消えるため、RGBは後から送り直して残す）
-    S.powerOn=false; nightOn=false;
-    if(N)N.setPower(false); renderMain();
-    if (S.rgbOn){ setTimeout(()=>{ if(S.rgbOn && !S.powerOn) rgbInput(true); }, 2300); }
+    // 消灯：明るさ0のレベル送信だけ（全体オフは使わない＝カラーサークルは消えない）
+    S.powerOn=false; nightOn=false; renderMain(); sendMainOff();
   }
   renderRemote(true);
 });
@@ -597,7 +603,7 @@ window.addEventListener('resize',()=>renderRemote(true));
 
 // リングの色は通常の色相環（真上が赤）。実際に灯る色は補正で少しずれるので、つまみの光を実際の色で光らせる
 function calRGB(h){
-  const [r,g,b]=hsvToRgb(h,1,1);
+  const [r,g,b]=hsvToRgb(h,S.saturation,1);
   const [cr,cg,cb]=rawMode?[r,g,b]:applyCal(r,g,b);
   const mx=Math.max(cr,cg,cb); if (mx<=0) return [0,0,0];
   const k=255/mx;
