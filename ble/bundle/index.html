@@ -112,11 +112,10 @@ html,body{ overflow-x:hidden; }
 #rAmbient{ position:absolute; inset:0; pointer-events:none; z-index:0; }
 #rBump{ position:absolute; inset:-45%; width:190%; height:190%; z-index:2; pointer-events:none; }
 #rShield{ position:absolute; inset:2%; border-radius:50%; pointer-events:none; z-index:1;
-  background:radial-gradient(circle, #0c0d10 86%, rgba(12,13,16,.9) 93%, rgba(12,13,16,0) 99%); }
+  background:radial-gradient(circle, #0c0d10 52%, rgba(12,13,16,.5) 72%, rgba(12,13,16,0) 90%); }
 #rVeil{ position:absolute; inset:5%; border-radius:50%; pointer-events:none; z-index:2;
   background:radial-gradient(circle, rgba(0,0,0,.62) 55%, rgba(0,0,0,.38) 78%, rgba(0,0,0,0) 98%); }
 #rTempWash{ position:absolute; inset:0; pointer-events:none; z-index:0; }
-#rFrame{ position:absolute; inset:2.2%; border-radius:50%; border:6px solid #000; box-sizing:border-box; pointer-events:none; z-index:9; }
 #rTempGlow{ position:absolute; inset:3.5%; border-radius:50%; pointer-events:none; z-index:2; }
 #rSwell{ position:absolute; inset:-7%; border-radius:50%; pointer-events:none; z-index:2;
   -webkit-mask:radial-gradient(farthest-side, transparent 80%, #000 85%, transparent 90%); mask:radial-gradient(farthest-side, transparent 80%, #000 85%, transparent 90%); }
@@ -126,9 +125,12 @@ html,body{ overflow-x:hidden; }
 .r-center.off{ opacity:.42; }
 #rKnob{ position:absolute; width:60px; height:40px; border-radius:50%; transform:translate(-50%,-50%); z-index:6; pointer-events:none; }
 .r-presets{ display:grid; grid-template-columns:1fr 1fr 1fr; row-gap:26px; margin-top:auto; padding:0 8px 1vh; }
-.r-preset{ text-align:center; font-size:15.5px; letter-spacing:.14em; color:#a9a499; cursor:pointer; padding:6px 2px; -webkit-user-select:none; user-select:none; }
-.r-preset.sel{ color:#ffd9a0; text-shadow:0 0 14px rgba(255,190,90,.75), 0 0 34px rgba(255,170,60,.4); font-weight:600; }
-.r-preset.plus{ font-size:19px; color:#8f8b83; }
+.r-preset{ display:flex; justify-content:center; align-items:center; cursor:pointer; padding:4px 0; -webkit-user-select:none; user-select:none; }
+.pp{ position:relative; width:46px; height:46px; border-radius:50%; flex:none; transition:box-shadow .25s, transform .25s; }
+.pp .rg{ position:absolute; inset:0; border-radius:50%; }
+.pp .cr{ position:absolute; left:50%; top:50%; width:25px; height:25px; transform:translate(-50%,-50%); border-radius:50%; }
+.r-preset.sel .pp{ box-shadow:0 0 16px rgba(255,255,255,.30), 0 0 36px rgba(255,255,255,.13); transform:scale(1.07); }
+.pp.plus{ border:1.5px dashed rgba(255,255,255,.35); color:#9a968e; display:flex; align-items:center; justify-content:center; font-size:20px; }
 /* ===== 詳細画面の追加要素 ===== */
 #backBtn{ border:none; background:rgba(255,255,255,.06); color:#dfe3ee; font-size:19px; width:34px; height:34px; border-radius:50%; cursor:pointer; flex:none; line-height:1; }
 header h1{ flex:1; margin-left:8px; }
@@ -171,7 +173,6 @@ header h1{ flex:1; margin-left:8px; }
     <div class="r-zone bottom" id="zoneBottom"></div>
     <div class="r-zone left" id="zoneLeft"></div>
     <div class="r-zone right" id="zoneRight"></div>
-    <div id="rFrame"></div>
     <svg id="rTempArcs" viewBox="0 0 100 100"><path id="arcWarm" d="M 11.7 23.2 A 46.8 46.8 0 0 0 11.7 76.8" stroke="#ffb45e" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.15"/><path id="arcCool" d="M 88.3 23.2 A 46.8 46.8 0 0 1 88.3 76.8" stroke="#bcd8ff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.15"/></svg>
     <button class="r-center" id="rCenter" aria-label="点灯・常夜灯・消灯">
       <svg id="rPowerIcon" viewBox="0 0 24 24" fill="none" stroke="#fff6e8" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
@@ -192,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 69</div>
+    <div id="menuVer">バンドル 70</div>
   </div>
 
   <section class="card">
@@ -395,7 +396,7 @@ function renderPresets(){
   pc.innerHTML='';
   S.presets.forEach((p,i)=>{
     const b=document.createElement('button'); b.className='chip'; b.textContent=p.label;
-    b.addEventListener('click',()=>{ if(N)N.applyPreset(i); refreshSoon(); });
+    b.addEventListener('click',()=>{ if(N)N.applyPreset(i); const p=S.presets[i]; if(p){ S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.rgbOn=p.rgbOn; S.hue=p.hue; S.saturation=p.saturation; S.rgbValue=p.rgbValue; nightOn=!!(p.mainOn && p.brightness<=10 && p.colorTemp<=0); invertCalibratedState(); renderMain(); renderRgb(); renderRemote(); } refreshSoon(); });
     b.addEventListener('pointerdown',()=>{ pressTimer=setTimeout(()=>{ editingIndex=i; showEdit(p); },550); });
     ['pointerup','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(pressTimer)));
     b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -456,13 +457,26 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
+let __bumpKey='', __bumpQueued=false, __glowCv=null;
 function drawBump(){
+  const stg=document.getElementById('rStage'); const W=stg? (stg.clientWidth||292) : 292;
+  const key=Math.round(S.hue)+'|'+Math.round(S.saturation*100)+'|'+(S.rgbOn?1:0)+'|'+W;
+  if (key===__bumpKey || __bumpQueued) return;
+  __bumpQueued=true;
+  requestAnimationFrame(()=>{
+    __bumpQueued=false;
+    const stg2=document.getElementById('rStage'); const W2=stg2? (stg2.clientWidth||292) : 292;
+    __bumpKey=Math.round(S.hue)+'|'+Math.round(S.saturation*100)+'|'+(S.rgbOn?1:0)+'|'+W2;
+    drawBumpNow();
+  });
+}
+function drawBumpNow(){
   const cv=document.getElementById('rBump'); if(!cv) return;
   const stage=document.getElementById('rStage'); const W=stage.clientWidth||292;
   const px=Math.round(W*1.9*2);
   if(cv.width!==px){ cv.width=px; cv.height=px; }
   const ctx=cv.getContext('2d'); ctx.clearRect(0,0,px,px);
-  const k=px/(1.9*W), C=px/2, Rbase=0.97*(W/2);
+  const k=px/(1.9*W), C=px/2, Rbase=0.90*(W/2);
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
@@ -487,33 +501,51 @@ function drawBump(){
   const A=S.rgbOn? 1.0+2.3*S.saturation : 0;
   const T=S.rgbOn? 0.55 : 0;
   const ds=dispSat();
-  ctx.lineCap='round';
-  const seg=(blur, alpha)=>{
-    ctx.filter=blur? ('blur('+(5*k)+'px)') : 'none';
+  const seg=(c2, q, blur, alpha)=>{
+    c2.lineCap='round';
+    c2.filter=blur? ('blur('+(5*k*q)+'px)') : 'none';
     for(let t=0; t<360; t+=1){
       const d=((t-S.hue+540)%360)-180;
       const g=Math.exp(-(d*d)/(25*25));
       const pa=Math.exp(-Math.pow((Math.abs(d)-180)/45,2));
       const wmod=1+A*g-T*pa;
-      const wdt=2.7*wmod*k;
-      const r=(Rbase+2.7*(wmod-1)/2)*k;
-      const c=hsvToRgb(t,ds,1);
-      const wm=blur? 0 : 0.85*g*g*(0.5+0.5*S.saturation);
+      const wdt=1.8*wmod*k;
+      const r=(Rbase+1.8*(wmod-1)/2)*k;
+      const satT=ds+(1-ds)*g*g;
+      const c=hsvToRgb(t,satT,1);
+      const gw=Math.max(0, g*(1-g)*4);
+      const wm=0.85*Math.pow(gw,1.2)*(0.4+0.6*S.saturation);
       const cc=c.map(v=>Math.round(v+(255-v)*wm));
-      ctx.strokeStyle='rgb('+cc[0]+','+cc[1]+','+cc[2]+')';
-      ctx.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
-      ctx.lineWidth=wdt;
+      c2.strokeStyle='rgb('+cc[0]+','+cc[1]+','+cc[2]+')';
+      c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
+      c2.lineWidth=wdt*q;
       const a1=(t-90-1.1)*Math.PI/180, a2=(t-90+1.1)*Math.PI/180;
-      ctx.beginPath(); ctx.arc(C,C,r,a1,a2); ctx.stroke();
+      c2.beginPath(); c2.arc(C*q,C*q,r*q,a1,a2); c2.stroke();
     }
+    c2.filter='none'; c2.globalAlpha=1;
   };
-  if (S.rgbOn) seg(true, 0.5);
-  seg(false, 1);
+  if (S.rgbOn){
+    const q=0.35;
+    if(!__glowCv) __glowCv=document.createElement('canvas');
+    const gw=Math.max(2,Math.round(px*q));
+    if(__glowCv.width!==gw){ __glowCv.width=gw; __glowCv.height=gw; }
+    const gtx=__glowCv.getContext('2d');
+    gtx.clearRect(0,0,gw,gw);
+    seg(gtx, q, true, 0.5);
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(__glowCv,0,0,px,px);
+  }
+  seg(ctx, 1, false, 1);
   ctx.filter='none'; ctx.globalAlpha=1;
 }
+let __ambKey='';
 function updateAmbient(){
   const el=document.getElementById('rAmbient'); if(!el) return;
-  if(!S.rgbOn){ el.style.background='none'; return; }
+  if(!S.rgbOn){ el.style.background='none'; __ambKey=''; return; }
+  const stg0=document.getElementById('rStage');
+  const akey=(stg0? stg0.clientWidth:0)+'|'+Math.round(S.hue)+'|'+Math.round(S.saturation*100);
+  if (akey===__ambKey) return;
+  __ambKey=akey;
   const scr=document.getElementById('remoteScreen'), stg=document.getElementById('rStage');
   const sr=scr.getBoundingClientRect(), tr=stg.getBoundingClientRect();
   const R=tr.width/2;
@@ -739,14 +771,22 @@ function renderRemotePresets(){
   for(let i=0;i<6;i++){
     const d=document.createElement('div'); d.className='r-preset';
     if (i<S.presets.length){
-      const p=S.presets[i]; d.textContent=p.label;
+      const p=S.presets[i];
+      const pp=document.createElement('span'); pp.className='pp';
+      const rg=document.createElement('span'); rg.className='rg';
+      if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 56%, rgb('+c[0]+','+c[1]+','+c[2]+') 58%, rgb('+c[0]+','+c[1]+','+c[2]+') 69%, rgba(0,0,0,0) 71%)'; rg.style.boxShadow='0 0 9px rgba('+c[0]+','+c[1]+','+c[2]+',.45)'; }
+      else rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 56%, rgba(255,255,255,.22) 58%, rgba(255,255,255,.22) 69%, rgba(0,0,0,0) 71%)';
+      const cr=document.createElement('span'); cr.className='cr';
+      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.22+0.78*bri; const mc=tc.map(v=>Math.round(16+(v-16)*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.style.boxShadow='0 0 10px rgba('+tc[0]+','+tc[1]+','+tc[2]+','+(0.55*bri)+')'; }
+      else { cr.style.background='#141519'; cr.style.boxShadow='inset 0 0 0 1px rgba(255,255,255,.07)'; }
+      pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
       if(i===lastPreset) d.classList.add('sel');
-      d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); refreshSoon(); });
+      d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); const p=S.presets[i]; if(p){ S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.rgbOn=p.rgbOn; S.hue=p.hue; S.saturation=p.saturation; S.rgbValue=p.rgbValue; nightOn=!!(p.mainOn && p.brightness<=10 && p.colorTemp<=0); invertCalibratedState(); renderMain(); renderRemote(); } refreshSoon(); });
       d.addEventListener('pointerdown',()=>{ rpTimer=setTimeout(()=>{ rpLong=true; openDetail(i); },550); });
       ['pointerup','pointerleave'].forEach(ev=>d.addEventListener(ev,()=>clearTimeout(rpTimer)));
       d.addEventListener('contextmenu',e=>e.preventDefault());
     } else if (i===S.presets.length){
-      d.textContent='＋'; d.classList.add('plus');
+      const pp=document.createElement('span'); pp.className='pp plus'; pp.textContent='＋'; d.appendChild(pp);
       d.addEventListener('click',()=>openDetail('new'));
     }
     rPresets.appendChild(d);
