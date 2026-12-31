@@ -103,10 +103,14 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
 #rBriVal{ display:none; font-size:17px; font-weight:300; color:#fff6e8; letter-spacing:.03em; }
-#rKnobGlow{ position:absolute; width:56px; height:56px; border-radius:50%; transform:translate(-50%,-50%); filter:blur(13px); pointer-events:none; z-index:1; }
+#rLightClip{ position:absolute; inset:0; pointer-events:none; z-index:1;
+  -webkit-mask:radial-gradient(farthest-side, transparent 82%, #000 90%); mask:radial-gradient(farthest-side, transparent 82%, #000 90%); }
+#rArc{ position:absolute; inset:0; border-radius:50%; filter:blur(6px); mix-blend-mode:screen; pointer-events:none;
+  -webkit-mask:radial-gradient(farthest-side, transparent 93%, #000 95.5%, #000 98.5%, transparent 99.5%); mask:radial-gradient(farthest-side, transparent 93%, #000 95.5%, #000 98.5%, transparent 99.5%); }
+#rKnobGlow{ position:absolute; width:48px; height:48px; border-radius:50%; transform:translate(-50%,-50%); filter:blur(10px); mix-blend-mode:screen; pointer-events:none; }
 .r-center.night{ border-color:rgba(255,190,100,.6); box-shadow:0 0 26px rgba(255,160,60,.28), inset 0 1px 0 rgba(255,255,255,.3); }
 .r-center.off{ opacity:.42; }
-#rKnob{ position:absolute; width:26px; height:26px; border-radius:50%; transform:translate(-50%,-50%); z-index:6; pointer-events:none; }
+#rKnob{ position:absolute; width:34px; height:34px; border-radius:50%; transform:translate(-50%,-50%); z-index:6; pointer-events:none; mix-blend-mode:screen; }
 .r-presets{ display:grid; grid-template-columns:1fr 1fr 1fr; row-gap:26px; margin-top:auto; padding:0 8px 1vh; }
 .r-preset{ text-align:center; font-size:15.5px; letter-spacing:.14em; color:#a9a499; cursor:pointer; padding:6px 2px; -webkit-user-select:none; user-select:none; }
 .r-preset.sel{ color:#ffd9a0; text-shadow:0 0 14px rgba(255,190,90,.75), 0 0 34px rgba(255,170,60,.4); font-weight:600; }
@@ -141,7 +145,7 @@ header h1{ flex:1; margin-left:8px; }
     <button class="r-center" id="rCenter" aria-label="点灯・常夜灯・消灯">
       <svg id="rPowerIcon" viewBox="0 0 24 24" fill="none" stroke="#fff6e8" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg><span id="rBriVal"></span>
     </button>
-    <div id="rKnobGlow"></div>
+    <div id="rLightClip"><div id="rArc"></div><div id="rKnobGlow"></div></div>
     <div id="rKnob"></div>
   </div>
   <div class="r-presets" id="rPresets"></div>
@@ -157,7 +161,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 56</div>
+    <div id="menuVer">バンドル 57</div>
   </div>
 
   <section class="card">
@@ -419,7 +423,8 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       rKnobGlow=document.getElementById('rKnobGlow'),
       centerBtn=document.getElementById('rCenter'),
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool'),
-      rBriVal=document.getElementById('rBriVal'), rPowerIcon=document.getElementById('rPowerIcon');
+      rBriVal=document.getElementById('rBriVal'), rPowerIcon=document.getElementById('rPowerIcon'),
+      rArc=document.getElementById('rArc');
 let valTimer=null;
 function showBriVal(){ rBriVal.textContent=Math.round(S.rgbValue)+'%'; rBriVal.style.display='block'; rPowerIcon.style.display='none'; }
 function hideBriValSoon(){ clearTimeout(valTimer); valTimer=setTimeout(()=>{ rBriVal.style.display='none'; rPowerIcon.style.display=''; },900); }
@@ -442,9 +447,12 @@ function renderRemote(light){
   knob.style.display=S.rgbOn?'block':'none';
   if (S.rgbOn){
     const kc=calRGB(S.hue), kcol='rgb('+kc[0]+','+kc[1]+','+kc[2]+')';
-    knob.style.background='radial-gradient(circle at 50% 42%, rgba(255,255,255,.95), '+kcol+' 58%, '+kcol+')';
-    knob.style.boxShadow='0 0 16px rgba('+kc[0]+','+kc[1]+','+kc[2]+','+(0.55+0.45*gf)+'), 0 0 42px rgba('+kc[0]+','+kc[1]+','+kc[2]+','+(0.5*gf)+')';
+    const tint=kc.map(c=>Math.round(c+(255-c)*0.45));
+    knob.style.background='radial-gradient(circle, rgb('+tint[0]+','+tint[1]+','+tint[2]+') 0%, '+kcol+' 42%, rgba('+kc[0]+','+kc[1]+','+kc[2]+',0) 72%)';
+    knob.style.boxShadow='none';
+    rArc.style.background='conic-gradient(from '+(S.hue-32)+'deg, transparent 0deg, rgba('+kc[0]+','+kc[1]+','+kc[2]+',.9) 32deg, transparent 64deg, transparent 360deg)';
   }
+  rArc.style.opacity=gf;
   rLine.style.opacity=0.3+0.7*gf;
   rGlow.style.opacity=gf;
   rHalo.style.opacity=0.55*gf;
