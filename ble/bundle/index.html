@@ -193,10 +193,10 @@ header h1{ flex:1; margin-left:8px; }
   <div id="menu">
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
-    <button id="rawToggle">色補正をオンにする</button>
+    <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 138</div>
+    <div id="menuVer">バンドル 139</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -392,7 +392,7 @@ function rgbToHsv(r,g,b){
   if(d>0){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
   return [h, mx===0?0:d/mx, mx*100];
 }
-let rawMode=true; // 色補正は既定オフ（白色の再現はしない方針）。メニューでオンに戻せる
+let rawMode=false; // 色補正は既定オン（2027-01-01 ユーザー指示で固定）。メニューでオフにできる
 const RGB_FLOOR=12; // この明るさ（旧スケール12%）未満は照明がピンクに寄るので使わない。旧12%を新1%として扱う
 function rgbSendV(v){ v=+v||0; if (v<=0) return 0; const n=Math.max(1,v); return RGB_FLOOR + (n-1)*(100-RGB_FLOOR)/99; }
 function rgbDispV(p){ p=+p||0; if (p<=0) return 0; if (p<=RGB_FLOOR) return 1; return 1 + (p-RGB_FLOOR)*99/(100-RGB_FLOOR); }
