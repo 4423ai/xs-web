@@ -194,7 +194,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 103</div>
+    <div id="menuVer">バンドル 104</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -497,7 +497,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:103, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:104, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -518,13 +518,13 @@ let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=
 let __bumpKey='', __bumpQueued=false, __glowCv=null, __farCols=null, __farKey=-1;
 function drawBump(){
   const stg=document.getElementById('rStage'); const W=stg? (stg.clientWidth||292) : 292;
-  const key=Math.round(S.hue)+'|'+Math.round(S.saturation*100)+'|'+(S.rgbOn?1:0)+'|'+W;
+  const key=Math.round(S.hue)+'|'+S.rgbValue+'|'+(S.rgbOn?1:0)+'|'+W;
   if (key===__bumpKey || __bumpQueued) return;
   __bumpQueued=true;
   requestAnimationFrame(()=>{
     __bumpQueued=false;
     const stg2=document.getElementById('rStage'); const W2=stg2? (stg2.clientWidth||292) : 292;
-    __bumpKey=Math.round(S.hue)+'|'+Math.round(S.saturation*100)+'|'+(S.rgbOn?1:0)+'|'+W2;
+    __bumpKey=Math.round(S.hue)+'|'+S.rgbValue+'|'+(S.rgbOn?1:0)+'|'+W2;
     drawBumpNow();
   });
 }
@@ -538,10 +538,10 @@ function drawBumpNow(){
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
-    const fr=Rbase*k*(0.8+0.35*S.saturation);
-    const kc=hsvToRgb(S.hue,S.saturation,1);
+    const fr=Rbase*k*(0.8+0.35*(S.rgbValue/100));
+    const kc=hsvToRgb(S.hue,1,1);
     const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fr);
-    const fa=0.20*(0.5+0.5*S.saturation);
+    const fa=0.20*(0.35+0.65*(S.rgbValue/100));
     gr.addColorStop(0,'rgba('+kc[0]+','+kc[1]+','+kc[2]+','+fa+')');
     gr.addColorStop(0.35,'rgba('+kc[0]+','+kc[1]+','+kc[2]+','+(fa*0.4)+')');
     gr.addColorStop(1,'rgba('+kc[0]+','+kc[1]+','+kc[2]+',0)');
@@ -556,9 +556,9 @@ function drawBumpNow(){
     ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
     ctx.restore();
   }
-  const A=S.rgbOn? 1.0+2.3*S.saturation : 0;
+  const A=S.rgbOn? 1.0+2.3*(S.rgbValue/100) : 0;
   const T=S.rgbOn? 0.55 : 0;
-  const ds=S.saturation;
+  const ds=1;
   const fkey=Math.round(ds*200);
   if (__farKey!==fkey){
     __farKey=fkey; __farCols=[];
@@ -624,7 +624,7 @@ function updateAmbient(){
   const el=document.getElementById('rAmbient'); if(!el) return;
   if(!S.rgbOn){ el.style.background='none'; __ambKey=''; return; }
   const stg0=document.getElementById('rStage');
-  const akey=(stg0? stg0.clientWidth:0)+'|'+Math.round(S.hue/3)+'|'+Math.round(S.saturation*20);
+  const akey=(stg0? stg0.clientWidth:0)+'|'+Math.round(S.hue/3)+'|'+S.rgbValue;
   if (akey===__ambKey) return;
   __ambKey=akey;
   const scr=document.getElementById('remoteScreen'), stg=document.getElementById('rStage');
@@ -632,7 +632,7 @@ function updateAmbient(){
   const R=tr.width/2;
   const cxp=tr.left-sr.left+R, cyp=tr.top-sr.top+R;
   const kc=hsvToRgb(S.hue,1,1), krgb=kc[0]+','+kc[1]+','+kc[2];
-  const ia=0.14*(0.5+0.5*S.saturation);
+  const ia=0.14*(S.rgbValue/100);
   el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, rgba('+krgb+','+ia+') 0%, rgba('+krgb+','+(ia*0.6)+') 30%, rgba('+krgb+','+(ia*0.20)+') 65%, rgba('+krgb+','+(ia*0.05)+') 100%)';
 }
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
@@ -728,29 +728,28 @@ function stagePos(e){ const r=__dragRect||stage.getBoundingClientRect(); return 
 let __mvN=0;
 function ringMove(e){
   const p=stagePos(e); const r=Math.hypot(p.x,p.y);
-  if ((__mvN++%6)===0) diagLog('move',{mode:dragMode, hue:Math.round(S.hue), sat:+S.saturation.toFixed(2)});
+  if ((__mvN++%6)===0) diagLog('move',{mode:dragMode, hue:Math.round(S.hue), v:S.rgbValue});
   if (lastPt && r>0.001){
     const dx=p.x-lastPt.x, dy=p.y-lastPt.y;
     const ux=p.x/r, uy=p.y/r;
     const rad=dx*ux+dy*uy;        // 半径方向の動き（外向きが正）
     const tan=dx*(-uy)+dy*ux;     // 回転方向の動き（時計回りが正）
     const ar=Math.abs(rad), at=Math.abs(tan);
-    if (dragMode==='hue' && ar>at*2) dragMode='sat';
-    else if (dragMode==='sat' && at>ar*2) dragMode='hue';
-    else if (!dragMode) dragMode = at>=ar*1.4? 'hue' : (ar>=at*1.4? 'sat' : null);
-    if (dragMode==='sat'){
-      const dSat=Math.max(-0.12, Math.min(0.12, rad/p.R*1.6));
-      if (dSat!==0) S.saturation=Math.min(1, Math.max(0, S.saturation+dSat));
+    if (dragMode==='hue' && ar>at*2) dragMode='val';
+    else if (dragMode==='val' && at>ar*2) dragMode='hue';
+    else if (!dragMode) dragMode = at>=ar*1.4? 'hue' : (ar>=at*1.4? 'val' : null);
+    if (dragMode==='val'){
+      const dV=Math.max(-12, Math.min(12, rad/p.R*160));
+      if (dV!==0) S.rgbValue=Math.min(100, Math.max(0, Math.round(S.rgbValue+dV)));
     } else if (dragMode==='hue'){
       let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
       S.hue=hue;
     }
   }
   lastPt={x:p.x, y:p.y};
-  if (r < p.R*0.22) S.saturation=0;
-  else if (S.saturation>0 && S.saturation<0.35) S.saturation=0.35;
-  if (S.saturation<=0.01){
-    S.saturation=0;
+  S.saturation=1;
+  if (S.rgbValue<=0){
+    S.rgbValue=0;
     if (S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); }
   } else if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
   renderRemote(true);
@@ -773,7 +772,8 @@ remoteScreen.addEventListener('pointerdown', e=>{
   try{ remoteScreen.setPointerCapture(e.pointerId); }catch(err){}
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
   S.hue=hue;
-  if (S.saturation<0.35) S.saturation=0.35;
+  S.saturation=1;
+  if (S.rgbValue<=0) S.rgbValue=60;
   if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
   renderRemote(true); rgbMaybeSend();
 });
