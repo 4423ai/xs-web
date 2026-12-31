@@ -130,7 +130,7 @@ html,body{ overflow-x:hidden; }
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
 #rAmbient{ position:absolute; inset:0; pointer-events:none; z-index:0; }
-#rBump{ position:absolute; inset:-60%; width:220%; height:220%; z-index:2; pointer-events:none; }
+#rBump{ position:absolute; inset:-120%; width:340%; height:340%; z-index:2; pointer-events:none; }
 #rShield{ position:absolute; inset:2%; border-radius:50%; pointer-events:none; z-index:1;
   background:radial-gradient(circle, #0c0d10 76%, rgba(12,13,16,.45) 83%, rgba(12,13,16,0) 88%); }
 #rVeil{ position:absolute; inset:5%; border-radius:50%; pointer-events:none; z-index:2;
@@ -195,7 +195,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 114</div>
+    <div id="menuVer">バンドル 115</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -516,7 +516,7 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
-let __bumpKey='', __bumpQueued=false, __glowCv=null, __farCols=null, __farKey=-1, __coreCols=null;
+let __bumpKey='', __bumpQueued=false, __glowCv=null, __farCols=null, __farKey=-1, __coreCols=null, __glowW=0, __flare=null, __shadow=0;
 function drawBump(){
   const stg=document.getElementById('rStage'); const W=stg? (stg.clientWidth||292) : 292;
   const key=Math.round(S.hue)+'|'+S.rgbValue+'|'+(S.rgbOn?1:0)+'|'+W;
@@ -532,38 +532,33 @@ function drawBump(){
 function drawBumpNow(){
   const cv=document.getElementById('rBump'); if(!cv) return;
   const stage=document.getElementById('rStage'); const W=stage.clientWidth||292;
-  const px=Math.round(W*2.2*2);
+  const px=Math.round(W*3.4*2);
   if(cv.width!==px){ cv.width=px; cv.height=px; }
   const ctx=cv.getContext('2d'); ctx.clearRect(0,0,px,px);
-  const k=px/(2.2*W), C=px/2, Rbase=0.97*(W/2);
+  const k=px/(3.4*W), C=px/2, Rbase=0.97*(W/2);
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
-    const fr=Rbase*k*(0.78+0.30*(S.rgbValue/100));
+    const fr=Rbase*k*(1.25+0.4*(S.rgbValue/100));
     const kc=hsvToRgb(S.hue,1,1);
-    const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fr);
-    const fa=0.20*(0.35+0.65*(S.rgbValue/100));
-    gr.addColorStop(0,'rgba('+kc[0]+','+kc[1]+','+kc[2]+','+fa+')');
-    gr.addColorStop(0.35,'rgba('+kc[0]+','+kc[1]+','+kc[2]+','+(fa*0.4)+')');
-    gr.addColorStop(1,'rgba('+kc[0]+','+kc[1]+','+kc[2]+',0)');
-    ctx.fillStyle=gr;
-    ctx.fillRect(fx-fr,fy-fr,fr*2,fr*2);
+    const fa=0.34*(0.35+0.65*(S.rgbValue/100));
+    __flare={x:fx,y:fy,r:fr,c:kc,a:fa};
     ctx.save();
     ctx.globalCompositeOperation='destination-out';
-    const eg=ctx.createRadialGradient(C,C,Rbase*k*0.80,C,C,Rbase*k*0.95);
+    const eg=ctx.createRadialGradient(C,C,Rbase*k*0.90,C,C,Rbase*k*1.01);
     eg.addColorStop(0,'rgba(0,0,0,1)');
     eg.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=eg;
     ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
     ctx.restore();
   }
-  const A=S.rgbOn? 1.0+2.3*(S.rgbValue/100) : 0;
+  const A=S.rgbOn? 0.45+1.05*(S.rgbValue/100) : 0;
   const T=S.rgbOn? 0.55 : 0;
   const ds=1;
   const fkey=Math.round(ds*200);
   if (__farKey!==fkey){
     __farKey=fkey; __farCols=[]; __coreCols=[];
-    for(let t=0;t<360;t++){ const c=hsvToRgb(t,ds,1); __farCols.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); __coreCols.push('rgb('+Math.round(c[0]+(255-c[0])*0.82)+','+Math.round(c[1]+(255-c[1])*0.82)+','+Math.round(c[2]+(255-c[2])*0.82)+')'); }
+    for(let t=0;t<360;t++){ const c=hsvToRgb(t,ds,1); __farCols.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); __coreCols.push('rgb(255,255,255)'); }
   }
   const seg=(c2, q, alpha, glow, core)=>{
     c2.lineCap='round';
@@ -571,28 +566,31 @@ function drawBumpNow(){
     while(t<360){
       const d=((t-S.hue+540)%360)-180;
       const ad=Math.abs(d);
+      const gg=Math.exp(-(d*d)/(36*36));
       const inCrest = ad<=62 && S.rgbOn, inAnti = ad>=112;
       let step, ov, col, wmod;
       if (inCrest){
         step = glow? 2 : 1; ov = glow? 1.7 : 1.1;
-        const g=Math.exp(-(d*d)/(25*25));
+        const g=Math.exp(-(d*d)/(40*40));
         wmod=1+A*g;
         const c=hsvToRgb(t,ds,1);
         col='rgb('+c[0]+','+c[1]+','+c[2]+')';
       } else if (inAnti){
         step = glow? 4 : 1; ov = glow? 2.7 : 1.1;
-        const pa=Math.exp(-Math.pow((ad-180)/45,2));
-        wmod=1-T*pa;
+        const pa=Math.exp(-Math.pow((ad-180)/70,2));
+        wmod=1-0.8*pa;
         col=__farCols[t];
       } else {
-        step = glow? 4 : 1; ov = glow? 2.7 : 1.1; wmod=1; col=__farCols[t];
+        step = glow? 4 : 1; ov = glow? 2.7 : 1.1; wmod=1-0.8*Math.exp(-Math.pow((ad-180)/70,2)); col=__farCols[t];
       }
       if (core) col=__coreCols[t];
-      const wdt=1.8*wmod*k*(core?0.58:1);
+      const wdt=1.8*wmod*k*(core?1.25:1);
       const r=(Rbase+1.8*(wmod-1)/2)*k;
       c2.strokeStyle=col;
-      c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
-      c2.lineWidth=wdt*q;
+      if(__shadow>0){ c2.shadowColor=col; c2.shadowBlur=__shadow; } else c2.shadowBlur=0;
+      const lf= core? ((__glowW>=1.8)? (0.1+0.9*Math.exp(-(d*d)/(26*26))) : (0.15+0.85*gg)) : (glow? Math.max(0.62+0.38*gg, Math.min(1, gg*1.15)) : 1);
+      c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha*lf;
+      c2.lineWidth=wdt*q*((glow||core)? (__glowW||1) : 1);
       const a1=(t-90-ov)*Math.PI/180, a2=(t-90+ov)*Math.PI/180;
       c2.beginPath(); c2.arc(C*q,C*q,r*q,a1,a2); c2.stroke();
       t+=step;
@@ -600,26 +598,39 @@ function drawBumpNow(){
     c2.globalAlpha=1;
   };
   if (S.rgbOn){
-    const q=0.5;
+    const q=0.3;
     if(!__glowCv) __glowCv=document.createElement('canvas');
     const gw=Math.max(2,Math.round(px*q));
     if(__glowCv.width!==gw){ __glowCv.width=gw; __glowCv.height=gw; }
     const gtx=__glowCv.getContext('2d');
     gtx.clearRect(0,0,gw,gw);
-    seg(gtx, q, 0.5, true);
+    if(__flare){ const fc=__flare.c, fa2=__flare.a, fxq=__flare.x*q, fyq=__flare.y*q, frq=__flare.r*q;
+      const gr2=gtx.createRadialGradient(fxq,fyq,0,fxq,fyq,frq);
+      gr2.addColorStop(0,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.85)+')');
+      gr2.addColorStop(0.3,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.42)+')');
+      gr2.addColorStop(0.65,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.15)+')');
+      gr2.addColorStop(1,'rgba('+fc[0]+','+fc[1]+','+fc[2]+',0)');
+      gtx.fillStyle=gr2; gtx.fillRect(fxq-frq,fyq-frq,frq*2,frq*2); }
     ctx.imageSmoothingEnabled=true;
+    ctx.globalCompositeOperation='lighter';
     ctx.drawImage(__glowCv,0,0,px,px);
+    ctx.globalCompositeOperation='source-over';
+    __shadow=20*k; seg(ctx, 1, 0.8, true);
+    __shadow=47*k; seg(ctx, 1, 0.38, true);
+    __shadow=0; ctx.shadowBlur=0;
     ctx.save();
     ctx.globalCompositeOperation='destination-out';
-    const eg2=ctx.createRadialGradient(C,C,Rbase*k*0.86,C,C,Rbase*k*1.0);
+    const eg2=ctx.createRadialGradient(C,C,Rbase*k*0.94,C,C,Rbase*k*1.05);
     eg2.addColorStop(0,'rgba(0,0,0,1)');
     eg2.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=eg2;
     ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
     ctx.restore();
+    __shadow=10*k; seg(ctx, 1, 0.55, false, true);
+    __shadow=0; ctx.shadowBlur=0;
   }
   seg(ctx, 1, 1, false);
-  if (S.rgbOn) seg(ctx, 1, 1, false, true);
+  if (S.rgbOn) seg(ctx, 1, 0.8, false, true);
   ctx.globalAlpha=1;
 }
 let __ambKey='';
@@ -635,7 +646,7 @@ function updateAmbient(){
   const R=tr.width/2;
   const cxp=tr.left-sr.left+R, cyp=tr.top-sr.top+R;
   const kc=hsvToRgb(S.hue,1,1), krgb=kc[0]+','+kc[1]+','+kc[2];
-  const ia=0.14*(S.rgbValue/100);
+  const ia=0.26*(S.rgbValue/100);
   el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, rgba('+krgb+','+ia+') 0%, rgba('+krgb+','+(ia*0.6)+') 30%, rgba('+krgb+','+(ia*0.20)+') 65%, rgba('+krgb+','+(ia*0.05)+') 100%)';
 }
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
@@ -693,7 +704,7 @@ function renderRemote(light){
         const f=S.colorTemp/100;
         const warm=[255,170,80], cool=[170,205,255];
         const tc=warm.map((w,i)=>Math.round(w+(cool[i]-w)*f));
-        const core=tc.map(v=>Math.round(v+(255-v)*0.75));
+        const core=tc.map(v=>Math.round(v+(255-v)*0.3));
         const b=0.3+0.7*(S.brightness/100);
         const rgb=tc[0]+','+tc[1]+','+tc[2], crgb=core[0]+','+core[1]+','+core[2];
         const scr=document.getElementById('remoteScreen'), stg=document.getElementById('rStage');
@@ -704,13 +715,13 @@ function renderRemote(light){
         const u=nightOn? 0.4 : (0.45+0.55*(S.brightness/100));
         if(ctr){
           ctr.style.background='';
-          ctr.style.borderColor='rgba('+crgb+','+(0.95*u)+')';
-          ctr.style.boxShadow='0 0 10px rgba('+crgb+','+(0.85*u)+'), 0 0 20px rgba('+crgb+','+(0.45*u)+'), 0 0 36px rgba('+rgb+','+(0.3*u)+'), inset 0 0 10px rgba('+crgb+','+(0.5*u)+')';
+          ctr.style.borderColor='rgba('+crgb+','+(0.75*u)+')';
+          ctr.style.boxShadow='0 0 10px rgba('+crgb+','+(0.55*u)+'), 0 0 20px rgba('+crgb+','+(0.3*u)+'), 0 0 36px rgba('+rgb+','+(0.18*u)+'), inset 0 0 10px rgba('+crgb+','+(0.3*u)+')';
         }
-        if(ico){ ico.setAttribute('stroke','rgb('+crgb+')'); ico.style.filter='drop-shadow(0 0 7px rgba('+crgb+','+(0.95*u)+'))'; }
+        if(ico){ ico.setAttribute('stroke','rgb('+crgb+')'); ico.style.filter='drop-shadow(0 0 7px rgba('+crgb+','+(0.65*u)+'))'; }
         document.querySelectorAll('.r-pm path').forEach(p=>p.setAttribute('stroke','rgb('+crgb+')'));
-        document.querySelectorAll('.r-pm svg').forEach(p=>p.style.filter='drop-shadow(0 0 7px rgba('+crgb+','+(0.9*u)+'))');
-        document.querySelectorAll('.r-lines i').forEach(p=>{ p.style.width=''; p.style.background='linear-gradient(90deg, rgba('+rgb+',0) 0%, rgba('+rgb+',0) 0%, rgba('+rgb+',0) 19%, rgba('+rgb+','+(0.85*u)+') 32%, rgba('+rgb+','+(0.95*u)+') 50%, rgba('+rgb+','+(0.85*u)+') 68%, rgba('+rgb+',0) 81%, rgba('+rgb+',0) 100%, rgba('+rgb+',0) 100%)'; p.style.boxShadow=''; p.style.filter='drop-shadow(0 0 4px rgba('+rgb+','+(0.5*u)+'))'; });
+        document.querySelectorAll('.r-pm svg').forEach(p=>p.style.filter='drop-shadow(0 0 7px rgba('+crgb+','+(0.6*u)+'))');
+        document.querySelectorAll('.r-lines i').forEach(p=>{ p.style.width=''; p.style.background='linear-gradient(90deg, rgba('+rgb+',0) 0%, rgba('+rgb+',0) 0%, rgba('+rgb+',0) 19%, rgba('+rgb+','+(0.6*u)+') 32%, rgba('+rgb+','+(0.7*u)+') 50%, rgba('+rgb+','+(0.6*u)+') 68%, rgba('+rgb+',0) 81%, rgba('+rgb+',0) 100%, rgba('+rgb+',0) 100%)'; p.style.boxShadow=''; p.style.filter='drop-shadow(0 0 4px rgba('+rgb+','+(0.35*u)+'))'; });
         const aw2=document.getElementById('arcWarm'), ac2=document.getElementById('arcCool');
         if(aw2) aw2.setAttribute('opacity', (0.3+0.7*(1-f)).toFixed(2));
         if(ac2) ac2.setAttribute('opacity', (0.3+0.7*f).toFixed(2));
