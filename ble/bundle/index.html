@@ -195,7 +195,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 111</div>
+    <div id="menuVer">バンドル 112</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -498,7 +498,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:111, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:112, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -693,7 +693,7 @@ function renderRemote(light){
         const f=S.colorTemp/100;
         const warm=[255,170,80], cool=[170,205,255];
         const tc=warm.map((w,i)=>Math.round(w+(cool[i]-w)*f));
-        const core=tc.map(v=>Math.round(v+(255-v)*0.55));
+        const core=tc.map(v=>Math.round(v+(255-v)*0.75));
         const b=0.3+0.7*(S.brightness/100);
         const rgb=tc[0]+','+tc[1]+','+tc[2], crgb=core[0]+','+core[1]+','+core[2];
         const scr=document.getElementById('remoteScreen'), stg=document.getElementById('rStage');
@@ -704,12 +704,12 @@ function renderRemote(light){
         const u=nightOn? 0.4 : (0.45+0.55*(S.brightness/100));
         if(ctr){
           ctr.style.background='';
-          ctr.style.borderColor='rgba('+rgb+','+(0.9*u)+')';
-          ctr.style.boxShadow='0 0 14px rgba('+rgb+','+(0.55*u)+'), 0 0 36px rgba('+rgb+','+(0.25*u)+'), inset 0 0 8px rgba('+rgb+','+(0.25*u)+')';
+          ctr.style.borderColor='rgba('+crgb+','+(0.95*u)+')';
+          ctr.style.boxShadow='0 0 10px rgba('+crgb+','+(0.85*u)+'), 0 0 20px rgba('+crgb+','+(0.45*u)+'), 0 0 36px rgba('+rgb+','+(0.3*u)+'), inset 0 0 10px rgba('+crgb+','+(0.5*u)+')';
         }
-        if(ico){ ico.setAttribute('stroke','rgb('+rgb+')'); ico.style.filter='drop-shadow(0 0 5px rgba('+rgb+','+(0.8*u)+'))'; }
-        document.querySelectorAll('.r-pm path').forEach(p=>p.setAttribute('stroke','rgb('+rgb+')'));
-        document.querySelectorAll('.r-pm svg').forEach(p=>p.style.filter='drop-shadow(0 0 6px rgba('+rgb+','+(0.8*u)+'))');
+        if(ico){ ico.setAttribute('stroke','rgb('+crgb+')'); ico.style.filter='drop-shadow(0 0 7px rgba('+crgb+','+(0.95*u)+'))'; }
+        document.querySelectorAll('.r-pm path').forEach(p=>p.setAttribute('stroke','rgb('+crgb+')'));
+        document.querySelectorAll('.r-pm svg').forEach(p=>p.style.filter='drop-shadow(0 0 7px rgba('+crgb+','+(0.9*u)+'))');
         document.querySelectorAll('.r-lines i').forEach(p=>{ p.style.width=''; p.style.background='linear-gradient(90deg, rgba('+rgb+',0) 0%, rgba('+rgb+',0) 0%, rgba('+rgb+',0) 19%, rgba('+rgb+','+(0.85*u)+') 32%, rgba('+rgb+','+(0.95*u)+') 50%, rgba('+rgb+','+(0.85*u)+') 68%, rgba('+rgb+',0) 81%, rgba('+rgb+',0) 100%, rgba('+rgb+',0) 100%)'; p.style.boxShadow=''; p.style.filter='drop-shadow(0 0 4px rgba('+rgb+','+(0.5*u)+'))'; });
         const aw2=document.getElementById('arcWarm'), ac2=document.getElementById('arcCool');
         if(aw2) aw2.setAttribute('opacity', (0.3+0.7*(1-f)).toFixed(2));
