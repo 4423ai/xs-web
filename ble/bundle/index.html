@@ -156,7 +156,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 61</div>
+    <div id="menuVer">バンドル 62</div>
   </div>
 
   <section class="card">
@@ -422,7 +422,8 @@ let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=
 
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
 function renderRemote(light){
-  const kc0=calRGB(S.hue);
+  const kcPlain=hsvToRgb(S.hue, S.saturation, 1), kcCal=calRGB(S.hue);
+  const kc0=kcPlain.map((p,i)=>Math.round(p+(kcCal[i]-p)*S.saturation));
   const R=stage.getBoundingClientRect().width/2;
   if (R>0){
     const kr=R*1.04, rad=S.hue*Math.PI/180;
@@ -615,15 +616,16 @@ window.addEventListener('resize',()=>renderRemote(true));
 
 // リングの色は通常の色相環（真上が赤）。実際に灯る色は補正で少しずれるので、つまみの光を実際の色で光らせる
 function calRGB(h){
-  const [r,g,b]=hsvToRgb(h,S.saturation,1);
+  const [r,g,b]=hsvToRgb(h,dispSat(),1);
   const [cr,cg,cb]=rawMode?[r,g,b]:applyCal(r,g,b);
   const mx=Math.max(cr,cg,cb); if (mx<=0) return [0,0,0];
   const k=255/mx;
   return [Math.round(cr*k), Math.round(cg*k), Math.round(cb*k)];
 }
 function calDisplayColor(h){ const c=calRGB(h); return 'rgb('+c[0]+','+c[1]+','+c[2]+')'; }
+function dispSat(){ return 0.45 + 0.55*S.saturation; }
 function updateGradients(){
-  const stops=[]; for(let a=0;a<360;a+=15){ const c=hsvToRgb(a,S.saturation,1); stops.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); } stops.push(stops[0]);
+  const stops=[]; for(let a=0;a<360;a+=15){ const c=hsvToRgb(a,dispSat(),1); stops.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); } stops.push(stops[0]);
   const joined=stops.join(',');
   const cg='conic-gradient(from 0deg, '+joined+')';
   rLine.style.background=cg; rGlow.style.background=cg; rHalo.style.background=cg;
