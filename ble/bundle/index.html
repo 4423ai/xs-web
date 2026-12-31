@@ -74,7 +74,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-top{ display:flex; justify-content:space-between; align-items:center; padding:2px 4px 0; }
 .r-ble{ font-size:11.5px; letter-spacing:.22em; color:#b9b4aa; display:flex; align-items:center; gap:7px; }
 .r-ble i{ width:7px; height:7px; border-radius:50%; background:#ffd9a0; box-shadow:0 0 8px rgba(255,217,160,.9); }
-.r-stage{ position:relative; width:min(84vw,320px); aspect-ratio:1; margin:5vh auto 0; flex:none; }
+.r-stage{ position:relative; width:min(84vw,320px); aspect-ratio:1; margin:5vh auto 0; flex:none; touch-action:none; }
 .r-halo,.r-glow,.r-line{ position:absolute; border-radius:50%; pointer-events:none;
   background:conic-gradient(from -90deg,#f00,#ff8000,#ff0,#80ff00,#0f0,#00ff80,#0ff,#0080ff,#00f,#8000ff,#f0f,#ff0080,#f00); }
 .r-halo{ inset:-6%; -webkit-mask:radial-gradient(farthest-side, transparent 88%, #000 92%); mask:radial-gradient(farthest-side, transparent 88%, #000 92%); filter:blur(24px); opacity:.35; }
@@ -101,6 +101,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
   border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 22px rgba(0,0,0,.18), 0 14px 32px rgba(0,0,0,.45);
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
+#rBriVal{ display:none; font-size:21px; font-weight:300; color:#fff6e8; letter-spacing:.03em; }
 .r-center.night{ border-color:rgba(255,190,100,.6); box-shadow:0 0 26px rgba(255,160,60,.28), inset 0 1px 0 rgba(255,255,255,.3); }
 .r-center.off{ opacity:.42; }
 #rKnob{ position:absolute; width:26px; height:26px; border-radius:50%; transform:translate(-50%,-50%);
@@ -137,7 +138,7 @@ header h1{ flex:1; margin-left:8px; }
     <div class="r-zone left" id="zoneLeft"></div>
     <div class="r-zone right" id="zoneRight"></div>
     <button class="r-center" id="rCenter" aria-label="点灯・常夜灯・消灯">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff6e8" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
+      <svg id="rPowerIcon" viewBox="0 0 24 24" fill="none" stroke="#fff6e8" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg><span id="rBriVal"></span>
     </button>
     <div id="rKnob"></div>
   </div>
@@ -154,7 +155,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 49</div>
+    <div id="menuVer">バンドル 50</div>
   </div>
 
   <section class="card">
@@ -414,7 +415,11 @@ const remoteScreen=document.getElementById('remoteScreen'), detailScreen=documen
 const stage=document.getElementById('rStage'), knob=document.getElementById('rKnob'),
       rLine=document.getElementById('rLine'), rGlow=document.getElementById('rGlow'), rHalo=document.getElementById('rHalo'),
       centerBtn=document.getElementById('rCenter'),
-      dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
+      dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool'),
+      rBriVal=document.getElementById('rBriVal'), rPowerIcon=document.getElementById('rPowerIcon');
+let valTimer=null;
+function showBriVal(){ rBriVal.textContent=Math.round(S.rgbValue)+'%'; rBriVal.style.display='block'; rPowerIcon.style.display='none'; }
+function hideBriValSoon(){ clearTimeout(valTimer); valTimer=setTimeout(()=>{ rBriVal.style.display='none'; rPowerIcon.style.display=''; },900); }
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
@@ -451,21 +456,21 @@ function ringMove(e){
   }
   lastR=r;
   if (S.rgbValue>0 && !S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
-  renderRemote(true); rgbInput(false);
-  const now=Date.now(); if (now-lastDragSend>=80){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
+  renderRemote(true); rgbInput(false); showBriVal();
+  const now=Date.now(); if (now-lastDragSend>=50){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
 }
 function ringEnd(){
   S.rgbValue=Math.round(S.rgbValue);
   if (S.rgbValue<=0){ if(S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); } }
   else if (S.rgbOn) rgbInput(true);
-  lastR=null; renderRgb(); renderRemote(true);
+  lastR=null; renderRgb(); renderRemote(true); hideBriValSoon();
 }
 stage.addEventListener('pointerdown', e=>{
   const p=stagePos(e); if (Math.hypot(p.x,p.y) < p.R*0.40) return;
   ringDrag=true; lastR=Math.hypot(p.x,p.y);
   try{ stage.setPointerCapture(e.pointerId); }catch(err){}
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
-  S.hue=hue; renderRemote(true); rgbInput(false); rgbMaybeSend();
+  S.hue=hue; renderRemote(true); rgbInput(false); rgbMaybeSend(); showBriVal();
 });
 stage.addEventListener('pointermove', e=>{ if(ringDrag) ringMove(e); });
 stage.addEventListener('pointerup', ()=>{ if(ringDrag){ ringDrag=false; ringEnd(); } });
@@ -490,18 +495,21 @@ zoneRight.addEventListener('click',()=>stepT(1));
 centerBtn.addEventListener('pointerdown',e=>e.stopPropagation());
 centerBtn.addEventListener('click',()=>{
   const m=centerMode();
-  if (m==='on'){
+  if (m==='off'){
+    // 点灯：通常照明だけ（色温度は真ん中）。RGBは点けも消しもしない
+    if (prevMain){ S.brightness=prevMain.b; prevMain=null; }
+    S.colorTemp=50; nightOn=false;
+    S.powerOn=true; if(N)N.setPower(true);
+    renderMain(); mainInput(true);
+  } else if (m==='on'){
+    // 常夜灯：通常照明を暗く暖かく
     prevMain={b:S.brightness, t:S.colorTemp}; nightOn=true;
-    S.brightness=10; S.colorTemp=0; ensureMainOn(); renderMain(); mainInput(true);
-  } else if (m==='night'){
-    // 通常照明だけを消す（全体オフでリングも消えるため、RGBは後から送り直して残す）
+    S.brightness=10; S.colorTemp=0; renderMain(); mainInput(true);
+  } else {
+    // 消灯：通常照明だけを消す（全体オフでリングも消えるため、RGBは後から送り直して残す）
     S.powerOn=false; nightOn=false;
     if(N)N.setPower(false); renderMain();
     if (S.rgbOn){ setTimeout(()=>{ if(S.rgbOn && !S.powerOn) rgbInput(true); }, 2300); }
-  } else {
-    if (prevMain){ S.brightness=prevMain.b; S.colorTemp=prevMain.t; prevMain=null; }
-    S.powerOn=true; if(N)N.setPower(true);
-    renderMain(); mainInput(true);
   }
   renderRemote(true);
 });
