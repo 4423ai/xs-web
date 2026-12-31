@@ -214,7 +214,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 92</div>
+    <div id="menuVer">バンドル 93</div>
   </div>
 
   <section class="card">
@@ -911,6 +911,7 @@ function initTimerForm(){
   }); }
 }
 function openDetail(target){
+  if (N && N.setDetailOpen) N.setDetailOpen(true);
   presetTarget=(target===undefined?null:target);
   remoteScreen.style.display='none'; detailScreen.style.display='flex';
   initTimerForm(); renderTimers();
@@ -932,6 +933,7 @@ function openDetail(target){
   }
 }
 function closeDetail(){
+  if (N && N.setDetailOpen) N.setDetailOpen(false);
   presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display='';
   detailScreen.style.display='none'; remoteScreen.style.display='flex';
   renderRemote();
