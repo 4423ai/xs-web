@@ -130,6 +130,8 @@ html,body{ overflow-x:hidden; }
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
 #rAmbient{ position:absolute; inset:0; pointer-events:none; z-index:0; }
+#rAmbientGrain{ position:absolute; inset:0; pointer-events:none; z-index:1; background-repeat:repeat; }
+#rGrain{ position:absolute; inset:-80%; pointer-events:none; z-index:2; background-repeat:repeat; }
 #rBump{ position:absolute; inset:-80%; width:260%; height:260%; z-index:2; pointer-events:none; }
 #rShield{ position:absolute; inset:2%; border-radius:50%; pointer-events:none; z-index:1;
   background:radial-gradient(circle, #0c0d10 76%, rgba(12,13,16,.45) 83%, rgba(12,13,16,0) 88%); }
@@ -181,7 +183,7 @@ header h1{ flex:1; margin-left:8px; }
 </style>
 </head>
 <body>
-<div id="remoteScreen"><div id="rAmbient"></div><div id="rTempWash"></div>
+<div id="remoteScreen"><div id="rAmbient"></div><div id="rAmbientGrain"></div><div id="rTempWash"></div>
   <div class="r-top">
     <div class="r-ble"><i></i>BLE</div>
     <div style="display:flex;align-items:center;gap:12px">
@@ -195,10 +197,10 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 124</div>
+    <div id="menuVer">バンドル 125</div>
   </div>
   <div class="r-stage" id="rStage">
-    <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
+    <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rGrain"></div><div id="rVeil"></div><div id="rTempGlow"></div>
     <div class="r-lines"><i class="a"></i><i class="b"></i></div>
     <div class="r-pm plus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#f3ead8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
     <div class="r-pm minus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h14" stroke="#f3ead8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
@@ -750,6 +752,17 @@ let ringDrag=false, lastPt=null, dragMode=null, lastDragSend=0, __valVirt=null, 
 let __dragRect=null;
 function stagePos(e){ const r=__dragRect||stage.getBoundingClientRect(); return { x:e.clientX-(r.left+r.width/2), y:e.clientY-(r.top+r.height/2), R:r.width/2 }; }
 let __mvN=0;
+(function(){
+  try{
+    const nc=document.createElement('canvas'); nc.width=144; nc.height=144;
+    const nx=nc.getContext('2d'); const im=nx.createImageData(144,144);
+    for (let i=0;i<im.data.length;i+=4){ const w=Math.random()<0.5; const a=Math.floor(Math.random()*10); im.data[i]=w?255:0; im.data[i+1]=w?255:0; im.data[i+2]=w?255:0; im.data[i+3]=a; }
+    nx.putImageData(im,0,0);
+    const url='url('+nc.toDataURL()+')';
+    const g1=document.getElementById('rGrain'); if (g1) g1.style.backgroundImage=url;
+    const g2=document.getElementById('rAmbientGrain'); if (g2) g2.style.backgroundImage=url;
+  }catch(e){}
+})();
 function ringMove(e){
   const p=stagePos(e); const r=Math.hypot(p.x,p.y);
   if ((__mvN++%6)===0) diagLog('move',{mode:dragMode, hue:Math.round(S.hue), v:S.rgbValue});
@@ -768,7 +781,10 @@ function ringMove(e){
         stickS=s;
         const perp=-vx*stickAxis.y+vy*stickAxis.x;
         if (dist<stickMin) stickMin=dist;
-        if (s<=0 && Math.abs(perp)<=14 && stickMin<=16){ if (__valVirt===null) __valVirt=S.rgbValue; __valVirt=S.rgbOn?1:0; S.rgbValue=S.rgbOn?1:0; }
+        if (s<=0 && Math.abs(perp)<=14 && stickMin<=16){
+          if (S.rgbOn){ S.rgbOn=false; S.rgbValue=0; __valVirt=0; if(N)N.setRgbPower(false); }
+          else { __valVirt=0; S.rgbValue=0; }
+        }
         else if (dV!==0){
           if (__valVirt===null) __valVirt=S.rgbValue;
           __valVirt=Math.min(100, Math.max(0, __valVirt+dV));
