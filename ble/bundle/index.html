@@ -214,7 +214,8 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 93</div>
+    <button id="appUpdateBtn">アプリの更新を確認</button>
+    <div id="menuVer">バンドル 94</div>
   </div>
 
   <section class="card">
@@ -475,6 +476,7 @@ document.querySelectorAll('.sbtn').forEach(btn=>{
 const menu=document.getElementById('menu');
 document.getElementById('menuBtn').addEventListener('click',()=>{ menu.style.display=menu.style.display==='block'?'none':'block'; });
 document.getElementById('pairOne').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairing(); toast('ペアリング送信'); });
+document.getElementById('appUpdateBtn').addEventListener('click',()=>{ menu.style.display='none'; if(N&&N.checkAppUpdate)N.checkAppUpdate(); else toast('この機能は新しいアプリで使えます'); });
 document.getElementById('pairAll').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairingAll(); toast('全方式一括ペアリング送信'); });
 const rawToggle=document.getElementById('rawToggle');
 rawToggle.addEventListener('click',()=>{ menu.style.display='none'; rawMode=!rawMode; rawToggle.textContent=rawMode?'色補正をオンに戻す':'色補正をオフにする（測定用）'; toast(rawMode?'補正オフ（測定用）':'補正オン'); updateGradients(); renderRemote(true); rgbInput(true); });
