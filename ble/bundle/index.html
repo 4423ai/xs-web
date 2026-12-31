@@ -155,7 +155,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 64</div>
+    <div id="menuVer">バンドル 65</div>
   </div>
 
   <section class="card">
@@ -444,15 +444,16 @@ function renderRemote(light){
   const gf=S.rgbOn? S.rgbValue/100 : 0;
   knob.style.display=S.rgbOn?'block':'none';
   if (S.rgbOn){
-    const kc=kc0, kcol='rgb('+kc[0]+','+kc[1]+','+kc[2]+')';
-    const tint=kc.map(c=>Math.round(c+(255-c)*0.45));
-    knob.style.width=Math.round(48+58*S.saturation)+'px';
-    knob.style.height=Math.round(30+32*S.saturation)+'px';
-    knob.style.transform='translate(-50%,-50%) rotate('+S.hue+'deg)';
-    knob.style.background='radial-gradient(ellipse, rgb('+tint[0]+','+tint[1]+','+tint[2]+') 0%, '+kcol+' 45%, rgba('+kc[0]+','+kc[1]+','+kc[2]+',0) 72%)';
-    knob.style.boxShadow='none';
-    const gs=Math.round(88+52*S.saturation);
-    rKnobGlow.style.width=gs+'px'; rKnobGlow.style.height=gs+'px';
+    const kc=kc0, krgb=kc[0]+','+kc[1]+','+kc[2];
+    const dd=Math.round(32+8*S.saturation);
+    knob.style.width=dd+'px'; knob.style.height=dd+'px';
+    knob.style.transform='translate(-50%,-50%)';
+    knob.style.background='radial-gradient(circle, #050506 52%, rgba(5,5,6,.92) 66%, rgba(5,5,6,0) 76%)';
+    knob.style.boxShadow='inset 0 0 7px rgba('+krgb+',.85), inset 0 0 2px rgba(255,255,255,.55)';
+    const cs=Math.round(86+64*S.saturation);
+    rKnobGlow.style.width=cs+'px'; rKnobGlow.style.height=cs+'px';
+    const eg=Math.round(dd/cs*100);
+    rKnobGlow.style.background='radial-gradient(circle, rgba('+krgb+',0) '+(eg-4)+'%, rgba('+krgb+',.8) '+(eg+6)+'%, rgba('+krgb+',.30) '+(eg+20)+'%, rgba('+krgb+',0) '+(eg+36)+'%)';
   }
   const sf=0.3+0.7*S.saturation;
   rLine.style.opacity=0.3+0.7*gf;
