@@ -72,6 +72,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .timer-add input[type="date"]{ flex:1 1 116px; min-width:0; }
 .timer-add input[type="time"]{ flex:1 1 88px; min-width:0; }
 #timerAdd{ padding:8px 10px; }
+.timer-add input:disabled{ opacity:.4; }
 .switch.sm{ width:44px; height:26px; }
 .switch.sm .knob{ width:20px; height:20px; }
 .switch.sm.on .knob{ left:20px; }
@@ -194,7 +195,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 106</div>
+    <div id="menuVer">バンドル 107</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -255,7 +256,7 @@ header h1{ flex:1; margin-left:8px; }
       <button data-d="0">日</button><button data-d="1">月</button><button data-d="2">火</button><button data-d="3">水</button><button data-d="4">木</button><button data-d="5">金</button><button data-d="6">土</button>
       <button class="save-chip" id="timerAdd">今の設定で追加</button>
     </div>
-    <p class="timer-note">追加時点の設定で両方点きます。曜日は繰り返し、全部で毎日。</p>
+    <p class="timer-note">曜日を選ぶと毎週の繰り返し、選ばなければ日付の1回だけ点きます。今の設定で点きます。</p>
   </section>
 
   <div id="presetActions" style="display:none">
@@ -497,7 +498,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:106, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:107, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -895,19 +896,20 @@ function renderRemotePresets(){
 // 詳細設定の開閉
 const presetActions=document.getElementById('presetActions'), presetNameInput=document.getElementById('presetNameInput'), detailTitle=document.getElementById('detailTitle');
 const timerOnOff=document.getElementById('timerOnOff');
-let presetTimerEnabled=true;
-function renderTimerOnOff(){ timerOnOff.classList.toggle('on',presetTimerEnabled); timerOnOff.setAttribute('aria-checked',presetTimerEnabled); }
-timerOnOff.addEventListener('click',()=>{ presetTimerEnabled=!presetTimerEnabled; renderTimerOnOff(); });
-const TIMER_NOTE_NORMAL='追加時点の設定で両方点きます。曜日は繰り返し、全部で毎日。';
-const TIMER_NOTE_EDIT='曜日を選ぶと、このプリセットのタイマーになります。選ばなければタイマーなしです。';
+let presetTimerEnabled=true, timerFormEnabled=true, timerCardEditing=false;
+function renderTimerOnOff(){ const on=timerCardEditing?presetTimerEnabled:timerFormEnabled; timerOnOff.classList.toggle('on',on); timerOnOff.setAttribute('aria-checked',on); }
+timerOnOff.addEventListener('click',()=>{ if (timerCardEditing) presetTimerEnabled=!presetTimerEnabled; else timerFormEnabled=!timerFormEnabled; renderTimerOnOff(); });
+function timerChipMask(){ let m=0; document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ m|=(1<<Number(b.dataset.d)); }); return m; }
+function syncTimerDateState(){ const d=document.getElementById('timerDate'); if (d) d.disabled = timerChipMask()>0; }
 function setTimerCardMode(editing){
-  const tl=document.getElementById('timerList'), addBtn=document.getElementById('timerAdd'), note=document.querySelector('.timer-note'), dateEl=document.getElementById('timerDate');
+  timerCardEditing=!!editing;
+  const tl=document.getElementById('timerList'), addBtn=document.getElementById('timerAdd');
   if (tl) tl.style.display = editing ? 'none' : '';
   if (addBtn) addBtn.style.display = editing ? 'none' : '';
   const timerSwitchSupported = S.presets.some(p=>p && ('timerEnabled' in p));
-  timerOnOff.style.display = (editing && timerSwitchSupported) ? '' : 'none';
-  if (dateEl){ dateEl.style.display = editing ? 'none' : ''; dateEl.disabled = !!editing; }
-  if (note) note.textContent = editing ? TIMER_NOTE_EDIT : TIMER_NOTE_NORMAL;
+  timerOnOff.style.display = timerSwitchSupported ? '' : 'none';
+  renderTimerOnOff();
+  syncTimerDateState();
 }
 let timers=[];
 function renderTimers(){
@@ -939,11 +941,12 @@ function resetTimerForm(){
   if (dateEl) dateEl.value=iso(tmr);
   if (timeEl) timeEl.value='07:45';
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>b.classList.remove('on'));
+  syncTimerDateState();
 }
 function initTimerForm(){
   const dateEl=document.getElementById('timerDate'), timeEl=document.getElementById('timerTime');
   const wdBox=document.getElementById('timerWd');
-  if (wdBox && !wdBox.__wired){ wdBox.__wired=true; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.addEventListener('click', ()=>b.classList.toggle('on'))); }
+  if (wdBox && !wdBox.__wired){ wdBox.__wired=true; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.addEventListener('click', ()=>{ b.classList.toggle('on'); syncTimerDateState(); })); }
   const add=document.getElementById('timerAdd');
   if (add && !add.__wired){ add.__wired=true; add.addEventListener('click', ()=>{
     if (!timeEl.value) return;
@@ -958,6 +961,9 @@ function initTimerForm(){
       const ms=new Date(dateEl.value+'T'+timeEl.value+':00').getTime();
       if (isNaN(ms)) return;
       N.addTimer(ms, false);
+    }
+    if (!timerFormEnabled && N && N.getTimersJson && N.setTimerEnabled){
+      try{ const before=new Set(timers.map(t=>t.id)); const nowList=JSON.parse(N.getTimersJson()||'[]'); const nt=nowList.find(t=>!before.has(t.id)); if (nt) N.setTimerEnabled(nt.id, false); }catch(e){}
     }
     renderTimers();
     toast('タイマーを追加しました');
@@ -982,6 +988,7 @@ function openDetail(target){
     renderTimerOnOff();
     const wdBox=document.getElementById('timerWd');
     if (wdBox){ const mask=(p&&p.timerMinutes>=0)?(p.timerWeekdays||0):0; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.classList.toggle('on', ((mask>>Number(b.dataset.d))&1)===1)); }
+    syncTimerDateState();
     if (p && p.timerMinutes>=0){ const te=document.getElementById('timerTime'); if(te) te.value=String(Math.floor(p.timerMinutes/60)).padStart(2,'0')+':'+String(p.timerMinutes%60).padStart(2,'0'); }
   }
 }
@@ -1017,7 +1024,13 @@ function presetTimerArgs(){
 function savePresetFlow(label){
   if(N&&N.setMainState)N.setMainState(S.powerOn);
   const args=presetTimerArgs();
+  let oneShotMs=0;
+  if (args[0]<0 && presetTimerEnabled){
+    const dEl=document.getElementById('timerDate'), tEl=document.getElementById('timerTime');
+    if (dEl && tEl && dEl.value && tEl.value){ const ms=new Date(dEl.value+'T'+tEl.value+':00').getTime(); if (!isNaN(ms) && ms>Date.now()) oneShotMs=ms; }
+  }
   if(N){ if(N.savePresetWithTimer) N.savePresetWithTimer(label, args[0], args[1]); else N.savePreset(label); }
+  if (oneShotMs && N && N.addTimer) N.addTimer(oneShotMs, false);
 }
 function exitPresetEdit(){
   presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display='';
