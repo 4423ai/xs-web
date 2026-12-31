@@ -130,7 +130,7 @@ html,body{ overflow-x:hidden; }
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
 #rAmbient{ position:absolute; inset:0; pointer-events:none; z-index:0; }
-#rBump{ position:absolute; inset:-45%; width:190%; height:190%; z-index:2; pointer-events:none; }
+#rBump{ position:absolute; inset:-60%; width:220%; height:220%; z-index:2; pointer-events:none; }
 #rShield{ position:absolute; inset:2%; border-radius:50%; pointer-events:none; z-index:1;
   background:radial-gradient(circle, #0c0d10 76%, rgba(12,13,16,.45) 83%, rgba(12,13,16,0) 88%); }
 #rVeil{ position:absolute; inset:5%; border-radius:50%; pointer-events:none; z-index:2;
@@ -195,7 +195,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 110</div>
+    <div id="menuVer">バンドル 111</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -498,7 +498,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:110, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:111, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -532,14 +532,14 @@ function drawBump(){
 function drawBumpNow(){
   const cv=document.getElementById('rBump'); if(!cv) return;
   const stage=document.getElementById('rStage'); const W=stage.clientWidth||292;
-  const px=Math.round(W*1.9*2);
+  const px=Math.round(W*2.2*2);
   if(cv.width!==px){ cv.width=px; cv.height=px; }
   const ctx=cv.getContext('2d'); ctx.clearRect(0,0,px,px);
-  const k=px/(1.9*W), C=px/2, Rbase=0.97*(W/2);
+  const k=px/(2.2*W), C=px/2, Rbase=0.97*(W/2);
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
-    const fr=Rbase*k*(0.8+0.35*(S.rgbValue/100));
+    const fr=Rbase*k*(0.78+0.30*(S.rgbValue/100));
     const kc=hsvToRgb(S.hue,1,1);
     const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fr);
     const fa=0.20*(0.35+0.65*(S.rgbValue/100));
