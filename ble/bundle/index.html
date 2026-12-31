@@ -9,7 +9,7 @@
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body{ margin:0; padding:0; }
 body{ font-family:"Hiragino Sans","Noto Sans JP",sans-serif; background:#0a0c11; color:#f2f3f7; font-size:14px; min-height:100dvh; transition:background .6s; }
-.wrap{ max-width:520px; margin:0 auto; padding:8px 12px 10px; display:flex; flex-direction:column; gap:8px; min-height:100dvh; position:relative; }
+.wrap{ max-width:520px; margin:0 auto; padding:6px 12px 8px; display:flex; flex-direction:column; gap:6px; min-height:100dvh; position:relative; }
 header{ display:flex; align-items:center; justify-content:space-between; padding:2px 2px 0; }
 h1{ font-size:16px; margin:0; font-weight:700; letter-spacing:.14em; background:linear-gradient(90deg,#fff,#c9bfff); -webkit-background-clip:text; background-clip:text; color:transparent; }
 #menuBtn{ border:none; background:rgba(255,255,255,.06); color:#dfe3ee; font-size:16px; width:34px; height:34px; border-radius:50%; cursor:pointer; }
@@ -22,16 +22,16 @@ h1{ font-size:16px; margin:0; font-weight:700; letter-spacing:.14em; background:
 #editBar .rowb{ display:flex; gap:8px; }
 #editBar .rowb button{ flex:1; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#eef; border-radius:10px; padding:9px 4px; font-size:12.5px; cursor:pointer; }
 #editDelete{ color:#ff9c9c !important; }
-.card{ background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:11px 13px 12px; box-shadow:0 10px 28px rgba(0,0,0,.35); }
+.card{ background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:9px 12px 10px; box-shadow:0 10px 28px rgba(0,0,0,.35); }
 .card.grow{ flex:1; }
-h2{ font-size:12px; margin:0 0 7px; font-weight:700; letter-spacing:.12em; color:#c6cbdd; }
+h2{ font-size:12px; margin:0 0 5px; font-weight:700; letter-spacing:.12em; color:#c6cbdd; }
 .card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
 .card-head h2{ margin:0; }
 .switch{ width:52px; height:30px; border-radius:15px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.10); position:relative; cursor:pointer; transition:all .2s; padding:0; flex:none; }
 .switch .knob{ position:absolute; top:2px; left:2px; width:24px; height:24px; border-radius:50%; background:#cfd4e2; transition:all .2s; }
 .switch.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); border-color:transparent; box-shadow:0 4px 14px rgba(150,110,255,.4); }
 .switch.on .knob{ left:24px; background:#fff; }
-.row{ margin-top:7px; }
+.row{ margin-top:5px; }
 .row-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:1px; gap:6px; }
 .row-head label{ font-size:12px; color:#aab0c2; letter-spacing:.05em; }
 .val{ font-size:12.5px; color:#eef; font-variant-numeric:tabular-nums; }
@@ -39,7 +39,7 @@ h2{ font-size:12px; margin:0 0 7px; font-weight:700; letter-spacing:.12em; color
 input[type=range]{ width:100%; height:21px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
 .srow{ display:flex; align-items:center; gap:9px; }
 .srow input[type=range]{ flex:1; width:auto; min-width:0; }
-.sbtn{ flex:0 0 auto; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.09); color:#e6e9f4; font-size:15px; cursor:pointer; touch-action:none; -webkit-user-select:none; user-select:none; padding:0; }
+.sbtn{ flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.09); color:#e6e9f4; font-size:15px; cursor:pointer; touch-action:none; -webkit-user-select:none; user-select:none; padding:0; }
 .sbtn:active{ background:rgba(255,255,255,.18); }
 input[type=range]::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:rgba(255,255,255,.16); }
 input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:17px; height:17px; border-radius:50%; background:#fff; margin-top:-5.5px; box-shadow:0 2px 8px rgba(0,0,0,.5); border:none; }
@@ -49,24 +49,31 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 #hueSlider::-webkit-slider-runnable-track,#satSlider::-webkit-slider-runnable-track{ background:transparent; }
 #hueSlider::-moz-range-track,#satSlider::-moz-range-track{ background:transparent; }
 #hueSlider{ background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
-.preview{ display:flex; align-items:center; gap:11px; margin-top:8px; }
-.swatch{ width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.25); flex:none; box-shadow:0 0 14px rgba(255,255,255,.12); }
+.preview{ display:flex; align-items:center; gap:11px; margin-top:6px; }
+.swatch{ width:24px; height:24px; border-radius:50%; border:2px solid rgba(255,255,255,.25); flex:none; box-shadow:0 0 14px rgba(255,255,255,.12); }
 .hex{ font-size:12.5px; color:#dfe3ee; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
 .subhead h3{ font-size:12px; font-weight:700; letter-spacing:.12em; color:#c6cbdd; margin:0; }
 .subrow{ display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
-.chips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
-.chip{ border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#eef; border-radius:999px; padding:8px 13px; font-size:12.5px; cursor:pointer; }
+.chips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+.chip{ border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#eef; border-radius:999px; padding:6px 11px; font-size:12px; cursor:pointer; }
 .chip:active{ background:rgba(255,255,255,.14); }
 #colorChips{ flex-wrap:nowrap; }
 .chip.colorchip{ width:26px; height:26px; flex:none; border-radius:50%; border:2px solid rgba(255,255,255,.16); padding:0; transition:transform .12s; }
 .chip.colorchip.sel{ border-color:#fff; transform:scale(1.14); box-shadow:0 0 10px rgba(255,255,255,.35); }
-.timer-add{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
-.timer-add input[type="date"], .timer-add input[type="time"]{ background:rgba(255,255,255,.08); color:#f3ead8; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:7px 8px; font-size:14px; color-scheme:dark; }
-.timer-wd{ display:flex; gap:6px; margin-top:10px; }
-.timer-wd button{ width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:13px; cursor:pointer; padding:0; }
+.timer-add{ display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-top:8px; }
+.timer-add input[type="date"], .timer-add input[type="time"]{ background:rgba(255,255,255,.08); color:#f3ead8; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:6px 7px; font-size:13.5px; color-scheme:dark; }
+.timer-wd{ display:flex; gap:5px; margin-top:8px; align-items:center; }
+.timer-wd .save-chip{ margin-left:auto; width:auto; height:auto; border-radius:999px; font-size:12.5px; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border:none; padding:8px 12px; font-weight:700; }
+.timer-wd button{ width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:13px; cursor:pointer; padding:0; }
 .timer-wd button.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-color:transparent; }
-.timer-note{ font-size:11.5px; color:#8f8b82; margin:8px 0 0; }
-.timer-row{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+.timer-note{ font-size:11.5px; color:#8f8b82; margin:6px 0 0; }
+.timer-add input[type="date"]{ flex:1 1 116px; min-width:0; }
+.timer-add input[type="time"]{ flex:1 1 88px; min-width:0; }
+#timerAdd{ padding:8px 10px; }
+.switch.sm{ width:44px; height:26px; }
+.switch.sm .knob{ width:20px; height:20px; }
+.switch.sm.on .knob{ left:20px; }
+.timer-row{ display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,.06); }
 .timer-row .t-label{ flex:1; font-size:15px; color:#f3ead8; }
 .timer-row.off .t-label{ color:#7d7a72; }
 .timer-del{ background:none; border:1px solid rgba(255,255,255,.18); color:#cfc9bd; border-radius:8px; padding:5px 10px; font-size:12.5px; }
@@ -203,7 +210,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 85</div>
+    <div id="menuVer">バンドル 86</div>
   </div>
 
   <section class="card">
@@ -233,12 +240,12 @@ header h1{ flex:1; margin-left:8px; }
     <div class="timer-add">
       <input type="date" id="timerDate">
       <input type="time" id="timerTime">
-      <button class="save-chip" id="timerAdd">今の設定で追加</button>
     </div>
     <div class="timer-wd" id="timerWd">
       <button data-d="0">日</button><button data-d="1">月</button><button data-d="2">火</button><button data-d="3">水</button><button data-d="4">木</button><button data-d="5">金</button><button data-d="6">土</button>
+      <button class="save-chip" id="timerAdd">今の設定で追加</button>
     </div>
-    <p class="timer-note">追加した時点の明るさ・色で、通常照明と間接照明の両方が点きます。曜日を選ぶと、その曜日だけ繰り返します（日付は使いません）。全部選ぶと毎日になります。</p>
+    <p class="timer-note">追加時点の設定で両方点きます。曜日は繰り返し、全部で毎日。</p>
   </section>
 </div>
 
@@ -838,7 +845,7 @@ function renderTimers(){
     else label=(d.getMonth()+1) + '月' + d.getDate() + '日 ' + hm;
     const row=document.createElement('div'); row.className='timer-row'+(t.enabled?'':' off');
     const lab=document.createElement('span'); lab.className='t-label'; lab.textContent=label; row.appendChild(lab);
-    const sw=document.createElement('button'); sw.className='switch'+(t.enabled?' on':''); sw.setAttribute('role','switch'); sw.setAttribute('aria-checked', t.enabled?'true':'false'); sw.innerHTML='<span class="knob"></span>';
+    const sw=document.createElement('button'); sw.className='switch sm'+(t.enabled?' on':''); sw.setAttribute('role','switch'); sw.setAttribute('aria-checked', t.enabled?'true':'false'); sw.innerHTML='<span class="knob"></span>';
     sw.addEventListener('click', ()=>{ N.setTimerEnabled(t.id, !t.enabled); renderTimers(); });
     row.appendChild(sw);
     const del=document.createElement('button'); del.className='timer-del'; del.textContent='削除';
@@ -854,12 +861,12 @@ function initTimerForm(){
   if (dateEl && !dateEl.value) dateEl.value=iso(tmr);
   if (timeEl && !timeEl.value) timeEl.value='07:45';
   const wdBox=document.getElementById('timerWd');
-  if (wdBox && !wdBox.__wired){ wdBox.__wired=true; wdBox.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>b.classList.toggle('on'))); }
+  if (wdBox && !wdBox.__wired){ wdBox.__wired=true; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.addEventListener('click', ()=>b.classList.toggle('on'))); }
   const add=document.getElementById('timerAdd');
   if (add && !add.__wired){ add.__wired=true; add.addEventListener('click', ()=>{
     if (!timeEl.value) return;
     let mask=0;
-    if (wdBox) wdBox.querySelectorAll('button.on').forEach(b=>{ mask |= (1 << Number(b.dataset.d)); });
+    if (wdBox) wdBox.querySelectorAll('button.on[data-d]').forEach(b=>{ mask |= (1 << Number(b.dataset.d)); });
     const tp=timeEl.value.split(':').map(Number); const today=new Date();
     const msToday=new Date(today.getFullYear(), today.getMonth(), today.getDate(), tp[0], tp[1]).getTime();
     if (mask===127){ N.addTimer(msToday, true); }
