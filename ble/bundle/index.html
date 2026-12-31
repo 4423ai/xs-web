@@ -71,7 +71,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 
 /* ===== リモコン画面 ===== */
 html,body{ overflow-x:hidden; }
-#remoteScreen{ max-width:520px; margin:0 auto; padding:14px 18px 22px; min-height:100dvh; display:flex; flex-direction:column; background:#000; overflow:hidden; }
+#remoteScreen{ max-width:520px; margin:0 auto; padding:14px 18px 22px; min-height:100dvh; display:flex; flex-direction:column; background:#0a0b0d; overflow:hidden; }
 .r-top{ display:flex; justify-content:space-between; align-items:center; padding:2px 4px 0; }
 .r-ble{ font-size:11.5px; letter-spacing:.22em; color:#b9b4aa; display:flex; align-items:center; gap:7px; }
 .r-ble i{ width:7px; height:7px; border-radius:50%; background:#ffd9a0; box-shadow:0 0 8px rgba(255,217,160,.9); }
@@ -87,21 +87,40 @@ html,body{ overflow-x:hidden; }
 .r-lines i.a{ transform:translate(-50%,-50%) rotate(45deg); }
 .r-lines i.b{ transform:translate(-50%,-50%) rotate(-45deg); }
 .r-pm{ position:absolute; left:50%; transform:translateX(-50%); font-size:21px; font-weight:300; color:#f3ead8; text-shadow:0 0 10px rgba(255,220,150,.5); pointer-events:none; z-index:3; line-height:1; }
-.r-pm.plus{ top:13%; }
-.r-pm.minus{ bottom:13%; }
-.r-dot{ position:absolute; top:50%; width:15px; height:15px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:3; }
-.r-dot.warm{ left:18%; background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c); box-shadow:0 0 15px rgba(255,160,60,.85), inset 0 0 4px rgba(255,255,255,.5); }
-.r-dot.cool{ left:82%; background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff); box-shadow:0 0 15px rgba(160,200,255,.85), inset 0 0 4px rgba(255,255,255,.6); }
+.r-pm.plus{ top:10%; }
+.r-pm.minus{ bottom:10%; }
+.r-dot{ position:absolute; top:50%; width:78px; height:78px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:3; }
+.r-dot::before, .r-dot::after{ content:''; position:absolute; inset:0; border-radius:50%; }
+.r-dot.warm{ left:14.5%; background-image:radial-gradient(circle, rgba(255,180,94,.45) 1.0px, transparent 1.45px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 60%, transparent 99%); mask:radial-gradient(circle, #000 60%, transparent 99%); }
+.r-dot.warm i{ position:absolute; inset:0; border-radius:50%; background-image:radial-gradient(circle, rgba(255,180,94,.7) 1.5px, transparent 1.95px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 42%, transparent 74%); mask:radial-gradient(circle, #000 42%, transparent 74%); }
+.r-dot.warm::before{ background-image:radial-gradient(circle, rgba(255,180,94,.92) 2.0px, transparent 2.45px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 20%, transparent 48%); mask:radial-gradient(circle, #000 20%, transparent 48%); }
+.r-dot.warm::after{ background-image:radial-gradient(circle, rgba(255,192,122,1) 2.6px, transparent 3.05px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 7%, transparent 26%); mask:radial-gradient(circle, #000 7%, transparent 26%); }
+.r-dot.cool{ left:85.5%; background-image:radial-gradient(circle, rgba(188,216,255,.45) 1.0px, transparent 1.45px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 60%, transparent 99%); mask:radial-gradient(circle, #000 60%, transparent 99%); }
+.r-dot.cool i{ position:absolute; inset:0; border-radius:50%; background-image:radial-gradient(circle, rgba(188,216,255,.7) 1.5px, transparent 1.95px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 42%, transparent 74%); mask:radial-gradient(circle, #000 42%, transparent 74%); }
+.r-dot.cool::before{ background-image:radial-gradient(circle, rgba(188,216,255,.92) 2.0px, transparent 2.45px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 20%, transparent 48%); mask:radial-gradient(circle, #000 20%, transparent 48%); }
+.r-dot.cool::after{ background-image:radial-gradient(circle, rgba(214,231,255,1) 2.6px, transparent 3.05px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 7%, transparent 26%); mask:radial-gradient(circle, #000 7%, transparent 26%); }
 .r-zone{ position:absolute; z-index:4; cursor:pointer; touch-action:none; }
 .r-zone.top{ left:31%; top:14%; width:38%; height:21%; }
 .r-zone.bottom{ left:31%; bottom:14%; width:38%; height:21%; }
 .r-zone.left{ left:14%; top:31%; width:21%; height:38%; }
 .r-zone.right{ right:14%; top:31%; width:21%; height:38%; }
 .r-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); touch-action:none; width:40%; aspect-ratio:1; border-radius:50%;
-  background:linear-gradient(165deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
-  border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 22px rgba(0,0,0,.18), 0 14px 32px rgba(0,0,0,.45);
+  background:linear-gradient(165deg, rgba(24,25,30,.72), rgba(14,14,17,.78));
+  border:1px solid rgba(255,255,255,.16); box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 14px 32px rgba(0,0,0,.45);
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
+#rAmbient{ position:absolute; inset:0; pointer-events:none; z-index:0; }
+#rBump{ position:absolute; inset:-45%; width:190%; height:190%; z-index:2; pointer-events:none; }
+#rShield{ position:absolute; inset:2%; border-radius:50%; pointer-events:none; z-index:1;
+  background:radial-gradient(circle, #0c0d10 86%, rgba(12,13,16,.9) 93%, rgba(12,13,16,0) 99%); }
+#rVeil{ position:absolute; inset:5%; border-radius:50%; pointer-events:none; z-index:2;
+  background:radial-gradient(circle, rgba(0,0,0,.62) 55%, rgba(0,0,0,.38) 78%, rgba(0,0,0,0) 98%); }
+#rTempWash{ position:absolute; inset:0; pointer-events:none; z-index:0; }
+#rFrame{ position:absolute; inset:2.2%; border-radius:50%; border:6px solid #000; box-sizing:border-box; pointer-events:none; z-index:9; }
+#rTempGlow{ position:absolute; inset:3.5%; border-radius:50%; pointer-events:none; z-index:2; }
+#rSwell{ position:absolute; inset:-7%; border-radius:50%; pointer-events:none; z-index:2;
+  -webkit-mask:radial-gradient(farthest-side, transparent 80%, #000 85%, transparent 90%); mask:radial-gradient(farthest-side, transparent 80%, #000 85%, transparent 90%); }
+#rSwell, #rLine, #rGlow, #rHalo{ display:none !important; }
 #rKnobGlow{ position:absolute; width:84px; height:84px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:1; }
 .r-center.night{ border-color:rgba(255,190,100,.6); box-shadow:0 0 26px rgba(255,160,60,.28), inset 0 1px 0 rgba(255,255,255,.3); }
 .r-center.off{ opacity:.42; }
@@ -117,25 +136,43 @@ header h1{ flex:1; margin-left:8px; }
 #presetBarLabel{ flex:1; font-size:13px; font-weight:700; color:#eef; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #presetBarSave{ flex:none; border:none; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-radius:999px; padding:8px 13px; font-size:12.5px; font-weight:700; cursor:pointer; }
 #presetBarClose{ flex:none; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#eef; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:13px; }
+.r-dot{ width:22px; height:22px; background:none !important; -webkit-mask:none; mask:none; }
+.r-dot i, .r-dot::before, .r-dot::after{ display:none !important; }
+.r-dot.warm{ border:2px solid rgba(255,180,94,.95); box-shadow:0 0 10px rgba(255,170,80,.55), inset 0 0 6px rgba(255,170,80,.35); }
+.r-dot.cool{ border:2px solid rgba(188,216,255,.95); box-shadow:0 0 10px rgba(170,205,255,.55), inset 0 0 6px rgba(170,205,255,.35); }
+#rVeil{ display:none !important; }
+#dotWarm, #dotCool{ display:none !important; }
+#rTempArcs{ position:absolute; inset:0; pointer-events:none; z-index:10; }
+#arcWarm{ filter:drop-shadow(0 0 3px rgba(255,170,80,.8)); }
+#arcCool{ filter:drop-shadow(0 0 3px rgba(170,205,255,.8)); }
+.r-dot{ width:7px !important; height:7px !important; border:none !important; -webkit-mask:none !important; mask:none !important; }
+.r-dot i, .r-dot::before, .r-dot::after{ display:none !important; }
+.r-dot.warm{ background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c) !important; box-shadow:0 0 15px rgba(255,160,60,.85), inset 0 0 4px rgba(255,255,255,.5) !important; }
+.r-dot.cool{ background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff) !important; box-shadow:0 0 15px rgba(160,200,255,.85), inset 0 0 4px rgba(255,255,255,.6) !important; }
+#dotWarm, #dotCool{ display:block !important; }
+#rTempArcs{ display:none !important; }
+.r-lines{ z-index:3; }
 </style>
 </head>
 <body>
-<div id="remoteScreen">
+<div id="remoteScreen"><div id="rAmbient"></div><div id="rTempWash"></div>
   <div class="r-top">
     <div class="r-ble"><i></i>BLE</div>
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b9b4aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l10 8-5 4V4l5 4L7 16"/></svg>
   </div>
   <div class="r-stage" id="rStage">
-    <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div>
+    <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
     <div class="r-lines"><i class="a"></i><i class="b"></i></div>
     <div class="r-pm plus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#f3ead8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
     <div class="r-pm minus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h14" stroke="#f3ead8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
-    <div class="r-dot warm" id="dotWarm"></div>
-    <div class="r-dot cool" id="dotCool"></div>
+    <div class="r-dot warm" id="dotWarm"><i></i></div>
+    <div class="r-dot cool" id="dotCool"><i></i></div>
     <div class="r-zone top" id="zoneTop"></div>
     <div class="r-zone bottom" id="zoneBottom"></div>
     <div class="r-zone left" id="zoneLeft"></div>
     <div class="r-zone right" id="zoneRight"></div>
+    <div id="rFrame"></div>
+    <svg id="rTempArcs" viewBox="0 0 100 100"><path id="arcWarm" d="M 11.7 23.2 A 46.8 46.8 0 0 0 11.7 76.8" stroke="#ffb45e" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.15"/><path id="arcCool" d="M 88.3 23.2 A 46.8 46.8 0 0 1 88.3 76.8" stroke="#bcd8ff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.15"/></svg>
     <button class="r-center" id="rCenter" aria-label="点灯・常夜灯・消灯">
       <svg id="rPowerIcon" viewBox="0 0 24 24" fill="none" stroke="#fff6e8" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
     </button>
@@ -155,7 +192,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 68</div>
+    <div id="menuVer">バンドル 69</div>
   </div>
 
   <section class="card">
@@ -419,12 +456,78 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
+function drawBump(){
+  const cv=document.getElementById('rBump'); if(!cv) return;
+  const stage=document.getElementById('rStage'); const W=stage.clientWidth||292;
+  const px=Math.round(W*1.9*2);
+  if(cv.width!==px){ cv.width=px; cv.height=px; }
+  const ctx=cv.getContext('2d'); ctx.clearRect(0,0,px,px);
+  const k=px/(1.9*W), C=px/2, Rbase=0.97*(W/2);
+  if (S.rgbOn){
+    const rad=S.hue*Math.PI/180;
+    const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
+    const fr=Rbase*k*(0.55+0.3*S.saturation);
+    const kc=hsvToRgb(S.hue,1,1);
+    const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fr);
+    const fa=0.20*(0.5+0.5*S.saturation);
+    gr.addColorStop(0,'rgba('+kc[0]+','+kc[1]+','+kc[2]+','+fa+')');
+    gr.addColorStop(0.35,'rgba('+kc[0]+','+kc[1]+','+kc[2]+','+(fa*0.4)+')');
+    gr.addColorStop(1,'rgba('+kc[0]+','+kc[1]+','+kc[2]+',0)');
+    ctx.fillStyle=gr;
+    ctx.fillRect(fx-fr,fy-fr,fr*2,fr*2);
+    ctx.save();
+    ctx.globalCompositeOperation='destination-out';
+    const eg=ctx.createRadialGradient(C,C,Rbase*k*0.80,C,C,Rbase*k*0.95);
+    eg.addColorStop(0,'rgba(0,0,0,1)');
+    eg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=eg;
+    ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
+    ctx.restore();
+  }
+  const A=S.rgbOn? 1.0+2.3*S.saturation : 0;
+  const T=S.rgbOn? 0.55 : 0;
+  const ds=dispSat();
+  ctx.lineCap='round';
+  const seg=(blur, alpha)=>{
+    ctx.filter=blur? ('blur('+(5*k)+'px)') : 'none';
+    for(let t=0; t<360; t+=1){
+      const d=((t-S.hue+540)%360)-180;
+      const g=Math.exp(-(d*d)/(25*25));
+      const pa=Math.exp(-Math.pow((Math.abs(d)-180)/45,2));
+      const wmod=1+A*g-T*pa;
+      const wdt=2.7*wmod*k;
+      const r=(Rbase+2.7*(wmod-1)/2)*k;
+      const c=hsvToRgb(t,ds,1);
+      const wm=blur? 0 : 0.85*g*g*(0.5+0.5*S.saturation);
+      const cc=c.map(v=>Math.round(v+(255-v)*wm));
+      ctx.strokeStyle='rgb('+cc[0]+','+cc[1]+','+cc[2]+')';
+      ctx.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
+      ctx.lineWidth=wdt;
+      const a1=(t-90-1.1)*Math.PI/180, a2=(t-90+1.1)*Math.PI/180;
+      ctx.beginPath(); ctx.arc(C,C,r,a1,a2); ctx.stroke();
+    }
+  };
+  if (S.rgbOn) seg(true, 0.5);
+  seg(false, 1);
+  ctx.filter='none'; ctx.globalAlpha=1;
+}
+function updateAmbient(){
+  const el=document.getElementById('rAmbient'); if(!el) return;
+  if(!S.rgbOn){ el.style.background='none'; return; }
+  const scr=document.getElementById('remoteScreen'), stg=document.getElementById('rStage');
+  const sr=scr.getBoundingClientRect(), tr=stg.getBoundingClientRect();
+  const R=tr.width/2;
+  const cxp=tr.left-sr.left+R, cyp=tr.top-sr.top+R;
+  const kc=hsvToRgb(S.hue,1,1), krgb=kc[0]+','+kc[1]+','+kc[2];
+  const ia=0.14*(0.5+0.5*S.saturation);
+  el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, rgba('+krgb+','+ia+') 0%, rgba('+krgb+','+(ia*0.6)+') 30%, rgba('+krgb+','+(ia*0.20)+') 65%, rgba('+krgb+','+(ia*0.05)+') 100%)';
+}
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
 function renderRemote(light){
   const kc0=calRGB(S.hue);
   const R=stage.getBoundingClientRect().width/2;
   if (R>0){
-    const kr=R*0.99, rad=S.hue*Math.PI/180;
+    const kr=R*0.97, rad=S.hue*Math.PI/180;
     knob.style.left=(R + kr*Math.sin(rad))+'px';
     knob.style.top=(R - kr*Math.cos(rad))+'px';
     rKnobGlow.style.left=knob.style.left; rKnobGlow.style.top=knob.style.top;
@@ -438,19 +541,19 @@ function renderRemote(light){
     dotW.style.filter='grayscale(1)'; dotC.style.filter='grayscale(1)';
   } else {
     dotW.style.filter=''; dotC.style.filter='';
-    dotW.style.opacity=0.35+0.65*warm; dotW.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*warm})`;
-    dotC.style.opacity=0.35+0.65*cool; dotC.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*cool})`;
+    dotW.style.opacity=0.3+0.7*warm; dotW.style.transform='translate(-50%,-50%)';
+    dotW.style.boxShadow='0 0 '+(4+14*warm)+'px rgba(255,160,60,'+(0.25+0.65*warm)+'), inset 0 0 4px rgba(255,255,255,.5)';
+    dotC.style.opacity=0.3+0.7*cool; dotC.style.transform='translate(-50%,-50%)';
+    dotC.style.boxShadow='0 0 '+(4+14*cool)+'px rgba(160,200,255,'+(0.25+0.65*cool)+'), inset 0 0 4px rgba(255,255,255,.6)';
   }
   const gf=S.rgbOn? S.rgbValue/100 : 0;
   knob.style.display=S.rgbOn?'block':'none';
   if (S.rgbOn){
-    const kc=kc0, krgb=kc[0]+','+kc[1]+','+kc[2];
-    const dd=Math.round(36+10*S.saturation);
-    knob.style.width=dd+'px'; knob.style.height=dd+'px';
-    knob.style.transform='translate(-50%,-50%)';
-    knob.style.background='radial-gradient(circle, #050505 55%, #050505 78%, rgba(5,5,5,0) 92%)';
-    knob.style.boxShadow='0 0 10px rgba('+krgb+',.55), 0 0 22px rgba('+krgb+',.22)';
-    rKnobGlow.style.background='none';
+    knob.style.display='none'; rKnobGlow.style.display='none';
+    drawBump(); updateAmbient();
+  } else {
+    knob.style.display='none'; rKnobGlow.style.display='none';
+    drawBump(); updateAmbient();
   }
   const sf=0.3+0.7*S.saturation;
   rLine.style.opacity=0.3+0.7*gf;
@@ -458,6 +561,66 @@ function renderRemote(light){
   rHalo.style.opacity=0.55*gf*sf;
   updateGradients();
   rKnobGlow.style.opacity=0.65*gf;
+  // リング自体の盛り上がり：つまみの角度でリングが太く・明るくなり、頂点は白く光る
+  {
+    const A=30+25*S.saturation, st=[];
+    for(let d=-A; d<=A; d+=6){
+      const h=(S.hue+d+360)%360, c=hsvToRgb(h,1,1);
+      const f=Math.cos(d/A*Math.PI/2), al=(f*f)*(0.55+0.45*S.saturation);
+      const mw=Math.max(0, 1-Math.abs(d)/(A*0.45));
+      const cc=c.map(v=>Math.round(v+(255-v)*0.55*mw));
+      st.push('rgba('+cc[0]+','+cc[1]+','+cc[2]+','+al.toFixed(2)+') '+(d+A)+'deg');
+    }
+    const sw=document.getElementById('rSwell');
+    sw.style.background='conic-gradient(from '+(S.hue-A)+'deg, '+st.join(',')+', transparent '+(2*A+2)+'deg, transparent 360deg)';
+    const lo=(80-3*S.saturation).toFixed(1), hi=(90+3*S.saturation).toFixed(1);
+    const mk='radial-gradient(farthest-side, transparent '+lo+'%, #000 85%, transparent '+hi+'%)';
+    sw.style.webkitMask=mk; sw.style.mask=mk;
+    sw.style.opacity=S.rgbOn? 1 : 0;
+  }
+  // 色温度の光：実際の照明のように、中心が白く光り、外へ柔らかく漏れる。明るさに連動
+  {
+    const tw=document.getElementById('rTempWash');
+    if (tw){
+      const tg=document.getElementById('rTempGlow');
+      const ctr=document.getElementById('rCenter'), ico=document.getElementById('rPowerIcon');
+      if (!S.powerOn){ tw.style.background='none'; if(tg) tg.style.background='none';
+        if(ctr){ ctr.style.background=''; ctr.style.boxShadow=''; ctr.style.borderColor=''; }
+        if(ico){ ico.setAttribute('stroke','#fff6e8'); ico.style.filter=''; }
+        document.querySelectorAll('.r-pm path').forEach(p=>p.setAttribute('stroke','#f3ead8'));
+        document.querySelectorAll('.r-pm svg').forEach(p=>p.style.filter='');
+        document.querySelectorAll('.r-lines i').forEach(p=>{ p.style.background='rgba(255,255,255,.12)'; p.style.boxShadow=''; p.style.filter=''; });
+        const aw=document.getElementById('arcWarm'), ac=document.getElementById('arcCool');
+        if(aw) aw.setAttribute('opacity','0.15'); if(ac) ac.setAttribute('opacity','0.15');
+      }
+      else {
+        const f=S.colorTemp/100;
+        const warm=[255,170,80], cool=[170,205,255];
+        const tc=warm.map((w,i)=>Math.round(w+(cool[i]-w)*f));
+        const core=tc.map(v=>Math.round(v+(255-v)*0.55));
+        const b=0.3+0.7*(S.brightness/100);
+        const rgb=tc[0]+','+tc[1]+','+tc[2], crgb=core[0]+','+core[1]+','+core[2];
+        const scr=document.getElementById('remoteScreen'), stg=document.getElementById('rStage');
+        const sr=scr.getBoundingClientRect(), tr=stg.getBoundingClientRect();
+        const cxp=tr.left-sr.left+tr.width/2, cyp=tr.top-sr.top+tr.height/2;
+        tw.style.background='none';
+        if(tg) tg.style.background='none';
+        const u=nightOn? 0.4 : (0.45+0.55*(S.brightness/100));
+        if(ctr){
+          ctr.style.background='';
+          ctr.style.borderColor='rgba('+rgb+','+(0.9*u)+')';
+          ctr.style.boxShadow='0 0 14px rgba('+rgb+','+(0.55*u)+'), 0 0 36px rgba('+rgb+','+(0.25*u)+'), inset 0 0 8px rgba('+rgb+','+(0.25*u)+')';
+        }
+        if(ico){ ico.setAttribute('stroke','rgb('+rgb+')'); ico.style.filter='drop-shadow(0 0 5px rgba('+rgb+','+(0.8*u)+'))'; }
+        document.querySelectorAll('.r-pm path').forEach(p=>p.setAttribute('stroke','rgb('+rgb+')'));
+        document.querySelectorAll('.r-pm svg').forEach(p=>p.style.filter='drop-shadow(0 0 6px rgba('+rgb+','+(0.8*u)+'))');
+        document.querySelectorAll('.r-lines i').forEach(p=>{ p.style.background='linear-gradient(90deg, rgba('+rgb+',0) 0%, rgba('+rgb+',0) 0%, rgba('+rgb+',0) 19%, rgba('+rgb+','+(0.85*u)+') 32%, rgba('+rgb+','+(0.95*u)+') 50%, rgba('+rgb+','+(0.85*u)+') 68%, rgba('+rgb+',0) 81%, rgba('+rgb+',0) 100%, rgba('+rgb+',0) 100%)'; p.style.boxShadow=''; p.style.filter='drop-shadow(0 0 4px rgba('+rgb+','+(0.5*u)+'))'; });
+        const aw2=document.getElementById('arcWarm'), ac2=document.getElementById('arcCool');
+        if(aw2) aw2.setAttribute('opacity', (0.3+0.7*(1-f)).toFixed(2));
+        if(ac2) ac2.setAttribute('opacity', (0.3+0.7*f).toFixed(2));
+      }
+    }
+  }
   const m=centerMode();
   centerBtn.classList.toggle('night', m==='night');
   centerBtn.classList.toggle('off', m==='off');
