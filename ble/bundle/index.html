@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 134</div>
+    <div id="menuVer">バンドル 135</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -595,7 +595,7 @@ function drawBumpNow(){
           grad.addColorStop(t/360, col);
         }
         const pts=[];
-        for (let t=0;t<360;t+=2){
+        for (let t=0;t<=360;t+=2){
           const wm=wmodAt(t), wdt=1.8*wm*k*(core?1.25:1), r=(Rbase+1.8*(wm-1)/2)*k;
           const a=(t-90)*Math.PI/180;
           pts.push([C*q+(r+wdt/2)*q*Math.cos(a), C*q+(r+wdt/2)*q*Math.sin(a), C*q+(r-wdt/2)*q*Math.cos(a), C*q+(r-wdt/2)*q*Math.sin(a)]);
