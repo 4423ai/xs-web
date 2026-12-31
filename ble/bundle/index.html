@@ -156,7 +156,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 62</div>
+    <div id="menuVer">バンドル 63</div>
   </div>
 
   <section class="card">
@@ -506,14 +506,16 @@ function stepIdx(steps, v, dir){
 // 消灯中に電源オンと明るさを続けて送ると、電源オンの送信が明るさに上書きされて届かず点灯しないことがある。
 // 電源オンを先に送りきってから、少し置いて明るさを送る。
 let levelTimer=null, levelTimer2=null, rgbOffTimer=null, needPower=true;
+function clearMainTimers(){ clearTimeout(levelTimer); clearTimeout(levelTimer2); clearTimeout(rgbOffTimer); }
 function sendMainNow(){
+  clearMainTimers();
   if (!S.powerOn){
     S.powerOn=true; renderMain();
     if (needPower){
       // 器具が全体オフ状態かもしれない初回だけ、電源オン→明るさの順に送る（間を詰めて常夜灯の割り込みを短くする）
       needPower=false;
       if(N)N.setPower(true);
-      clearTimeout(levelTimer); levelTimer=setTimeout(()=>mainInput(true), 450);
+      clearTimeout(levelTimer); levelTimer=setTimeout(()=>{ if(S.powerOn) mainInput(true); }, 450);
       clearTimeout(levelTimer2); levelTimer2=setTimeout(()=>{ if(S.powerOn) mainInput(true); }, 1400);
       clearTimeout(rgbOffTimer);
       if (!S.rgbOn) rgbOffTimer=setTimeout(()=>{ if(S.powerOn && !S.rgbOn && N) N.setRgbPower(false); }, 1600);
@@ -522,6 +524,7 @@ function sendMainNow(){
 }
 // 通常照明を消すときは全体オフを使わず、明るさ0のレベル送信だけにする（カラーサークルに触らない）
 function sendMainOff(){
+  clearMainTimers();
   if(N){ N.mainInput(0, S.colorTemp); N.sendLevelNow(); N.mainInput(S.brightness, S.colorTemp); }
 }
 function stepB(dir){ nightOn=false; S.brightness=STEPS_B[stepIdx(STEPS_B,S.brightness,dir)]; renderMain(); sendMainNow(); renderRemote(true); }
@@ -561,6 +564,7 @@ function centerLong(){
 centerBtn.addEventListener('pointerdown', e=>{ e.stopPropagation(); centerLongFired=false; clearTimeout(centerTimer); centerTimer=setTimeout(centerLong, 550); });
 centerBtn.addEventListener('pointerup', ()=>{ clearTimeout(centerTimer); if(!centerLongFired) centerTap(); });
 centerBtn.addEventListener('pointercancel', ()=>{ clearTimeout(centerTimer); });
+centerBtn.addEventListener('pointerleave', ()=>{ clearTimeout(centerTimer); });
 // リモコン画面のプリセット（文字だけ）：タップ適用、長押しで詳細設定へ
 const rPresets=document.getElementById('rPresets');
 let rpTimer=null, rpLong=false;
