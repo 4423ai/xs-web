@@ -201,7 +201,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 83</div>
+    <div id="menuVer">バンドル 84</div>
   </div>
 
   <section class="card">
@@ -223,11 +223,6 @@ header h1{ flex:1; margin-left:8px; }
     <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
     <div class="srow"><button class="sbtn" data-t="hueSlider" data-d="-1" aria-label="減らす">◀</button><input type="range" id="hueSlider" min="0" max="360" value="0"><button class="sbtn" data-t="hueSlider" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="chips" id="colorChips"></div>
-  </section>
-
-  <section class="card">
-    <h2>プリセット</h2>
-    <div class="presets-row"><div id="presetChips"></div><button class="save-chip" id="savePreset">＋ 保存</button></div>
   </section>
 
   <section class="card">
@@ -413,6 +408,7 @@ COLOR_PRESETS.forEach(([name,h,s])=>{
 const pc=document.getElementById('presetChips');
 let editingIndex=null, pressTimer=null;
 function renderPresets(){
+  if(!pc) return;
   pc.innerHTML='';
   S.presets.forEach((p,i)=>{
     const b=document.createElement('button'); b.className='chip'; b.textContent=p.label;
@@ -436,13 +432,6 @@ document.getElementById('editDelete').addEventListener('click',()=>{
   if(editingIndex===null)return;
   if(N)N.deletePreset(editingIndex);
   editBar.style.display='none'; editingIndex=null; refreshSoon();
-});
-document.getElementById('savePreset').addEventListener('click',()=>{
-  if (S.presets.length>=6){ toast('プリセットは最大6件までです'); return; }
-  const name=prompt('プリセット名','プリセット'+(S.presets.length+1));
-  if(name===null)return;
-  if(N)N.savePreset(name||('プリセット'+(S.presets.length+1)));
-  refreshSoon(); toast('保存しました');
 });
 function refreshSoon(){ setTimeout(()=>{ if(N){ try{ S=Object.assign(S,JSON.parse(N.getStateJson())); invertCalibratedState(); }catch(e){} renderMain(); renderRgb(); renderPresets(); renderRemote(); } },350); }
 
