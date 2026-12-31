@@ -130,7 +130,7 @@ html,body{ overflow-x:hidden; }
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
 #rAmbient{ position:absolute; inset:0; pointer-events:none; z-index:0; }
-#rBump{ position:absolute; inset:-120%; width:340%; height:340%; z-index:2; pointer-events:none; }
+#rBump{ position:absolute; inset:-80%; width:260%; height:260%; z-index:2; pointer-events:none; }
 #rShield{ position:absolute; inset:2%; border-radius:50%; pointer-events:none; z-index:1;
   background:radial-gradient(circle, #0c0d10 76%, rgba(12,13,16,.45) 83%, rgba(12,13,16,0) 88%); }
 #rVeil{ position:absolute; inset:5%; border-radius:50%; pointer-events:none; z-index:2;
@@ -195,7 +195,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 115</div>
+    <div id="menuVer">バンドル 116</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -532,10 +532,10 @@ function drawBump(){
 function drawBumpNow(){
   const cv=document.getElementById('rBump'); if(!cv) return;
   const stage=document.getElementById('rStage'); const W=stage.clientWidth||292;
-  const px=Math.round(W*3.4*2);
+  const px=Math.round(W*2.6*2);
   if(cv.width!==px){ cv.width=px; cv.height=px; }
   const ctx=cv.getContext('2d'); ctx.clearRect(0,0,px,px);
-  const k=px/(3.4*W), C=px/2, Rbase=0.97*(W/2);
+  const k=px/(2.6*W), C=px/2, Rbase=0.97*(W/2);
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
