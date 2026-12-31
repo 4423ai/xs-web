@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 78</div>
+    <div id="menuVer">バンドル 79</div>
   </div>
 
   <section class="card">
@@ -457,7 +457,7 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
-let __bumpKey='', __bumpQueued=false, __glowCv=null;
+let __bumpKey='', __bumpQueued=false, __glowCv=null, __farCols=null, __farKey=-1;
 function drawBump(){
   const stg=document.getElementById('rStage'); const W=stg? (stg.clientWidth||292) : 292;
   const key=Math.round(S.hue)+'|'+Math.round(S.saturation*100)+'|'+(S.rgbOn?1:0)+'|'+W;
@@ -501,24 +501,44 @@ function drawBumpNow(){
   const A=S.rgbOn? 1.0+2.3*S.saturation : 0;
   const T=S.rgbOn? 0.55 : 0;
   const ds=dispSat();
-  const seg=(c2, q, alpha)=>{
+  const fkey=Math.round(ds*200);
+  if (__farKey!==fkey){
+    __farKey=fkey; __farCols=[];
+    for(let t=0;t<360;t++){ const c=hsvToRgb(t,ds,1); const cc=c.map(v=>Math.round(v+(255-v)*0.55)); __farCols.push('rgb('+cc[0]+','+cc[1]+','+cc[2]+')'); }
+  }
+  const seg=(c2, q, alpha, glow)=>{
     c2.lineCap='round';
-    for(let t=0; t<360; t+=1){
+    let t=0;
+    while(t<360){
       const d=((t-S.hue+540)%360)-180;
-      const g=Math.exp(-(d*d)/(25*25));
-      const pa=Math.exp(-Math.pow((Math.abs(d)-180)/45,2));
-      const wmod=1+A*g-T*pa;
+      const ad=Math.abs(d);
+      const inCrest = ad<=62, inAnti = ad>=112;
+      let step, ov, col, wmod;
+      if (inCrest){
+        step = glow? 2 : 1; ov = glow? 1.7 : 1.1;
+        const g=Math.exp(-(d*d)/(25*25));
+        wmod=1+A*g;
+        const satT=ds+(1-ds)*g*g;
+        const c=hsvToRgb(t,satT,1);
+        const wm=0.55*(1-g*g);
+        const cc=c.map(v=>Math.round(v+(255-v)*wm));
+        col='rgb('+cc[0]+','+cc[1]+','+cc[2]+')';
+      } else if (inAnti){
+        step = glow? 4 : 1; ov = glow? 2.7 : 1.1;
+        const pa=Math.exp(-Math.pow((ad-180)/45,2));
+        wmod=1-T*pa;
+        col=__farCols[t];
+      } else {
+        step=4; ov=2.7; wmod=1; col=__farCols[t];
+      }
       const wdt=1.8*wmod*k;
       const r=(Rbase+1.8*(wmod-1)/2)*k;
-      const satT=ds+(1-ds)*g*g;
-      const c=hsvToRgb(t,satT,1);
-      const wm=0.55*(1-g*g);
-      const cc=c.map(v=>Math.round(v+(255-v)*wm));
-      c2.strokeStyle='rgb('+cc[0]+','+cc[1]+','+cc[2]+')';
+      c2.strokeStyle=col;
       c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
       c2.lineWidth=wdt*q;
-      const a1=(t-90-1.1)*Math.PI/180, a2=(t-90+1.1)*Math.PI/180;
+      const a1=(t-90-ov)*Math.PI/180, a2=(t-90+ov)*Math.PI/180;
       c2.beginPath(); c2.arc(C*q,C*q,r*q,a1,a2); c2.stroke();
+      t+=step;
     }
     c2.globalAlpha=1;
   };
@@ -529,7 +549,7 @@ function drawBumpNow(){
     if(__glowCv.width!==gw){ __glowCv.width=gw; __glowCv.height=gw; }
     const gtx=__glowCv.getContext('2d');
     gtx.clearRect(0,0,gw,gw);
-    seg(gtx, q, 0.5);
+    seg(gtx, q, 0.5, true);
     ctx.imageSmoothingEnabled=true;
     ctx.drawImage(__glowCv,0,0,px,px);
     ctx.save();
@@ -541,7 +561,7 @@ function drawBumpNow(){
     ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
     ctx.restore();
   }
-  seg(ctx, 1, 1);
+  seg(ctx, 1, 1, false);
   ctx.globalAlpha=1;
 }
 let __ambKey='';
@@ -647,7 +667,8 @@ function renderRemote(light){
 }
 // リング操作：角度＝色相、内←→外へのスライド量＝色の強さ（彩度）。明るさは変えない。つまみは常にリングの上
 let ringDrag=false, lastR=null, lastDragSend=0;
-function stagePos(e){ const r=stage.getBoundingClientRect(); return { x:e.clientX-(r.left+r.width/2), y:e.clientY-(r.top+r.height/2), R:r.width/2 }; }
+let __dragRect=null;
+function stagePos(e){ const r=__dragRect||stage.getBoundingClientRect(); return { x:e.clientX-(r.left+r.width/2), y:e.clientY-(r.top+r.height/2), R:r.width/2 }; }
 function ringMove(e){
   const p=stagePos(e); const r=Math.hypot(p.x,p.y);
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
@@ -666,9 +687,10 @@ function ringMove(e){
 }
 function ringEnd(){
   if (S.rgbOn) rgbInput(true);
-  lastR=null; renderRgb(); renderRemote(true);
+  lastR=null; __dragRect=null; renderRgb(); renderRemote(true);
 }
 remoteScreen.addEventListener('pointerdown', e=>{
+  __dragRect=stage.getBoundingClientRect();
   if (e.target.closest && e.target.closest('#rPresets, .r-top')) return;
   if (e.target.closest && e.target.closest('#rCenter, .r-zone, .r-pm, .r-dot')) return;
   const p=stagePos(e); const rr=Math.hypot(p.x,p.y);
@@ -680,7 +702,14 @@ remoteScreen.addEventListener('pointerdown', e=>{
   if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
   renderRemote(true); rgbMaybeSend();
 });
-remoteScreen.addEventListener('pointermove', e=>{ if(ringDrag) ringMove(e); });
+let __pendMove=null, __moveQueued=false;
+remoteScreen.addEventListener('pointermove', e=>{
+  if(!ringDrag) return;
+  __pendMove={clientX:e.clientX, clientY:e.clientY};
+  if(__moveQueued) return;
+  __moveQueued=true;
+  requestAnimationFrame(()=>{ __moveQueued=false; if(ringDrag && __pendMove){ const p=__pendMove; __pendMove=null; ringMove(p); } });
+});
 remoteScreen.addEventListener('pointerup', ()=>{ if(ringDrag){ ringDrag=false; ringEnd(); } });
 remoteScreen.addEventListener('pointercancel', ()=>{ if(ringDrag){ ringDrag=false; ringEnd(); } });
 // 十字ゾーン：上下＝通常の明るさ5段階（最下段でも消灯しない）、左右＝色温度5段階
