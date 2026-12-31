@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 79</div>
+    <div id="menuVer">バンドル 80</div>
   </div>
 
   <section class="card">
@@ -512,7 +512,7 @@ function drawBumpNow(){
     while(t<360){
       const d=((t-S.hue+540)%360)-180;
       const ad=Math.abs(d);
-      const inCrest = ad<=62, inAnti = ad>=112;
+      const inCrest = ad<=62 && S.rgbOn, inAnti = ad>=112;
       let step, ov, col, wmod;
       if (inCrest){
         step = glow? 2 : 1; ov = glow? 1.7 : 1.1;
