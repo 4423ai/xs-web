@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
-    <div id="menuVer">バンドル 99</div>
+    <div id="menuVer">バンドル 100</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -704,19 +704,31 @@ function renderRemote(light){
   centerBtn.classList.toggle('off', m==='off');
   if (!light) renderRemotePresets();
 }
-// リング操作：角度＝色相、内←→外へのスライド量＝色の強さ（彩度）。明るさは変えない。つまみは常にリングの上
-let ringDrag=false, lastR=null, lastDragSend=0;
+// リング操作：回す動き＝色相、内←→外へのスライド＝色の強さ（彩度）。指の動きを「回転」と「半径方向」に分け、
+// 強い方の動きだけを効かせる（回している最中に彩度が勝手に下がったり、スライドで色相がずれたりしないように）。
+let ringDrag=false, lastPt=null, dragMode=null, lastDragSend=0;
 let __dragRect=null;
 function stagePos(e){ const r=__dragRect||stage.getBoundingClientRect(); return { x:e.clientX-(r.left+r.width/2), y:e.clientY-(r.top+r.height/2), R:r.width/2 }; }
 function ringMove(e){
   const p=stagePos(e); const r=Math.hypot(p.x,p.y);
-  let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
-  S.hue=hue;
-  if (lastR!==null){
-    const dSat=(r-lastR)/p.R*1.6;
-    if (dSat!==0) S.saturation=Math.min(1, Math.max(0, S.saturation+dSat));
+  if (lastPt && r>0.001){
+    const dx=p.x-lastPt.x, dy=p.y-lastPt.y;
+    const ux=p.x/r, uy=p.y/r;
+    const rad=dx*ux+dy*uy;        // 半径方向の動き（外向きが正）
+    const tan=dx*(-uy)+dy*ux;     // 回転方向の動き（時計回りが正）
+    const ar=Math.abs(rad), at=Math.abs(tan);
+    if (dragMode==='hue' && ar>at*2) dragMode='sat';
+    else if (dragMode==='sat' && at>ar*2) dragMode='hue';
+    else if (!dragMode) dragMode = at>=ar*1.4? 'hue' : (ar>=at*1.4? 'sat' : null);
+    if (dragMode==='sat'){
+      const dSat=rad/p.R*1.6;
+      if (dSat!==0) S.saturation=Math.min(1, Math.max(0, S.saturation+dSat));
+    } else if (dragMode==='hue'){
+      let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
+      S.hue=hue;
+    }
   }
-  lastR=r;
+  lastPt={x:p.x, y:p.y};
   if (S.saturation<=0.01){
     S.saturation=0;
     if (S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); }
@@ -726,7 +738,7 @@ function ringMove(e){
 }
 function ringEnd(){
   if (S.rgbOn) rgbInput(true);
-  lastR=null; __dragRect=null; renderRgb(); renderRemote(true);
+  lastPt=null; dragMode=null; __dragRect=null; renderRgb(); renderRemote(true);
 }
 remoteScreen.addEventListener('pointerdown', e=>{
   __dragRect=stage.getBoundingClientRect();
@@ -734,7 +746,7 @@ remoteScreen.addEventListener('pointerdown', e=>{
   if (e.target.closest && e.target.closest('#rCenter, .r-zone, .r-pm, .r-dot')) return;
   const p=stagePos(e); const rr=Math.hypot(p.x,p.y);
   if (rr < p.R*0.40 || rr > p.R*1.6) return;
-  ringDrag=true; lastR=rr;
+  ringDrag=true; lastPt={x:p.x, y:p.y}; dragMode=null;
   try{ remoteScreen.setPointerCapture(e.pointerId); }catch(err){}
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
   S.hue=hue;
