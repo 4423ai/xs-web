@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 135</div>
+    <div id="menuVer">バンドル 136</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -577,6 +577,7 @@ function drawBumpNow(){
       try { grad=c2.createConicGradient(-Math.PI/2, C*q, C*q); } catch(e) { grad=null; }
       if (grad){
         const wmodAt=(t)=>{
+          if (!S.rgbOn) return 1;
           const d=((t-S.hue+540)%360)-180, ad=Math.abs(d);
           if (ad<=62 && S.rgbOn) return 1+A*Math.exp(-(d*d)/(40*40));
           return 1-0.8*Math.exp(-Math.pow((ad-180)/70,2));
@@ -636,6 +637,7 @@ function drawBumpNow(){
         step = glow? 2 : 2; ov = glow? 1.6 : 1.25; wmod=1-0.8*Math.exp(-Math.pow((ad-180)/70,2)); col=__farCols[t];
       }
       if (core){ col = __hueHalo? __farCols[t] : __coreCols[t]; }
+      if (!S.rgbOn) wmod=1;
       const wdt=1.8*wmod*k*(core?1.25:1);
       const r=(Rbase+1.8*(wmod-1)/2)*k;
       c2.strokeStyle=col;
@@ -689,11 +691,11 @@ function drawBumpNow(){
     ctx.fillStyle=eg2;
     ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
     ctx.restore();
-    __shadow=__dragLight?0:10*k; __hueHalo=true; seg(ctx, 1, 0.55, false, true); __hueHalo=false;
+    __shadow=__dragLight?0:10*k; __hueHalo=true; seg(ctx, 1, 0.68, false, true); __hueHalo=false;
     __shadow=0; ctx.shadowBlur=0;
   }
   seg(ctx, 1, 1, false);
-  if (S.rgbOn) seg(ctx, 1, 0.8, false, true);
+  if (S.rgbOn) seg(ctx, 1, 0.95, false, true);
   ctx.globalAlpha=1;
 }
 let __ambKey='';
@@ -822,18 +824,21 @@ function ringMove(e){
         // 中心の面を横切ったら（回り込みより優先）消灯
         if (stickAxis){
           const sNow=vx*stickAxis.x+vy*stickAxis.y, pNow=-vx*stickAxis.y+vy*stickAxis.x;
-          if (stickS!==null && stickS>0 && sNow<=0 && Math.abs(pNow)<=22 && stickMax>=30){
+          if (stickS!==null && stickS>0 && sNow<=0 && Math.abs(pNow)<=34 && stickMax>=24){
             if (S.rgbOn){ S.rgbOn=false; S.rgbValue=0; __valVirt=0; if(N)N.setRgbPower(false); }
             stickDead=true;
           }
           stickS=sNow;
         }
         if (!stickDead){
-          let dT=((ang-S.hue+540)%360)-180;
-          let dAngT=((ang-stickLastAng+540)%360)-180; stickLastAng=ang;
-          if (Math.abs(dAngT)>60) dAngT=0;
-          const mv=Math.max(-20, Math.min(20, dAngT*0.85 + dT*0.3));
-          if (mv!==0) S.hue=((S.hue+mv)%360+360)%360;
+          if (stickS!==null && Math.abs(stickS)<=16){ stickLastAng=ang; }
+          else {
+            let dT=((ang-S.hue+540)%360)-180;
+            let dAngT=((ang-stickLastAng+540)%360)-180; stickLastAng=ang;
+            if (Math.abs(dAngT)>60) dAngT=0;
+            const mv=Math.max(-20, Math.min(20, dAngT*0.85 + dT*0.3));
+            if (mv!==0) S.hue=((S.hue+mv)%360+360)%360;
+          }
           const dd=dist-stickDist;
           if (Math.abs(dd)>=1.2){
             const dV=Math.max(-12, Math.min(12, dd*0.6/p.R*160));
