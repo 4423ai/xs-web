@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 73</div>
+    <div id="menuVer">バンドル 74</div>
   </div>
 
   <section class="card">
@@ -513,7 +513,7 @@ function drawBumpNow(){
       const r=(Rbase+1.8*(wmod-1)/2)*k;
       const satT=ds+(1-ds)*g*g;
       const c=hsvToRgb(t,satT,1);
-      const wm=0.78*(1-g*g);
+      const wm=0.55*(1-g*g);
       const cc=c.map(v=>Math.round(v+(255-v)*wm));
       c2.strokeStyle='rgb('+cc[0]+','+cc[1]+','+cc[2]+')';
       c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
