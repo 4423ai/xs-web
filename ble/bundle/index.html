@@ -77,8 +77,8 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-stage{ position:relative; width:min(67vw,256px); aspect-ratio:1; margin:20vh auto 0; flex:none; touch-action:none; }
 .r-halo,.r-glow,.r-line{ position:absolute; border-radius:50%; pointer-events:none;
   background:conic-gradient(from -90deg,#f00,#ff8000,#ff0,#80ff00,#0f0,#00ff80,#0ff,#0080ff,#00f,#8000ff,#f0f,#ff0080,#f00); }
-.r-halo{ inset:-6%; -webkit-mask:radial-gradient(farthest-side, transparent 88%, #000 92%); mask:radial-gradient(farthest-side, transparent 88%, #000 92%); filter:blur(24px); opacity:.35; }
-.r-glow{ inset:0; -webkit-mask:radial-gradient(farthest-side, transparent 94.5%, #000 96%); mask:radial-gradient(farthest-side, transparent 94.5%, #000 96%); filter:blur(10px); opacity:.95; }
+.r-halo{ inset:-6%; -webkit-mask:radial-gradient(farthest-side, transparent 88%, #000 92%); mask:radial-gradient(farthest-side, transparent 88%, #000 92%); filter:blur(30px); opacity:.55; }
+.r-glow{ inset:0; -webkit-mask:radial-gradient(farthest-side, transparent 94.5%, #000 96%); mask:radial-gradient(farthest-side, transparent 94.5%, #000 96%); filter:blur(14px); opacity:1; }
 .r-line{ inset:0; -webkit-mask:radial-gradient(farthest-side, transparent 96.5%, #000 97.5%); mask:radial-gradient(farthest-side, transparent 96.5%, #000 97.5%); }
 .r-lines{ position:absolute; inset:3%; pointer-events:none;
   -webkit-mask:radial-gradient(farthest-side, transparent 41%, #000 43%, #000 92%, transparent 94%); mask:radial-gradient(farthest-side, transparent 41%, #000 43%, #000 92%, transparent 94%); }
@@ -92,20 +92,21 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-dot.warm{ left:15%; background:radial-gradient(circle at 42% 38%, #ffe0b0, #ff9d3c); box-shadow:0 0 15px rgba(255,160,60,.85), inset 0 0 4px rgba(255,255,255,.5); }
 .r-dot.cool{ left:85%; background:radial-gradient(circle at 42% 38%, #ffffff, #a9ccff); box-shadow:0 0 15px rgba(160,200,255,.85), inset 0 0 4px rgba(255,255,255,.6); }
 .r-zone{ position:absolute; z-index:4; cursor:pointer; }
-.r-zone.top{ left:33%; top:2%; width:34%; height:27%; }
-.r-zone.bottom{ left:33%; bottom:2%; width:34%; height:27%; }
-.r-zone.left{ left:2%; top:33%; width:27%; height:34%; }
-.r-zone.right{ right:2%; top:33%; width:27%; height:34%; }
+.r-zone.top{ left:33%; top:9%; width:34%; height:20%; }
+.r-zone.bottom{ left:33%; bottom:9%; width:34%; height:20%; }
+.r-zone.left{ left:9%; top:33%; width:20%; height:34%; }
+.r-zone.right{ right:9%; top:33%; width:20%; height:34%; }
 .r-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:40%; aspect-ratio:1; border-radius:50%;
   background:linear-gradient(165deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
   border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 22px rgba(0,0,0,.18), 0 14px 32px rgba(0,0,0,.45);
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
 #rBriVal{ display:none; font-size:17px; font-weight:300; color:#fff6e8; letter-spacing:.03em; }
+#rKnobGlow{ position:absolute; width:56px; height:56px; border-radius:50%; transform:translate(-50%,-50%); filter:blur(13px); pointer-events:none; z-index:1; }
 .r-center.night{ border-color:rgba(255,190,100,.6); box-shadow:0 0 26px rgba(255,160,60,.28), inset 0 1px 0 rgba(255,255,255,.3); }
 .r-center.off{ opacity:.42; }
-#rKnob{ position:absolute; width:21px; height:21px; border-radius:50%; transform:translate(-50%,-50%);
-  background:rgba(0,0,0,.18); border:3px solid #fff; z-index:6; pointer-events:none;
+#rKnob{ position:absolute; width:28px; height:28px; border-radius:50%; transform:translate(-50%,-50%);
+  background:rgba(0,0,0,.18); border:3.5px solid #fff; z-index:6; pointer-events:none;
   box-shadow:0 2px 10px rgba(0,0,0,.55), 0 0 12px rgba(255,255,255,.35), inset 0 0 6px rgba(255,255,255,.25); }
 .r-presets{ display:grid; grid-template-columns:1fr 1fr 1fr; row-gap:26px; margin-top:auto; padding:0 8px 1vh; }
 .r-preset{ text-align:center; font-size:15.5px; letter-spacing:.14em; color:#a9a499; cursor:pointer; padding:6px 2px; -webkit-user-select:none; user-select:none; }
@@ -140,6 +141,7 @@ header h1{ flex:1; margin-left:8px; }
     <button class="r-center" id="rCenter" aria-label="点灯・常夜灯・消灯">
       <svg id="rPowerIcon" viewBox="0 0 24 24" fill="none" stroke="#fff6e8" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg><span id="rBriVal"></span>
     </button>
+    <div id="rKnobGlow"></div>
     <div id="rKnob"></div>
   </div>
   <div class="r-presets" id="rPresets"></div>
@@ -155,7 +157,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 52</div>
+    <div id="menuVer">バンドル 53</div>
   </div>
 
   <section class="card">
@@ -407,13 +409,14 @@ document.getElementById('menuBtn').addEventListener('click',()=>{ menu.style.dis
 document.getElementById('pairOne').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairing(); toast('ペアリング送信'); });
 document.getElementById('pairAll').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairingAll(); toast('全方式一括ペアリング送信'); });
 const rawToggle=document.getElementById('rawToggle');
-rawToggle.addEventListener('click',()=>{ menu.style.display='none'; rawMode=!rawMode; rawToggle.textContent=rawMode?'色補正をオンに戻す':'色補正をオフにする（測定用）'; toast(rawMode?'補正オフ（測定用）':'補正オン'); rgbInput(true); });
+rawToggle.addEventListener('click',()=>{ menu.style.display='none'; rawMode=!rawMode; rawToggle.textContent=rawMode?'色補正をオンに戻す':'色補正をオフにする（測定用）'; toast(rawMode?'補正オフ（測定用）':'補正オン'); updateGradients(); renderRemote(true); rgbInput(true); });
 
 
 // ---------- リモコン画面 ----------
 const remoteScreen=document.getElementById('remoteScreen'), detailScreen=document.getElementById('detailScreen');
 const stage=document.getElementById('rStage'), knob=document.getElementById('rKnob'),
       rLine=document.getElementById('rLine'), rGlow=document.getElementById('rGlow'), rHalo=document.getElementById('rHalo'),
+      rKnobGlow=document.getElementById('rKnobGlow'),
       centerBtn=document.getElementById('rCenter'),
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool'),
       rBriVal=document.getElementById('rBriVal'), rPowerIcon=document.getElementById('rPowerIcon');
@@ -429,15 +432,18 @@ function renderRemote(light){
     const kr=R*0.975, rad=S.hue*Math.PI/180;
     knob.style.left=(R + kr*Math.sin(rad))+'px';
     knob.style.top=(R - kr*Math.cos(rad))+'px';
+    rKnobGlow.style.left=knob.style.left; rKnobGlow.style.top=knob.style.top;
+    rKnobGlow.style.background=calDisplayColor(S.hue);
   }
   const warm=1-S.colorTemp/100, cool=S.colorTemp/100;
   dotW.style.opacity=0.35+0.65*warm; dotW.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*warm})`;
   dotC.style.opacity=0.35+0.65*cool; dotC.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*cool})`;
   const gf=S.rgbOn? S.rgbValue/100 : 0;
   knob.style.opacity=S.rgbOn?1:0.45;
-  rLine.style.opacity=0.2+0.8*gf;
-  rGlow.style.opacity=0.95*gf;
-  rHalo.style.opacity=0.35*gf;
+  rLine.style.opacity=0.3+0.7*gf;
+  rGlow.style.opacity=gf;
+  rHalo.style.opacity=0.55*gf;
+  rKnobGlow.style.opacity=0.65*gf;
   const m=centerMode();
   centerBtn.classList.toggle('night', m==='night');
   centerBtn.classList.toggle('off', m==='off');
@@ -572,8 +578,26 @@ document.getElementById('presetBarSave').addEventListener('click',()=>{
 });
 window.addEventListener('resize',()=>renderRemote(true));
 
+
+// リングの色は、補正をかけた後に実際に灯る色で作る（サークルと実際の色を合わせる）
+function calDisplayColor(h){
+  const [r,g,b]=hsvToRgb(h,1,1);
+  const [cr,cg,cb]=rawMode?[r,g,b]:applyCal(r,g,b);
+  const mx=Math.max(cr,cg,cb); if (mx<=0) return 'rgb(0,0,0)';
+  const k=255/mx;
+  return 'rgb('+Math.round(cr*k)+','+Math.round(cg*k)+','+Math.round(cb*k)+')';
+}
+function updateGradients(){
+  const stops=[]; for(let a=0;a<360;a+=15) stops.push(calDisplayColor(a)); stops.push(stops[0]);
+  const joined=stops.join(',');
+  const cg='conic-gradient(from -90deg, '+joined+')';
+  rLine.style.background=cg; rGlow.style.background=cg; rHalo.style.background=cg;
+  hueSlider.style.background='linear-gradient(90deg, '+joined+')';
+}
+
 // 保存済みの色は補正済みで保存されているので、表示用に戻す
 invertCalibratedState();
+updateGradients();
 renderMain(); renderRgb(); renderPresets(); renderRemote();
 </script>
 </body>
