@@ -151,8 +151,8 @@ html,body{ overflow-x:hidden; }
 /* ===== 詳細画面の追加要素 ===== */
 #backBtn{ border:none; background:rgba(255,255,255,.06); color:#dfe3ee; font-size:19px; width:34px; height:34px; border-radius:50%; cursor:pointer; flex:none; line-height:1; }
 header h1{ flex:1; margin-left:8px; }
+#presetNameInput{ flex:1; margin-left:8px; min-width:0; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:7px 10px; color:#fff; font-size:16px; font-weight:700; }
 #presetActions{ background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:10px 12px 12px; }
-#paLabel{ font-size:12px; font-weight:700; color:#eef; margin-bottom:8px; }
 .pa-row{ display:flex; gap:8px; }
 .pa-row button{ flex:1; padding:10px 0; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#eef; }
 #paOverwrite{ background:linear-gradient(135deg, var(--accent), var(--accent2)); border:none; color:#fff; }
@@ -206,14 +206,15 @@ header h1{ flex:1; margin-left:8px; }
 <div class="wrap" id="detailScreen" style="display:none">
   <header>
     <button id="backBtn" aria-label="戻る">‹</button>
-    <h1>照明コントロール</h1>
+    <h1 id="detailTitle">照明コントロール</h1>
+    <input id="presetNameInput" type="text" style="display:none" aria-label="プリセット名">
     <button id="menuBtn" aria-label="メニュー">⋯</button>
   </header>
   <div id="menu">
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 89</div>
+    <div id="menuVer">バンドル 90</div>
   </div>
 
   <section class="card">
@@ -252,7 +253,6 @@ header h1{ flex:1; margin-left:8px; }
   </section>
 
   <div id="presetActions" style="display:none">
-    <div id="paLabel"></div>
     <div class="pa-row">
       <button id="paOverwrite">上書き保存</button>
       <button id="paCopy">コピーして保存</button>
@@ -844,7 +844,7 @@ function renderRemotePresets(){
   }
 }
 // 詳細設定の開閉
-const presetActions=document.getElementById('presetActions'), paLabel=document.getElementById('paLabel');
+const presetActions=document.getElementById('presetActions'), presetNameInput=document.getElementById('presetNameInput'), detailTitle=document.getElementById('detailTitle');
 const TIMER_NOTE_NORMAL='追加時点の設定で両方点きます。曜日は繰り返し、全部で毎日。';
 const TIMER_NOTE_EDIT='曜日を選ぶと、このプリセットのタイマーになります。選ばなければタイマーなしです。';
 function setTimerCardMode(editing){
@@ -908,10 +908,11 @@ function openDetail(target){
   presetTarget=(target===undefined?null:target);
   remoteScreen.style.display='none'; detailScreen.style.display='flex';
   initTimerForm(); renderTimers();
-  if (presetTarget===null){ presetActions.style.display='none'; setTimerCardMode(false); }
+  if (presetTarget===null){ presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display=''; }
   else {
     presetActions.style.display='block'; setTimerCardMode(true);
-    paLabel.textContent = presetTarget==='new' ? '新しいプリセット' : 'プリセット「'+S.presets[presetTarget].label+'」';
+    detailTitle.style.display='none'; presetNameInput.style.display='';
+    presetNameInput.value = presetTarget==='new' ? ('プリセット'+(S.presets.length+1)) : S.presets[presetTarget].label;
     document.getElementById('paOverwrite').style.display = presetTarget==='new' ? 'none' : '';
     document.getElementById('paDelete').style.display = presetTarget==='new' ? 'none' : '';
     document.getElementById('paCopy').textContent = presetTarget==='new' ? '保存' : 'コピーして保存';
@@ -922,7 +923,7 @@ function openDetail(target){
   }
 }
 function closeDetail(){
-  presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false);
+  presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display='';
   detailScreen.style.display='none'; remoteScreen.style.display='flex';
   renderRemote();
 }
@@ -941,12 +942,16 @@ function savePresetFlow(label){
   if(N){ if(N.savePresetWithTimer) N.savePresetWithTimer(label, args[0], args[1]); else N.savePreset(label); }
 }
 function exitPresetEdit(){
-  presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false);
+  presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display='';
   refreshSoon();
+}
+function presetNameValue(fallback){
+  const v=(presetNameInput.value||'').trim();
+  return v || fallback;
 }
 document.getElementById('paOverwrite').addEventListener('click',()=>{
   if (presetTarget===null || presetTarget==='new') return;
-  const label=S.presets[presetTarget].label;
+  const label=presetNameValue(S.presets[presetTarget].label);
   if(N)N.deletePreset(presetTarget);
   savePresetFlow(label);
   exitPresetEdit(); toast('保存しました');
@@ -954,10 +959,10 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
 document.getElementById('paCopy').addEventListener('click',()=>{
   if (presetTarget===null) return;
   if (S.presets.length>=6){ toast('プリセットは最大6件までです'); return; }
-  const def = presetTarget==='new' ? ('プリセット'+(S.presets.length+1)) : (S.presets[presetTarget].label+' のコピー');
-  const name=prompt('プリセット名', def);
-  if(name===null) return;
-  savePresetFlow(name||def);
+  let name;
+  if (presetTarget==='new') name=presetNameValue('プリセット'+(S.presets.length+1));
+  else { name=presetNameValue(S.presets[presetTarget].label); if (name===S.presets[presetTarget].label) name=name+' のコピー'; }
+  savePresetFlow(name);
   exitPresetEdit(); toast('保存しました');
 });
 document.getElementById('paDelete').addEventListener('click',()=>{
