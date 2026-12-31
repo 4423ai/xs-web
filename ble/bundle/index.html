@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 128</div>
+    <div id="menuVer">バンドル 129</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -517,7 +517,7 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
-let __bumpKey='', __bumpQueued=false, __glowCv=null, __farCols=null, __farKey=-1, __coreCols=null, __glowW=0, __flare=null, __shadow=0, __whiteSpread=1, __whiteRamp=1, __whiteT0=0, __bumpWasOn=false, __dragLight=false, __hueHalo=false;
+let __bumpKey='', __bumpQueued=false, __lastBumpDraw=0, __glowCv=null, __farCols=null, __farKey=-1, __coreCols=null, __glowW=0, __flare=null, __shadow=0, __whiteSpread=1, __whiteRamp=1, __whiteT0=0, __bumpWasOn=false, __dragLight=false, __hueHalo=false;
 function drawBump(){
   const stg=document.getElementById('rStage'); const W=stg? (stg.clientWidth||292) : 292;
   const key=Math.round(S.hue)+'|'+S.rgbValue+'|'+(S.rgbOn?1:0)+'|'+W;
@@ -525,6 +525,8 @@ function drawBump(){
   __bumpQueued=true;
   requestAnimationFrame(()=>{
     __bumpQueued=false;
+    if (__dragLight && performance.now()-__lastBumpDraw<33){ __bumpQueued=true; setTimeout(()=>{ __bumpQueued=false; __bumpKey=''; drawBump(); }, 34); return; }
+    __lastBumpDraw=performance.now();
     const stg2=document.getElementById('rStage'); const W2=stg2? (stg2.clientWidth||292) : 292;
     __bumpKey=Math.round(S.hue)+'|'+S.rgbValue+'|'+(S.rgbOn?1:0)+'|'+W2;
     drawBumpNow();
@@ -584,8 +586,7 @@ function drawBumpNow(){
         step = glow? 2 : 1; ov = glow? 1.7 : 1.1;
         const g=Math.exp(-(d*d)/(40*40));
         wmod=1+A*g;
-        const c=hsvToRgb(t,ds,1);
-        col='rgb('+c[0]+','+c[1]+','+c[2]+')';
+        col=__farCols[t];
       } else if (inAnti){
         step = glow? 4 : 1; ov = glow? 2.7 : 1.1;
         const pa=Math.exp(-Math.pow((ad-180)/70,2));
@@ -594,7 +595,7 @@ function drawBumpNow(){
       } else {
         step = glow? 4 : 1; ov = glow? 2.7 : 1.1; wmod=1-0.8*Math.exp(-Math.pow((ad-180)/70,2)); col=__farCols[t];
       }
-      if (core){ if (__hueHalo){ const hc=hsvToRgb(t,ds,1); col='rgb('+hc[0]+','+hc[1]+','+hc[2]+')'; } else col=__coreCols[t]; }
+      if (core){ col = __hueHalo? __farCols[t] : __coreCols[t]; }
       const wdt=1.8*wmod*k*(core?1.25:1);
       const r=(Rbase+1.8*(wmod-1)/2)*k;
       c2.strokeStyle=col;
@@ -755,6 +756,7 @@ let __mvN=0;
 function ringMove(e){
   const p=stagePos(e); const r=Math.hypot(p.x,p.y);
   if ((__mvN++%6)===0) diagLog('move',{mode:dragMode, hue:Math.round(S.hue), v:S.rgbValue});
+  const __hB=S.hue, __vB=S.rgbValue, __oB=S.rgbOn;
   if (stickBase){
     // 仮想スティック：触った位置が根元。倒した軸方向の移動で明るさ（中心を通り過ぎても軸の符号で拾い、回り込まない）、
     // 中心から離れた位置での回転で色相。移動量はどちらも実寸の0.6倍。ドラッグ中は描画を軽くする
@@ -798,8 +800,10 @@ function ringMove(e){
     S.rgbValue=0;
     if (S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); }
   } else if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
-  renderRemote(true);
-  const now=Date.now(); if (now-lastDragSend>=50){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
+  if (S.hue!==__hB || S.rgbValue!==__vB || S.rgbOn!==__oB){
+    renderRemote(true);
+    const now=Date.now(); if (now-lastDragSend>=50){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
+  }
 }
 function ringEnd(){
   __valVirt=null;
