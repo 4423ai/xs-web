@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 76</div>
+    <div id="menuVer">バンドル 77</div>
   </div>
 
   <section class="card">
@@ -457,7 +457,7 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
-let __bumpKey='', __bumpQueued=false, __glowCv=null, __segTable=null, __segKey='', __baseCv=null, __baseKey='', __FC=null;
+let __bumpKey='', __bumpQueued=false, __glowCv=null;
 function drawBump(){
   const stg=document.getElementById('rStage'); const W=stg? (stg.clientWidth||292) : 292;
   const key=Math.round(S.hue)+'|'+Math.round(S.saturation*100)+'|'+(S.rgbOn?1:0)+'|'+W;
@@ -470,95 +470,13 @@ function drawBump(){
     drawBumpNow();
   });
 }
-function buildSegTable(SAT){
-  if (!__FC){ __FC=[]; for(let t=0;t<360;t++){ const c=hsvToRgb(t,1,1); __FC.push([255-c[0],255-c[1],255-c[2]]); } }
-  const A=S.rgbOn? 1.0+2.3*SAT : 0;
-  const T=S.rgbOn? 0.55 : 0;
-  const ds=0.45+0.55*SAT;
-  const tab=new Array(360);
-  for(let di=0; di<360; di++){
-    const d=di-180;
-    const g=Math.exp(-(d*d)/(25*25));
-    const pa=Math.exp(-Math.pow((Math.abs(d)-180)/45,2));
-    const wmod=1+A*g-T*pa;
-    const satT=ds+(1-ds)*g*g;
-    const wm=0.55*(1-g*g);
-    tab[di]={ w:wmod, m:satT*(1-wm) };
-  }
-  return tab;
-}
-function segWin(c2, C, Rbase, k, q, alpha, dFrom, dTo, step, ov){
-  const tab=__segTable;
-  c2.lineCap='round';
-  for(let dd=dFrom; dd<=dTo; dd+=step){
-    const t=S.hue+dd;
-    const tI=((Math.round(t)%360)+360)%360;
-    const e=tab[((Math.round(dd)+180)%360+360)%360];
-    const fc=__FC[tI], m=e.m;
-    c2.strokeStyle='rgb('+Math.round(255-m*fc[0])+','+Math.round(255-m*fc[1])+','+Math.round(255-m*fc[2])+')';
-    c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
-    c2.lineWidth=1.8*e.w*k*q;
-    const r=(Rbase+1.8*(e.w-1)/2)*k;
-    const a1=(t-90-ov)*Math.PI/180, a2=(t-90+ov)*Math.PI/180;
-    c2.beginPath(); c2.arc(C*q,C*q,r*q,a1,a2); c2.stroke();
-  }
-  c2.globalAlpha=1;
-}
-function buildBase(px, W, SAT){
-  if(!__baseCv) __baseCv=document.createElement('canvas');
-  if(__baseCv.width!==px){ __baseCv.width=px; __baseCv.height=px; }
-  const ctx=__baseCv.getContext('2d');
-  const k=px/(1.9*W), C=px/2, Rbase=0.97*(W/2);
-  ctx.clearRect(0,0,px,px);
-  const ds=0.45+0.55*SAT;
-  const cols=[];
-  for(let t=0;t<360;t++){ const c=hsvToRgb(t,ds,1); const cc=c.map(v=>Math.round(v+(255-v)*0.55)); cols.push('rgb('+cc[0]+','+cc[1]+','+cc[2]+')'); }
-  const segB=(c2, q, alpha, step, ov)=>{
-    c2.lineCap='round';
-    for(let t=0; t<360; t+=step){
-      c2.strokeStyle=cols[t];
-      c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
-      c2.lineWidth=1.8*k*q;
-      const a1=(t-90-ov)*Math.PI/180, a2=(t-90+ov)*Math.PI/180;
-      c2.beginPath(); c2.arc(C*q,C*q,Rbase*k*q,a1,a2); c2.stroke();
-    }
-    c2.globalAlpha=1;
-  };
-  if (S.rgbOn){
-    const q=0.35;
-    if(!__glowCv) __glowCv=document.createElement('canvas');
-    const gw=Math.max(2,Math.round(px*q));
-    if(__glowCv.width!==gw){ __glowCv.width=gw; __glowCv.height=gw; }
-    const gtx=__glowCv.getContext('2d');
-    gtx.clearRect(0,0,gw,gw);
-    segB(gtx, q, 0.5, 2, 1.7);
-    ctx.imageSmoothingEnabled=true;
-    ctx.drawImage(__glowCv,0,0,px,px);
-    ctx.save();
-    ctx.globalCompositeOperation='destination-out';
-    const eg2=ctx.createRadialGradient(C,C,Rbase*k*0.86,C,C,Rbase*k*1.0);
-    eg2.addColorStop(0,'rgba(0,0,0,1)');
-    eg2.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=eg2;
-    ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
-    ctx.restore();
-  }
-  segB(ctx, 1, 1, 2, 1.7);
-  ctx.globalAlpha=1;
-}
 function drawBumpNow(){
   const cv=document.getElementById('rBump'); if(!cv) return;
   const stage=document.getElementById('rStage'); const W=stage.clientWidth||292;
   const px=Math.round(W*1.9*2);
   if(cv.width!==px){ cv.width=px; cv.height=px; }
-  const ctx=cv.getContext('2d');
+  const ctx=cv.getContext('2d'); ctx.clearRect(0,0,px,px);
   const k=px/(1.9*W), C=px/2, Rbase=0.97*(W/2);
-  const satB=Math.round(S.saturation*20)/20;
-  const skey=satB+'|'+(S.rgbOn?1:0);
-  if (__segKey!==skey){ __segKey=skey; __segTable=buildSegTable(satB); }
-  const bkey=skey+'|'+px;
-  if (__baseKey!==bkey){ __baseKey=bkey; buildBase(px, W, satB); }
-  ctx.clearRect(0,0,px,px);
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
@@ -580,23 +498,38 @@ function drawBumpNow(){
     ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
     ctx.restore();
   }
-  ctx.drawImage(__baseCv,0,0);
+  const A=S.rgbOn? 1.0+2.3*S.saturation : 0;
+  const T=S.rgbOn? 0.55 : 0;
+  const ds=dispSat();
+  const seg=(c2, q, alpha)=>{
+    c2.lineCap='round';
+    for(let t=0; t<360; t+=1){
+      const d=((t-S.hue+540)%360)-180;
+      const g=Math.exp(-(d*d)/(25*25));
+      const pa=Math.exp(-Math.pow((Math.abs(d)-180)/45,2));
+      const wmod=1+A*g-T*pa;
+      const wdt=1.8*wmod*k;
+      const r=(Rbase+1.8*(wmod-1)/2)*k;
+      const satT=ds+(1-ds)*g*g;
+      const c=hsvToRgb(t,satT,1);
+      const wm=0.55*(1-g*g);
+      const cc=c.map(v=>Math.round(v+(255-v)*wm));
+      c2.strokeStyle='rgb('+cc[0]+','+cc[1]+','+cc[2]+')';
+      c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
+      c2.lineWidth=wdt*q;
+      const a1=(t-90-1.1)*Math.PI/180, a2=(t-90+1.1)*Math.PI/180;
+      c2.beginPath(); c2.arc(C*q,C*q,r*q,a1,a2); c2.stroke();
+    }
+    c2.globalAlpha=1;
+  };
   if (S.rgbOn){
-    ctx.save();
-    ctx.globalCompositeOperation='destination-out';
-    ctx.strokeStyle='rgba(0,0,0,1)';
-    ctx.lineCap='round';
-    ctx.lineWidth=1.8*k*1.9;
-    const aa1=(S.hue+180-52-90)*Math.PI/180, aa2=(S.hue+180+52-90)*Math.PI/180;
-    ctx.beginPath(); ctx.arc(C,C,Rbase*k,aa1,aa2); ctx.stroke();
-    ctx.restore();
-    const q=0.35;
+    const q=0.5;
+    if(!__glowCv) __glowCv=document.createElement('canvas');
     const gw=Math.max(2,Math.round(px*q));
     if(__glowCv.width!==gw){ __glowCv.width=gw; __glowCv.height=gw; }
     const gtx=__glowCv.getContext('2d');
     gtx.clearRect(0,0,gw,gw);
-    segWin(gtx, C, Rbase, k, q, 0.5, -85, 85, 2, 1.7);
-    segWin(gtx, C, Rbase, k, q, 0.5, 128, 232, 2, 1.7);
+    seg(gtx, q, 0.5);
     ctx.imageSmoothingEnabled=true;
     ctx.drawImage(__glowCv,0,0,px,px);
     ctx.save();
@@ -607,9 +540,8 @@ function drawBumpNow(){
     ctx.fillStyle=eg2;
     ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
     ctx.restore();
-    segWin(ctx, C, Rbase, k, 1, 1, 128, 232, 2, 1.7);
   }
-  segWin(ctx, C, Rbase, k, 1, 1, -85, 85, 2, 1.7);
+  seg(ctx, 1, 1);
   ctx.globalAlpha=1;
 }
 let __ambKey='';
@@ -617,7 +549,7 @@ function updateAmbient(){
   const el=document.getElementById('rAmbient'); if(!el) return;
   if(!S.rgbOn){ el.style.background='none'; __ambKey=''; return; }
   const stg0=document.getElementById('rStage');
-  const akey=(stg0? stg0.clientWidth:0)+'|'+Math.round(S.hue)+'|'+Math.round(S.saturation*100);
+  const akey=(stg0? stg0.clientWidth:0)+'|'+Math.round(S.hue/3)+'|'+Math.round(S.saturation*20);
   if (akey===__ambKey) return;
   __ambKey=akey;
   const scr=document.getElementById('remoteScreen'), stg=document.getElementById('rStage');
@@ -629,16 +561,11 @@ function updateAmbient(){
   el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, rgba('+krgb+','+ia+') 0%, rgba('+krgb+','+(ia*0.6)+') 30%, rgba('+krgb+','+(ia*0.20)+') 65%, rgba('+krgb+','+(ia*0.05)+') 100%)';
 }
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
+let __clusterKey='', __gradKey=-1;
 function renderRemote(light){
-  const kc0=calRGB(S.hue);
-  const R=stage.getBoundingClientRect().width/2;
-  if (R>0){
-    const kr=R*0.97, rad=S.hue*Math.PI/180;
-    knob.style.left=(R + kr*Math.sin(rad))+'px';
-    knob.style.top=(R - kr*Math.cos(rad))+'px';
-    rKnobGlow.style.left=knob.style.left; rKnobGlow.style.top=knob.style.top;
-    rKnobGlow.style.background='radial-gradient(circle, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',.55) 0%, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',.18) 40%, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',0) 70%)';
-  }
+  const clusterKey=(S.powerOn?1:0)+'|'+S.brightness+'|'+S.colorTemp+'|'+(nightOn?1:0);
+  const clusterChanged = clusterKey!==__clusterKey;
+  if (clusterChanged){
   document.querySelectorAll('.r-pm').forEach(el=>{ el.style.opacity=S.powerOn?'':'0.25'; el.style.filter=S.powerOn?'':'grayscale(1)'; });
   const warm=1-S.colorTemp/100, cool=S.colorTemp/100;
   if (!S.powerOn){
@@ -651,6 +578,7 @@ function renderRemote(light){
     dotW.style.boxShadow='0 0 '+(4+14*warm)+'px rgba(255,160,60,'+(0.25+0.65*warm)+'), inset 0 0 4px rgba(255,255,255,.5)';
     dotC.style.opacity=0.3+0.7*cool; dotC.style.transform='translate(-50%,-50%)';
     dotC.style.boxShadow='0 0 '+(4+14*cool)+'px rgba(160,200,255,'+(0.25+0.65*cool)+'), inset 0 0 4px rgba(255,255,255,.6)';
+  }
   }
   const gf=S.rgbOn? S.rgbValue/100 : 0;
   knob.style.display=S.rgbOn?'block':'none';
@@ -665,25 +593,9 @@ function renderRemote(light){
   rLine.style.opacity=0.3+0.7*gf;
   rGlow.style.opacity=gf*sf;
   rHalo.style.opacity=0.55*gf*sf;
-  updateGradients();
+  if (__gradKey!==Math.round(S.saturation*100)){ __gradKey=Math.round(S.saturation*100); updateGradients(); }
   rKnobGlow.style.opacity=0.65*gf;
-  // リング自体の盛り上がり：つまみの角度でリングが太く・明るくなり、頂点は白く光る
-  {
-    const A=30+25*S.saturation, st=[];
-    for(let d=-A; d<=A; d+=6){
-      const h=(S.hue+d+360)%360, c=hsvToRgb(h,1,1);
-      const f=Math.cos(d/A*Math.PI/2), al=(f*f)*(0.55+0.45*S.saturation);
-      const mw=Math.max(0, 1-Math.abs(d)/(A*0.45));
-      const cc=c.map(v=>Math.round(v+(255-v)*0.55*mw));
-      st.push('rgba('+cc[0]+','+cc[1]+','+cc[2]+','+al.toFixed(2)+') '+(d+A)+'deg');
-    }
-    const sw=document.getElementById('rSwell');
-    sw.style.background='conic-gradient(from '+(S.hue-A)+'deg, '+st.join(',')+', transparent '+(2*A+2)+'deg, transparent 360deg)';
-    const lo=(80-3*S.saturation).toFixed(1), hi=(90+3*S.saturation).toFixed(1);
-    const mk='radial-gradient(farthest-side, transparent '+lo+'%, #000 85%, transparent '+hi+'%)';
-    sw.style.webkitMask=mk; sw.style.mask=mk;
-    sw.style.opacity=S.rgbOn? 1 : 0;
-  }
+  if (clusterChanged){
   // 色温度の光：実際の照明のように、中心が白く光り、外へ柔らかく漏れる。明るさに連動
   {
     const tw=document.getElementById('rTempWash');
@@ -727,6 +639,7 @@ function renderRemote(light){
       }
     }
   }
+  __clusterKey=clusterKey; }
   const m=centerMode();
   centerBtn.classList.toggle('night', m==='night');
   centerBtn.classList.toggle('off', m==='off');
@@ -748,7 +661,7 @@ function ringMove(e){
     S.saturation=0;
     if (S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); }
   } else if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
-  renderRemote(true); rgbInput(false);
+  renderRemote(true);
   const now=Date.now(); if (now-lastDragSend>=50){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
 }
 function ringEnd(){
@@ -764,7 +677,7 @@ remoteScreen.addEventListener('pointerdown', e=>{
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
   S.hue=hue;
   if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
-  renderRemote(true); rgbInput(false); rgbMaybeSend();
+  renderRemote(true); rgbMaybeSend();
 });
 remoteScreen.addEventListener('pointermove', e=>{ if(ringDrag) ringMove(e); });
 remoteScreen.addEventListener('pointerup', ()=>{ if(ringDrag){ ringDrag=false; ringEnd(); } });
