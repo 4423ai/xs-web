@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 74</div>
+    <div id="menuVer">バンドル 75</div>
   </div>
 
   <section class="card">
@@ -480,7 +480,7 @@ function drawBumpNow(){
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
-    const fr=Rbase*k*(0.55+0.3*S.saturation);
+    const fr=Rbase*k*(0.8+0.35*S.saturation);
     const kc=hsvToRgb(S.hue,1,1);
     const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fr);
     const fa=0.20*(0.5+0.5*S.saturation);
@@ -503,7 +503,7 @@ function drawBumpNow(){
   const ds=dispSat();
   const seg=(c2, q, blur, alpha)=>{
     c2.lineCap='round';
-    c2.filter=blur? ('blur('+(5*k*q)+'px)') : 'none';
+    c2.filter=blur? ('blur('+(7*k*q)+'px)') : 'none';
     for(let t=0; t<360; t+=1){
       const d=((t-S.hue+540)%360)-180;
       const g=Math.exp(-(d*d)/(25*25));
@@ -533,6 +533,14 @@ function drawBumpNow(){
     seg(gtx, q, true, 0.5);
     ctx.imageSmoothingEnabled=true;
     ctx.drawImage(__glowCv,0,0,px,px);
+    ctx.save();
+    ctx.globalCompositeOperation='destination-out';
+    const eg2=ctx.createRadialGradient(C,C,Rbase*k*0.86,C,C,Rbase*k*1.0);
+    eg2.addColorStop(0,'rgba(0,0,0,1)');
+    eg2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=eg2;
+    ctx.fillRect(C-Rbase*k,C-Rbase*k,Rbase*k*2,Rbase*k*2);
+    ctx.restore();
   }
   seg(ctx, 1, false, 1);
   ctx.filter='none'; ctx.globalAlpha=1;
