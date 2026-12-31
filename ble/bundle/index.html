@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
-    <div id="menuVer">バンドル 98</div>
+    <div id="menuVer">バンドル 99</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -523,7 +523,7 @@ function drawBumpNow(){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
     const fr=Rbase*k*(0.8+0.35*S.saturation);
-    const kc=hsvToRgb(S.hue,1,1);
+    const kc=hsvToRgb(S.hue,S.saturation,1);
     const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,fr);
     const fa=0.20*(0.5+0.5*S.saturation);
     gr.addColorStop(0,'rgba('+kc[0]+','+kc[1]+','+kc[2]+','+fa+')');
@@ -542,11 +542,11 @@ function drawBumpNow(){
   }
   const A=S.rgbOn? 1.0+2.3*S.saturation : 0;
   const T=S.rgbOn? 0.55 : 0;
-  const ds=dispSat();
+  const ds=S.saturation;
   const fkey=Math.round(ds*200);
   if (__farKey!==fkey){
     __farKey=fkey; __farCols=[];
-    for(let t=0;t<360;t++){ const c=hsvToRgb(t,ds,1); const cc=c.map(v=>Math.round(v+(255-v)*0.55)); __farCols.push('rgb('+cc[0]+','+cc[1]+','+cc[2]+')'); }
+    for(let t=0;t<360;t++){ const c=hsvToRgb(t,ds,1); __farCols.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); }
   }
   const seg=(c2, q, alpha, glow)=>{
     c2.lineCap='round';
@@ -560,11 +560,8 @@ function drawBumpNow(){
         step = glow? 2 : 1; ov = glow? 1.7 : 1.1;
         const g=Math.exp(-(d*d)/(25*25));
         wmod=1+A*g;
-        const satT=ds+(1-ds)*g*g;
-        const c=hsvToRgb(t,satT,1);
-        const wm=0.55*(1-g*g);
-        const cc=c.map(v=>Math.round(v+(255-v)*wm));
-        col='rgb('+cc[0]+','+cc[1]+','+cc[2]+')';
+        const c=hsvToRgb(t,ds,1);
+        col='rgb('+c[0]+','+c[1]+','+c[2]+')';
       } else if (inAnti){
         step = glow? 4 : 1; ov = glow? 2.7 : 1.1;
         const pa=Math.exp(-Math.pow((ad-180)/45,2));
