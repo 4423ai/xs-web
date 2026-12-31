@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 130</div>
+    <div id="menuVer">バンドル 131</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -583,17 +583,17 @@ function drawBumpNow(){
       const inCrest = ad<=62 && S.rgbOn, inAnti = ad>=112;
       let step, ov, col, wmod;
       if (inCrest){
-        step = glow? 4 : 2; ov = glow? 2.6 : 1.25;
+        step = glow? 2 : 1; ov = glow? 1.6 : 0.85;
         const g=Math.exp(-(d*d)/(40*40));
         wmod=1+A*g;
         col=__farCols[t];
       } else if (inAnti){
-        step = glow? 8 : 2; ov = glow? 4.6 : 1.25;
+        step = glow? 2 : 2; ov = glow? 1.6 : 1.25;
         const pa=Math.exp(-Math.pow((ad-180)/70,2));
         wmod=1-0.8*pa;
         col=__farCols[t];
       } else {
-        step = glow? 8 : 2; ov = glow? 4.6 : 1.25; wmod=1-0.8*Math.exp(-Math.pow((ad-180)/70,2)); col=__farCols[t];
+        step = glow? 2 : 2; ov = glow? 1.6 : 1.25; wmod=1-0.8*Math.exp(-Math.pow((ad-180)/70,2)); col=__farCols[t];
       }
       if (core){ col = __hueHalo? __farCols[t] : __coreCols[t]; }
       const wdt=1.8*wmod*k*(core?1.25:1);
@@ -748,7 +748,7 @@ function renderRemote(light){
 }
 // リング操作：回す動き＝色相、内←→外へのスライド＝色の強さ（彩度）。指の動きを「回転」と「半径方向」に分け、
 // 強い方の動きだけを効かせる（回している最中に彩度が勝手に下がったり、スライドで色相がずれたりしないように）。
-let ringDrag=false, lastPt=null, dragMode=null, lastDragSend=0, __valVirt=null, stickBase=null, stickAng=null, stickActive=false, stickDead=false, stickMax=0, stickMin=999, stickDist=0;
+let ringDrag=false, lastPt=null, dragMode=null, lastDragSend=0, __valVirt=null, stickBase=null, stickAng=null, stickActive=false, stickDead=false, stickMax=0, stickMin=999, stickDist=0, stickAxis=null, stickS=null, stickLastAng=0;
 let __dragRect=null;
 function stagePos(e){ const r=__dragRect||stage.getBoundingClientRect(); return { x:e.clientX-(r.left+r.width/2), y:e.clientY-(r.top+r.height/2), R:r.width/2 }; }
 let __mvN=0;
@@ -765,24 +765,39 @@ function ringMove(e){
     if (dist>stickMax) stickMax=dist;
     if (dist>=8 && !stickDead){
       const ang=Math.atan2(vx,-vy)*180/Math.PI;
-      if (!stickActive){ stickActive=true; stickAng=ang; stickDist=dist; dragMode='stick'; }
+      if (!stickActive){ stickActive=true; stickAng=ang; stickDist=dist; dragMode='stick';
+        const ar=ang*Math.PI/180; stickAxis={x:Math.sin(ar), y:-Math.cos(ar)}; stickS=dist; stickLastAng=ang; }
       else {
-        let dT=((ang-S.hue+540)%360)-180;
-        const f=Math.min(1, Math.max(0.15, (dist-8)/50));
-        if (dT!==0) S.hue=((S.hue+dT*f)%360+360)%360;
-        const dV=Math.max(-12, Math.min(12, (dist-stickDist)*0.6/p.R*160));
-        if (dV!==0){
-          if (__valVirt===null) __valVirt=S.rgbValue;
-          __valVirt=Math.min(100, Math.max(0, __valVirt+dV));
-          if (S.rgbOn && __valVirt<1) __valVirt=1;
-          S.rgbValue = __valVirt<=0 ? 0 : Math.max(1, Math.round(__valVirt));
-        }
-        stickDist=dist;
-        if (stickMin<=10 && dist>=20){
-          let dA=((ang-stickAng+540)%360)-180;
-          if (Math.abs(dA)>120){
+        // 中心の面を横切ったら（回り込みより優先）消灯
+        if (stickAxis){
+          const sNow=vx*stickAxis.x+vy*stickAxis.y, pNow=-vx*stickAxis.y+vy*stickAxis.x;
+          if (stickS!==null && stickS>0 && sNow<=0 && Math.abs(pNow)<=22 && stickMax>=30){
             if (S.rgbOn){ S.rgbOn=false; S.rgbValue=0; __valVirt=0; if(N)N.setRgbPower(false); }
             stickDead=true;
+          }
+          stickS=sNow;
+        }
+        if (!stickDead){
+          let dT=((ang-S.hue+540)%360)-180;
+          let dAngT=((ang-stickLastAng+540)%360)-180; stickLastAng=ang;
+          if (Math.abs(dAngT)>60) dAngT=0;
+          const mv=Math.max(-20, Math.min(20, dAngT*0.85 + dT*0.3));
+          if (mv!==0) S.hue=((S.hue+mv)%360+360)%360;
+          const dd=dist-stickDist;
+          if (Math.abs(dd)>=1.2){
+            const dV=Math.max(-12, Math.min(12, dd*0.6/p.R*160));
+            if (__valVirt===null) __valVirt=S.rgbValue;
+            __valVirt=Math.min(100, Math.max(0, __valVirt+dV));
+            if (S.rgbOn && __valVirt<1) __valVirt=1;
+            S.rgbValue = __valVirt<=0 ? 0 : Math.max(1, Math.round(__valVirt));
+            stickDist=dist;
+          }
+          if (stickMin<=16 && dist>=20){
+            let dA=((ang-stickAng+540)%360)-180;
+            if (Math.abs(dA)>120){
+              if (S.rgbOn){ S.rgbOn=false; S.rgbValue=0; __valVirt=0; if(N)N.setRgbPower(false); }
+              stickDead=true;
+            }
           }
         }
         if (!stickDead && dist<=6 && stickMax>=40 && S.rgbOn){ __valVirt=1; S.rgbValue=1; }
@@ -810,7 +825,7 @@ function ringEnd(){
     if (eo) rgbInput(true); else if (N) N.setRgbPower(false);
   }, ms));
   diagLog('end',{hue:Math.round(S.hue), sat:+S.saturation.toFixed(2), rgbOn:S.rgbOn});
-  lastPt=null; dragMode=null; stickBase=null; stickAng=null; stickActive=false; stickDead=false; stickMin=999; __dragRect=null; __dragLight=false; drawBumpNow(); renderRgb(); renderRemote(true);
+  lastPt=null; dragMode=null; stickBase=null; stickAng=null; stickActive=false; stickDead=false; stickMin=999; stickAxis=null; stickS=null; __dragRect=null; __dragLight=false; drawBumpNow(); renderRgb(); renderRemote(true);
   flushDiag();
 }
 remoteScreen.addEventListener('pointerdown', e=>{
@@ -820,7 +835,7 @@ remoteScreen.addEventListener('pointerdown', e=>{
   const p=stagePos(e); const rr=Math.hypot(p.x,p.y);
   if (rr < p.R*0.46) { diagLog('downReject',{why:'range', rrR:+(rr/p.R).toFixed(2)}); return; }
   diagLog('down',{rrR:+(rr/p.R).toFixed(2), hue:Math.round(S.hue), sat:+S.saturation.toFixed(2)});
-  ringDrag=true; lastPt={x:p.x, y:p.y}; dragMode=null; stickBase={x:p.x, y:p.y}; stickAng=null; stickActive=false; stickDead=false; stickMax=0; stickMin=999; stickDist=0; __dragLight=true;
+  ringDrag=true; lastPt={x:p.x, y:p.y}; dragMode=null; stickBase={x:p.x, y:p.y}; stickAng=null; stickActive=false; stickDead=false; stickMax=0; stickMin=999; stickDist=0; stickAxis=null; stickS=null; stickLastAng=0; __dragLight=true;
   try{ remoteScreen.setPointerCapture(e.pointerId); }catch(err){}
   S.saturation=1;
 });
