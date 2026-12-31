@@ -154,7 +154,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 48</div>
+    <div id="menuVer">バンドル 49</div>
   </div>
 
   <section class="card">
@@ -357,7 +357,7 @@ function renderPresets(){
   pc.innerHTML='';
   S.presets.forEach((p,i)=>{
     const b=document.createElement('button'); b.className='chip'; b.textContent=p.label;
-    b.addEventListener('click',()=>{ if(N)N.applyPreset(i); refreshSoon(); toast('プリセット「'+p.label+'」を適用'); });
+    b.addEventListener('click',()=>{ if(N)N.applyPreset(i); refreshSoon(); });
     b.addEventListener('pointerdown',()=>{ pressTimer=setTimeout(()=>{ editingIndex=i; showEdit(p); },550); });
     ['pointerup','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(pressTimer)));
     b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -515,7 +515,7 @@ function renderRemotePresets(){
     if (i<S.presets.length){
       const p=S.presets[i]; d.textContent=p.label;
       if(i===lastPreset) d.classList.add('sel');
-      d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); refreshSoon(); toast('プリセット「'+p.label+'」を適用'); });
+      d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); refreshSoon(); });
       d.addEventListener('pointerdown',()=>{ rpTimer=setTimeout(()=>{ rpLong=true; openDetail(i); },550); });
       ['pointerup','pointerleave'].forEach(ev=>d.addEventListener(ev,()=>clearTimeout(rpTimer)));
       d.addEventListener('contextmenu',e=>e.preventDefault());
