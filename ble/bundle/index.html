@@ -214,7 +214,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 90</div>
+    <div id="menuVer">バンドル 92</div>
   </div>
 
   <section class="card">
@@ -239,7 +239,7 @@ header h1{ flex:1; margin-left:8px; }
   </section>
 
   <section class="card">
-    <h2>点灯タイマー</h2>
+    <div class="card-head"><h2>点灯タイマー</h2><button class="switch sm on" id="timerOnOff" role="switch" aria-checked="true" aria-label="プリセットのタイマーのオンオフ" style="display:none"><span class="knob"></span></button></div>
     <div id="timerList"></div>
     <div class="timer-add">
       <input type="date" id="timerDate">
@@ -829,7 +829,7 @@ function renderRemotePresets(){
       const cr=document.createElement('span'); cr.className='cr';
       if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.style.boxShadow='0 0 10px rgba('+tc[0]+','+tc[1]+','+tc[2]+','+(0.18+0.37*bri)+')'; }
       else { cr.style.background='#141519'; cr.style.boxShadow='inset 0 0 0 1px rgba(255,255,255,.07)'; }
-      if (p.timerMinutes>=0){ const bd=document.createElement('span'); bd.className='pp-clock'; bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/></svg>'; pp.appendChild(bd); }
+      if (p.timerMinutes>=0){ const bd=document.createElement('span'); bd.className='pp-clock'; if (p.timerEnabled===false) bd.style.opacity='.45'; bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/></svg>'; pp.appendChild(bd); }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
       if(i===lastPreset) d.classList.add('sel');
       d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); const p=S.presets[i]; if(p){ S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.rgbOn=p.rgbOn; S.hue=p.hue; S.saturation=p.saturation; S.rgbValue=p.rgbValue; nightOn=!!(p.mainOn && p.brightness<=10 && p.colorTemp<=0); invertCalibratedState(); renderMain(); renderRemote(); } refreshSoon(); });
@@ -845,12 +845,18 @@ function renderRemotePresets(){
 }
 // 詳細設定の開閉
 const presetActions=document.getElementById('presetActions'), presetNameInput=document.getElementById('presetNameInput'), detailTitle=document.getElementById('detailTitle');
+const timerOnOff=document.getElementById('timerOnOff');
+let presetTimerEnabled=true;
+function renderTimerOnOff(){ timerOnOff.classList.toggle('on',presetTimerEnabled); timerOnOff.setAttribute('aria-checked',presetTimerEnabled); }
+timerOnOff.addEventListener('click',()=>{ presetTimerEnabled=!presetTimerEnabled; renderTimerOnOff(); });
 const TIMER_NOTE_NORMAL='追加時点の設定で両方点きます。曜日は繰り返し、全部で毎日。';
 const TIMER_NOTE_EDIT='曜日を選ぶと、このプリセットのタイマーになります。選ばなければタイマーなしです。';
 function setTimerCardMode(editing){
   const tl=document.getElementById('timerList'), addBtn=document.getElementById('timerAdd'), note=document.querySelector('.timer-note'), dateEl=document.getElementById('timerDate');
   if (tl) tl.style.display = editing ? 'none' : '';
   if (addBtn) addBtn.style.display = editing ? 'none' : '';
+  const timerSwitchSupported = S.presets.some(p=>p && ('timerEnabled' in p));
+  timerOnOff.style.display = (editing && timerSwitchSupported) ? '' : 'none';
   if (dateEl){ dateEl.style.display = editing ? 'none' : ''; dateEl.disabled = !!editing; }
   if (note) note.textContent = editing ? TIMER_NOTE_EDIT : TIMER_NOTE_NORMAL;
 }
@@ -917,6 +923,9 @@ function openDetail(target){
     document.getElementById('paDelete').style.display = presetTarget==='new' ? 'none' : '';
     document.getElementById('paCopy').textContent = presetTarget==='new' ? '保存' : 'コピーして保存';
     const p = presetTarget==='new' ? null : S.presets[presetTarget];
+    presetTimerEnabled = p ? (p.timerEnabled!==false) : true;
+    if (p && p.timerMinutes>=0 && N){ try{ const ts=JSON.parse(N.getTimersJson()); const linked=ts.find(t=>t.presetId && p.id && t.presetId===p.id); if (linked) presetTimerEnabled=!!linked.enabled; }catch(e){} }
+    renderTimerOnOff();
     const wdBox=document.getElementById('timerWd');
     if (wdBox){ const mask=(p&&p.timerMinutes>=0)?(p.timerWeekdays||0):0; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.classList.toggle('on', ((mask>>Number(b.dataset.d))&1)===1)); }
     if (p && p.timerMinutes>=0){ const te=document.getElementById('timerTime'); if(te) te.value=String(Math.floor(p.timerMinutes/60)).padStart(2,'0')+':'+String(p.timerMinutes%60).padStart(2,'0'); }
@@ -928,12 +937,26 @@ function closeDetail(){
   renderRemote();
 }
 document.getElementById('backBtn').addEventListener('click',closeDetail);
+// 詳細画面は、操作部分以外の場所を右へスワイプしても戻れる
+let swipeBack=null;
+detailScreen.style.touchAction='pan-y';
+detailScreen.addEventListener('pointerdown',e=>{
+  if (e.target.closest('input,button,.chip,#menu')){ swipeBack=null; return; }
+  swipeBack={x:e.clientX, y:e.clientY};
+});
+detailScreen.addEventListener('pointermove',e=>{
+  if (!swipeBack) return;
+  const dx=e.clientX-swipeBack.x, dy=e.clientY-swipeBack.y;
+  if (dx>70 && Math.abs(dy)<50){ swipeBack=null; closeDetail(); }
+});
+['pointerup','pointercancel'].forEach(ev=>detailScreen.addEventListener(ev,()=>{ swipeBack=null; }));
 function presetTimerArgs(){
   let mask=0;
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ mask|=(1<<Number(b.dataset.d)); });
   const te=document.getElementById('timerTime');
   if (mask===0 || !te || !te.value) return [-1, 0];
   const tp=te.value.split(':').map(Number);
+  if (!presetTimerEnabled) mask|=256;
   return [tp[0]*60+tp[1], mask];
 }
 function savePresetFlow(label){
