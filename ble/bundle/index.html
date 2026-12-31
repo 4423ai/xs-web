@@ -155,7 +155,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 66</div>
+    <div id="menuVer">バンドル 67</div>
   </div>
 
   <section class="card">
@@ -424,7 +424,7 @@ function renderRemote(light){
   const kc0=calRGB(S.hue);
   const R=stage.getBoundingClientRect().width/2;
   if (R>0){
-    const kr=R*1.04, rad=S.hue*Math.PI/180;
+    const kr=R*0.99, rad=S.hue*Math.PI/180;
     knob.style.left=(R + kr*Math.sin(rad))+'px';
     knob.style.top=(R - kr*Math.cos(rad))+'px';
     rKnobGlow.style.left=knob.style.left; rKnobGlow.style.top=knob.style.top;
@@ -445,14 +445,14 @@ function renderRemote(light){
   knob.style.display=S.rgbOn?'block':'none';
   if (S.rgbOn){
     const kc=kc0, krgb=kc[0]+','+kc[1]+','+kc[2];
-    const dd=Math.round(30+8*S.saturation);
+    const dd=Math.round(36+10*S.saturation);
     knob.style.width=dd+'px'; knob.style.height=dd+'px';
     knob.style.transform='translate(-50%,-50%)';
-    knob.style.background='radial-gradient(circle, #060607 62%, rgba(6,6,7,.9) 78%, rgba(6,6,7,0) 88%)';
-    knob.style.boxShadow='inset 0 0 0 1.5px rgba('+krgb+',.9), inset 0 0 6px rgba('+krgb+',.35), 0 0 12px rgba('+krgb+',.45)';
-    const cs=Math.round(72+48*S.saturation);
-    rKnobGlow.style.width=cs+'px'; rKnobGlow.style.height=cs+'px';
-    rKnobGlow.style.background='radial-gradient(circle, rgba('+krgb+',.14) 0%, rgba('+krgb+',.05) 48%, rgba('+krgb+',0) 68%)';
+    knob.style.background='radial-gradient(circle, #050505 55%, #050505 78%, rgba(5,5,5,0) 92%)';
+    knob.style.boxShadow='0 0 14px rgba('+krgb+',.75), 0 0 30px rgba('+krgb+',.30)';
+    rKnobGlow.style.width=Math.round(dd*2.7)+'px'; rKnobGlow.style.height=Math.round(dd*1.55)+'px';
+    rKnobGlow.style.transform='translate(-50%,-50%) rotate('+S.hue+'deg)';
+    rKnobGlow.style.background='radial-gradient(ellipse, rgba('+krgb+',.5) 0%, rgba('+krgb+',.20) 42%, rgba('+krgb+',0) 68%)';
   }
   const sf=0.3+0.7*S.saturation;
   rLine.style.opacity=0.3+0.7*gf;
