@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
-    <div id="menuVer">バンドル 97</div>
+    <div id="menuVer">バンドル 98</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -893,12 +893,16 @@ function renderTimers(){
     box.appendChild(row);
   });
 }
-function initTimerForm(){
+function resetTimerForm(){
   const now=new Date(); const tmr=new Date(now.getTime()+86400000);
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const dateEl=document.getElementById('timerDate'), timeEl=document.getElementById('timerTime');
-  if (dateEl && !dateEl.value) dateEl.value=iso(tmr);
-  if (timeEl && !timeEl.value) timeEl.value='07:45';
+  if (dateEl) dateEl.value=iso(tmr);
+  if (timeEl) timeEl.value='07:45';
+  document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>b.classList.remove('on'));
+}
+function initTimerForm(){
+  const dateEl=document.getElementById('timerDate'), timeEl=document.getElementById('timerTime');
   const wdBox=document.getElementById('timerWd');
   if (wdBox && !wdBox.__wired){ wdBox.__wired=true; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.addEventListener('click', ()=>b.classList.toggle('on'))); }
   const add=document.getElementById('timerAdd');
@@ -924,7 +928,7 @@ function openDetail(target){
   if (N && N.setDetailOpen) N.setDetailOpen(true);
   presetTarget=(target===undefined?null:target);
   remoteScreen.style.display='none'; detailScreen.style.display='flex';
-  initTimerForm(); renderTimers();
+  initTimerForm(); resetTimerForm(); renderTimers();
   if (presetTarget===null){ presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display=''; }
   else {
     presetActions.style.display='block'; setTimerCardMode(true);
@@ -978,6 +982,7 @@ function savePresetFlow(label){
 }
 function exitPresetEdit(){
   presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display='';
+  resetTimerForm(); renderTimers();
   refreshSoon();
 }
 function presetNameValue(fallback){
