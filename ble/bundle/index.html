@@ -112,7 +112,7 @@ html,body{ overflow-x:hidden; }
 #rAmbient{ position:absolute; inset:0; pointer-events:none; z-index:0; }
 #rBump{ position:absolute; inset:-45%; width:190%; height:190%; z-index:2; pointer-events:none; }
 #rShield{ position:absolute; inset:2%; border-radius:50%; pointer-events:none; z-index:1;
-  background:radial-gradient(circle, #0c0d10 84%, rgba(12,13,16,.55) 91%, rgba(12,13,16,0) 96%); }
+  background:radial-gradient(circle, #0c0d10 76%, rgba(12,13,16,.45) 83%, rgba(12,13,16,0) 88%); }
 #rVeil{ position:absolute; inset:5%; border-radius:50%; pointer-events:none; z-index:2;
   background:radial-gradient(circle, rgba(0,0,0,.62) 55%, rgba(0,0,0,.38) 78%, rgba(0,0,0,0) 98%); }
 #rTempWash{ position:absolute; inset:0; pointer-events:none; z-index:0; }
@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 72</div>
+    <div id="menuVer">バンドル 73</div>
   </div>
 
   <section class="card">
@@ -476,7 +476,7 @@ function drawBumpNow(){
   const px=Math.round(W*1.9*2);
   if(cv.width!==px){ cv.width=px; cv.height=px; }
   const ctx=cv.getContext('2d'); ctx.clearRect(0,0,px,px);
-  const k=px/(1.9*W), C=px/2, Rbase=0.90*(W/2);
+  const k=px/(1.9*W), C=px/2, Rbase=0.97*(W/2);
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
