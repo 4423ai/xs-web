@@ -74,7 +74,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .r-top{ display:flex; justify-content:space-between; align-items:center; padding:2px 4px 0; }
 .r-ble{ font-size:11.5px; letter-spacing:.22em; color:#b9b4aa; display:flex; align-items:center; gap:7px; }
 .r-ble i{ width:7px; height:7px; border-radius:50%; background:#ffd9a0; box-shadow:0 0 8px rgba(255,217,160,.9); }
-.r-stage{ position:relative; width:min(67vw,256px); aspect-ratio:1; margin:5vh auto 0; flex:none; touch-action:none; }
+.r-stage{ position:relative; width:min(67vw,256px); aspect-ratio:1; margin:20vh auto 0; flex:none; touch-action:none; }
 .r-halo,.r-glow,.r-line{ position:absolute; border-radius:50%; pointer-events:none;
   background:conic-gradient(from -90deg,#f00,#ff8000,#ff0,#80ff00,#0f0,#00ff80,#0ff,#0080ff,#00f,#8000ff,#f0f,#ff0080,#f00); }
 .r-halo{ inset:-6%; -webkit-mask:radial-gradient(farthest-side, transparent 88%, #000 92%); mask:radial-gradient(farthest-side, transparent 88%, #000 92%); filter:blur(24px); opacity:.35; }
@@ -155,7 +155,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 51</div>
+    <div id="menuVer">バンドル 52</div>
   </div>
 
   <section class="card">
@@ -481,9 +481,17 @@ function stepIdx(steps, v, dir){
   if (dir>0){ for(let i=0;i<steps.length;i++) if(steps[i]>v) return i; return steps.length-1; }
   for(let i=steps.length-1;i>=0;i--) if(steps[i]<v) return i; return 0;
 }
-function ensureMainOn(){ if(!S.powerOn){ S.powerOn=true; if(N)N.setPower(true); } }
-function stepB(dir){ ensureMainOn(); nightOn=false; S.brightness=STEPS_B[stepIdx(STEPS_B,S.brightness,dir)]; renderMain(); mainInput(true); renderRemote(true); }
-function stepT(dir){ ensureMainOn(); nightOn=false; S.colorTemp=STEPS_T[stepIdx(STEPS_T,S.colorTemp,dir)]; renderMain(); mainInput(true); renderRemote(true); }
+// 消灯中に電源オンと明るさを続けて送ると、電源オンの送信が明るさに上書きされて届かず点灯しないことがある。
+// 電源オンを先に送りきってから、少し置いて明るさを送る。
+let levelTimer=null;
+function sendMainNow(){
+  if (!S.powerOn){
+    S.powerOn=true; if(N)N.setPower(true); renderMain();
+    clearTimeout(levelTimer); levelTimer=setTimeout(()=>mainInput(true), 900);
+  } else mainInput(true);
+}
+function stepB(dir){ nightOn=false; S.brightness=STEPS_B[stepIdx(STEPS_B,S.brightness,dir)]; renderMain(); sendMainNow(); renderRemote(true); }
+function stepT(dir){ nightOn=false; S.colorTemp=STEPS_T[stepIdx(STEPS_T,S.colorTemp,dir)]; renderMain(); sendMainNow(); renderRemote(true); }
 const zoneTop=document.getElementById('zoneTop'), zoneBottom=document.getElementById('zoneBottom'),
       zoneLeft=document.getElementById('zoneLeft'), zoneRight=document.getElementById('zoneRight');
 [zoneTop,zoneBottom,zoneLeft,zoneRight].forEach(z=>z.addEventListener('pointerdown',e=>e.stopPropagation()));
@@ -499,8 +507,7 @@ centerBtn.addEventListener('click',()=>{
     // 点灯：通常照明だけ（色温度は真ん中）。RGBは点けも消しもしない
     if (prevMain){ S.brightness=prevMain.b; prevMain=null; }
     S.colorTemp=50; nightOn=false;
-    S.powerOn=true; if(N)N.setPower(true);
-    renderMain(); mainInput(true);
+    renderMain(); sendMainNow();
   } else if (m==='on'){
     // 常夜灯：通常照明を暗く暖かく
     prevMain={b:S.brightness, t:S.colorTemp}; nightOn=true;
