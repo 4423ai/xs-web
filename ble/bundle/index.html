@@ -157,7 +157,6 @@ header h1{ flex:1; margin-left:8px; }
 .pa-row button{ flex:1; padding:10px 0; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#eef; }
 #paOverwrite{ background:linear-gradient(135deg, var(--accent), var(--accent2)); border:none; color:#fff; }
 #paDelete{ color:#ff9a8a; }
-.timer-preset-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; color:#cfc9bd; padding:2px 0 8px; }
 .pp-clock{ position:absolute; right:-3px; bottom:-3px; width:17px; height:17px; border-radius:50%; background:#101114; border:1px solid rgba(255,255,255,.45); display:flex; align-items:center; justify-content:center; z-index:2; }
 .pp-clock svg{ width:11px; height:11px; }
 .r-dot{ width:22px; height:22px; background:none !important; -webkit-mask:none; mask:none; }
@@ -214,7 +213,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 88</div>
+    <div id="menuVer">バンドル 89</div>
   </div>
 
   <section class="card">
@@ -240,7 +239,6 @@ header h1{ flex:1; margin-left:8px; }
 
   <section class="card">
     <h2>点灯タイマー</h2>
-    <div class="timer-preset-row" id="timerPresetRow" style="display:none"><span>編集中のプリセットのタイマーとして保存</span><button class="switch sm" id="timerPresetToggle" role="switch" aria-checked="false" aria-label="プリセットのタイマー"><span class="knob"></span></button></div>
     <div id="timerList"></div>
     <div class="timer-add">
       <input type="date" id="timerDate">
@@ -846,10 +844,16 @@ function renderRemotePresets(){
   }
 }
 // 詳細設定の開閉
-const presetActions=document.getElementById('presetActions'), paLabel=document.getElementById('paLabel'), timerPresetRow=document.getElementById('timerPresetRow'), timerPresetToggle=document.getElementById('timerPresetToggle');
-let presetTimerOn=false;
-function renderPresetTimerToggle(){ timerPresetToggle.classList.toggle('on',presetTimerOn); timerPresetToggle.setAttribute('aria-checked',presetTimerOn); }
-timerPresetToggle.addEventListener('click',()=>{ presetTimerOn=!presetTimerOn; renderPresetTimerToggle(); });
+const presetActions=document.getElementById('presetActions'), paLabel=document.getElementById('paLabel');
+const TIMER_NOTE_NORMAL='追加時点の設定で両方点きます。曜日は繰り返し、全部で毎日。';
+const TIMER_NOTE_EDIT='曜日を選ぶと、このプリセットのタイマーになります。選ばなければタイマーなしです。';
+function setTimerCardMode(editing){
+  const tl=document.getElementById('timerList'), addBtn=document.getElementById('timerAdd'), note=document.querySelector('.timer-note'), dateEl=document.getElementById('timerDate');
+  if (tl) tl.style.display = editing ? 'none' : '';
+  if (addBtn) addBtn.style.display = editing ? 'none' : '';
+  if (dateEl){ dateEl.style.display = editing ? 'none' : ''; dateEl.disabled = !!editing; }
+  if (note) note.textContent = editing ? TIMER_NOTE_EDIT : TIMER_NOTE_NORMAL;
+}
 let timers=[];
 function renderTimers(){
   try{ timers=JSON.parse(N.getTimersJson()||'[]'); }catch(e){ timers=[]; }
@@ -904,36 +908,31 @@ function openDetail(target){
   presetTarget=(target===undefined?null:target);
   remoteScreen.style.display='none'; detailScreen.style.display='flex';
   initTimerForm(); renderTimers();
-  const dateEl=document.getElementById('timerDate');
-  if (presetTarget===null){ presetActions.style.display='none'; timerPresetRow.style.display='none'; if(dateEl)dateEl.disabled=false; }
+  if (presetTarget===null){ presetActions.style.display='none'; setTimerCardMode(false); }
   else {
-    presetActions.style.display='block'; timerPresetRow.style.display='flex'; if(dateEl)dateEl.disabled=true;
+    presetActions.style.display='block'; setTimerCardMode(true);
     paLabel.textContent = presetTarget==='new' ? '新しいプリセット' : 'プリセット「'+S.presets[presetTarget].label+'」';
     document.getElementById('paOverwrite').style.display = presetTarget==='new' ? 'none' : '';
     document.getElementById('paDelete').style.display = presetTarget==='new' ? 'none' : '';
     document.getElementById('paCopy').textContent = presetTarget==='new' ? '保存' : 'コピーして保存';
     const p = presetTarget==='new' ? null : S.presets[presetTarget];
-    presetTimerOn = !!(p && p.timerMinutes>=0);
-    renderPresetTimerToggle();
     const wdBox=document.getElementById('timerWd');
     if (wdBox){ const mask=(p&&p.timerMinutes>=0)?(p.timerWeekdays||0):0; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.classList.toggle('on', ((mask>>Number(b.dataset.d))&1)===1)); }
     if (p && p.timerMinutes>=0){ const te=document.getElementById('timerTime'); if(te) te.value=String(Math.floor(p.timerMinutes/60)).padStart(2,'0')+':'+String(p.timerMinutes%60).padStart(2,'0'); }
   }
 }
 function closeDetail(){
-  presetTarget=null; presetActions.style.display='none'; timerPresetRow.style.display='none'; const de=document.getElementById('timerDate'); if(de)de.disabled=false;
+  presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false);
   detailScreen.style.display='none'; remoteScreen.style.display='flex';
   renderRemote();
 }
 document.getElementById('backBtn').addEventListener('click',closeDetail);
 function presetTimerArgs(){
-  if (!presetTimerOn) return [-1, 0];
-  const te=document.getElementById('timerTime');
-  if (!te || !te.value) return [-1, 0];
-  const tp=te.value.split(':').map(Number);
   let mask=0;
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ mask|=(1<<Number(b.dataset.d)); });
-  if (mask===0) mask=127;
+  const te=document.getElementById('timerTime');
+  if (mask===0 || !te || !te.value) return [-1, 0];
+  const tp=te.value.split(':').map(Number);
   return [tp[0]*60+tp[1], mask];
 }
 function savePresetFlow(label){
@@ -942,8 +941,7 @@ function savePresetFlow(label){
   if(N){ if(N.savePresetWithTimer) N.savePresetWithTimer(label, args[0], args[1]); else N.savePreset(label); }
 }
 function exitPresetEdit(){
-  presetTarget=null; presetActions.style.display='none'; timerPresetRow.style.display='none';
-  const de=document.getElementById('timerDate'); if(de)de.disabled=false;
+  presetTarget=null; presetActions.style.display='none'; setTimerCardMode(false);
   refreshSoon();
 }
 document.getElementById('paOverwrite').addEventListener('click',()=>{
