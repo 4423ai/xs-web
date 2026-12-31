@@ -195,7 +195,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 112</div>
+    <div id="menuVer">バンドル 113</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -498,7 +498,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:112, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:113, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -685,7 +685,7 @@ function renderRemote(light){
         if(ico){ ico.setAttribute('stroke','#fff6e8'); ico.style.filter=''; }
         document.querySelectorAll('.r-pm path').forEach(p=>p.setAttribute('stroke','#f3ead8'));
         document.querySelectorAll('.r-pm svg').forEach(p=>p.style.filter='');
-        document.querySelectorAll('.r-lines i').forEach(p=>{ p.style.background='rgba(255,255,255,.12)'; p.style.boxShadow=''; p.style.filter=''; p.style.width='84%'; });
+        document.querySelectorAll('.r-lines i').forEach(p=>{ p.style.background='linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 26%, rgba(255,255,255,0.26) 50%, rgba(255,255,255,0) 74%, rgba(255,255,255,0) 100%)'; p.style.boxShadow=''; p.style.filter=''; p.style.width=''; });
         const aw=document.getElementById('arcWarm'), ac=document.getElementById('arcCool');
         if(aw) aw.setAttribute('opacity','0.15'); if(ac) ac.setAttribute('opacity','0.15');
       }
