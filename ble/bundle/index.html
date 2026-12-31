@@ -111,14 +111,14 @@ html,body{ overflow-x:hidden; }
 .r-pm.minus{ bottom:10%; }
 .r-dot{ position:absolute; top:50%; width:78px; height:78px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:3; }
 .r-dot::before, .r-dot::after{ content:''; position:absolute; inset:0; border-radius:50%; }
-.r-dot.warm{ left:14.5%; background-image:radial-gradient(circle, rgba(255,180,94,.45) 0.4px, transparent 0.6px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 60%, transparent 99%); mask:radial-gradient(circle, #000 60%, transparent 99%); }
-.r-dot.warm i{ position:absolute; inset:0; border-radius:50%; background-image:radial-gradient(circle, rgba(255,180,94,.7) 0.6px, transparent 0.85px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 42%, transparent 74%); mask:radial-gradient(circle, #000 42%, transparent 74%); }
-.r-dot.warm::before{ background-image:radial-gradient(circle, rgba(255,180,94,.92) 0.8px, transparent 1.0px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 20%, transparent 48%); mask:radial-gradient(circle, #000 20%, transparent 48%); }
-.r-dot.warm::after{ background-image:radial-gradient(circle, rgba(255,192,122,1) 1.0px, transparent 1.25px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 7%, transparent 26%); mask:radial-gradient(circle, #000 7%, transparent 26%); }
-.r-dot.cool{ left:85.5%; background-image:radial-gradient(circle, rgba(188,216,255,.45) 0.4px, transparent 0.6px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 60%, transparent 99%); mask:radial-gradient(circle, #000 60%, transparent 99%); }
-.r-dot.cool i{ position:absolute; inset:0; border-radius:50%; background-image:radial-gradient(circle, rgba(188,216,255,.7) 0.6px, transparent 0.85px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 42%, transparent 74%); mask:radial-gradient(circle, #000 42%, transparent 74%); }
-.r-dot.cool::before{ background-image:radial-gradient(circle, rgba(188,216,255,.92) 0.8px, transparent 1.0px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 20%, transparent 48%); mask:radial-gradient(circle, #000 20%, transparent 48%); }
-.r-dot.cool::after{ background-image:radial-gradient(circle, rgba(214,231,255,1) 1.0px, transparent 1.25px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 7%, transparent 26%); mask:radial-gradient(circle, #000 7%, transparent 26%); }
+.r-dot.warm{ left:14.5%; background-image:radial-gradient(circle, rgba(255,180,94,.45) 0.25px, transparent 0.35px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 60%, transparent 99%); mask:radial-gradient(circle, #000 60%, transparent 99%); }
+.r-dot.warm i{ position:absolute; inset:0; border-radius:50%; background-image:radial-gradient(circle, rgba(255,180,94,.7) 0.35px, transparent 0.5px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 42%, transparent 74%); mask:radial-gradient(circle, #000 42%, transparent 74%); }
+.r-dot.warm::before{ background-image:radial-gradient(circle, rgba(255,180,94,.92) 0.5px, transparent 0.6px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 20%, transparent 48%); mask:radial-gradient(circle, #000 20%, transparent 48%); }
+.r-dot.warm::after{ background-image:radial-gradient(circle, rgba(255,192,122,1) 0.6px, transparent 0.75px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 7%, transparent 26%); mask:radial-gradient(circle, #000 7%, transparent 26%); }
+.r-dot.cool{ left:85.5%; background-image:radial-gradient(circle, rgba(188,216,255,.45) 0.25px, transparent 0.35px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 60%, transparent 99%); mask:radial-gradient(circle, #000 60%, transparent 99%); }
+.r-dot.cool i{ position:absolute; inset:0; border-radius:50%; background-image:radial-gradient(circle, rgba(188,216,255,.7) 0.35px, transparent 0.5px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 42%, transparent 74%); mask:radial-gradient(circle, #000 42%, transparent 74%); }
+.r-dot.cool::before{ background-image:radial-gradient(circle, rgba(188,216,255,.92) 0.5px, transparent 0.6px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 20%, transparent 48%); mask:radial-gradient(circle, #000 20%, transparent 48%); }
+.r-dot.cool::after{ background-image:radial-gradient(circle, rgba(214,231,255,1) 0.6px, transparent 0.75px); background-size:6.5px 6.5px; background-position:center; -webkit-mask:radial-gradient(circle, #000 7%, transparent 26%); mask:radial-gradient(circle, #000 7%, transparent 26%); }
 .r-zone{ position:absolute; z-index:4; cursor:pointer; touch-action:none; }
 .r-zone.top{ left:31%; top:6%; width:38%; height:29%; }
 .r-zone.bottom{ left:31%; bottom:6%; width:38%; height:29%; }
@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 137</div>
+    <div id="menuVer">バンドル 138</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -592,7 +592,7 @@ function drawBumpNow(){
             const lf=0.15+0.85*ggW;
             if (__hueHalo){ const c=hsvToRgb(tt,1,1); col='rgba('+c[0]+','+c[1]+','+c[2]+','+lf.toFixed(3)+')'; }
             else col='rgba(255,255,255,'+lf.toFixed(3)+')';
-          } else col=__farCols[tt];
+          } else { const df=0.25+0.75*Math.exp(-(d*d)/(95*95)); const c=hsvToRgb(tt,1,df); col='rgb('+c[0]+','+c[1]+','+c[2]+')'; }
           grad.addColorStop(t/360, col);
         }
         const pts=[];
@@ -637,6 +637,7 @@ function drawBumpNow(){
         step = glow? 2 : 2; ov = glow? 1.6 : 1.25; wmod=1-0.8*Math.exp(-Math.pow((ad-180)/70,2)); col=__farCols[t];
       }
       if (core){ col = __hueHalo? __farCols[t] : __coreCols[t]; }
+      if (!core){ const df=0.25+0.75*Math.exp(-(d*d)/(95*95)); const m=/rgb\((\d+),(\d+),(\d+)\)/.exec(col); if (m) col='rgb('+Math.round(m[1]*df)+','+Math.round(m[2]*df)+','+Math.round(m[3]*df)+')'; }
       if (!S.rgbOn) wmod=1;
       const wdt=1.8*wmod*k*(core?1.25:1);
       const r=(Rbase+1.8*(wmod-1)/2)*k;
