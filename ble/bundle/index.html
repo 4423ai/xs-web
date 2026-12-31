@@ -195,7 +195,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 107</div>
+    <div id="menuVer">バンドル 108</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -498,7 +498,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:107, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:108, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -516,7 +516,7 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null;
 
-let __bumpKey='', __bumpQueued=false, __glowCv=null, __farCols=null, __farKey=-1;
+let __bumpKey='', __bumpQueued=false, __glowCv=null, __farCols=null, __farKey=-1, __coreCols=null;
 function drawBump(){
   const stg=document.getElementById('rStage'); const W=stg? (stg.clientWidth||292) : 292;
   const key=Math.round(S.hue)+'|'+S.rgbValue+'|'+(S.rgbOn?1:0)+'|'+W;
@@ -562,10 +562,10 @@ function drawBumpNow(){
   const ds=1;
   const fkey=Math.round(ds*200);
   if (__farKey!==fkey){
-    __farKey=fkey; __farCols=[];
-    for(let t=0;t<360;t++){ const c=hsvToRgb(t,ds,1); __farCols.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); }
+    __farKey=fkey; __farCols=[]; __coreCols=[];
+    for(let t=0;t<360;t++){ const c=hsvToRgb(t,ds,1); __farCols.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); __coreCols.push('rgb('+Math.round(c[0]+(255-c[0])*0.82)+','+Math.round(c[1]+(255-c[1])*0.82)+','+Math.round(c[2]+(255-c[2])*0.82)+')'); }
   }
-  const seg=(c2, q, alpha, glow)=>{
+  const seg=(c2, q, alpha, glow, core)=>{
     c2.lineCap='round';
     let t=0;
     while(t<360){
@@ -587,7 +587,8 @@ function drawBumpNow(){
       } else {
         step = glow? 4 : 1; ov = glow? 2.7 : 1.1; wmod=1; col=__farCols[t];
       }
-      const wdt=1.8*wmod*k;
+      if (core) col=__coreCols[t];
+      const wdt=1.8*wmod*k*(core?0.58:1);
       const r=(Rbase+1.8*(wmod-1)/2)*k;
       c2.strokeStyle=col;
       c2.globalAlpha=(S.rgbOn? 1 : 0.18)*alpha;
@@ -618,6 +619,7 @@ function drawBumpNow(){
     ctx.restore();
   }
   seg(ctx, 1, 1, false);
+  if (S.rgbOn) seg(ctx, 1, 1, false, true);
   ctx.globalAlpha=1;
 }
 let __ambKey='';
@@ -764,6 +766,11 @@ function ringEnd(){
   __valVirt=null;
   if (S.rgbOn) rgbInput(true);
   else if (N) N.setRgbPower(false);
+  const eh=S.hue, ev=S.rgbValue, eo=S.rgbOn;
+  [900, 2200].forEach(ms=>setTimeout(()=>{
+    if (ringDrag || S.rgbOn!==eo || S.hue!==eh || S.rgbValue!==ev) return;
+    if (eo) rgbInput(true); else if (N) N.setRgbPower(false);
+  }, ms));
   diagLog('end',{hue:Math.round(S.hue), sat:+S.saturation.toFixed(2), rgbOn:S.rgbOn});
   lastPt=null; dragMode=null; __dragRect=null; renderRgb(); renderRemote(true);
   flushDiag();
