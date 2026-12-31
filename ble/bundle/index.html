@@ -193,7 +193,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 81</div>
+    <div id="menuVer">バンドル 82</div>
   </div>
 
   <section class="card">
@@ -794,7 +794,7 @@ function renderRemotePresets(){
       if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 62%, rgb('+c[0]+','+c[1]+','+c[2]+') 63.5%, rgb('+c[0]+','+c[1]+','+c[2]+') 70%, rgba(0,0,0,0) 71.5%)'; rg.style.boxShadow='0 0 9px rgba('+c[0]+','+c[1]+','+c[2]+',.45)'; }
       else rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 62%, rgba(255,255,255,.22) 63.5%, rgba(255,255,255,.22) 70%, rgba(0,0,0,0) 71.5%)';
       const cr=document.createElement('span'); cr.className='cr';
-      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.22+0.78*bri; const mc=tc.map(v=>Math.round(16+(v-16)*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.style.boxShadow='0 0 10px rgba('+tc[0]+','+tc[1]+','+tc[2]+','+(0.55*bri)+')'; }
+      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.style.boxShadow='0 0 10px rgba('+tc[0]+','+tc[1]+','+tc[2]+','+(0.18+0.37*bri)+')'; }
       else { cr.style.background='#141519'; cr.style.boxShadow='inset 0 0 0 1px rgba(255,255,255,.07)'; }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
       if(i===lastPreset) d.classList.add('sel');
