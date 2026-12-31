@@ -194,7 +194,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 105</div>
+    <div id="menuVer">バンドル 106</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -332,13 +332,13 @@ const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementBy
 function renderRgb(){
   rgbPower.classList.toggle('on',S.rgbOn); rgbPower.setAttribute('aria-checked',S.rgbOn);
   rgbBri.value=Math.round(S.rgbValue/100*255); rgbVal.textContent=Math.round(S.rgbValue);
-  const [r,g,b]=hsvToRgb(S.hue,S.saturation,rgbSendV(S.rgbValue)/100);
+  const [r,g,b]=hsvToRgb(S.hue, rawMode?1:S.saturation, rgbSendV(S.rgbValue)/100);
   const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
   swatch.style.background=hex;
   hueSlider.value=Math.round(S.hue); hueVal.textContent=Math.round(S.hue);
   document.querySelectorAll('.colorchip').forEach(ch=>{
     const h=+ch.dataset.h, s=+ch.dataset.s;
-    ch.classList.toggle('sel', Math.abs(h-S.hue)<3 && Math.abs(s-S.saturation)<0.03);
+    ch.classList.toggle('sel', Math.abs(h-S.hue)<3 && Math.abs(s-(rawMode?1:S.saturation))<0.03);
   });
   document.body.style.background=S.rgbOn?`radial-gradient(120% 55% at 50% -5%, rgba(${r},${g},${b},.20), rgba(0,0,0,0) 60%), #0a0c11`:'#0a0c11'; hexText.textContent=hex+`（R ${r} / G ${g} / B ${b}）`;
 }
@@ -396,7 +396,7 @@ function rgbSendV(v){ v=+v||0; if (v<=0) return 0; const n=Math.max(1,v); return
 function rgbDispV(p){ p=+p||0; if (p<=0) return 0; if (p<=RGB_FLOOR) return 1; return 1 + (p-RGB_FLOOR)*99/(100-RGB_FLOOR); }
 function rgbInput(send){
   if (N){
-    const [r,g,b]=hsvToRgb(S.hue,S.saturation,rgbSendV(S.rgbValue)/100);
+    const [r,g,b]=hsvToRgb(S.hue, rawMode?1:S.saturation, rgbSendV(S.rgbValue)/100);
     const [cr,cg,cb]=rawMode?[r,g,b]:applyCal(r,g,b);
     const [h,s,v]=rgbToHsv(cr,cg,cb);
     N.rgbInput(h,s,Math.round(v));
@@ -420,9 +420,9 @@ function rgbMaybeSend(){
   if (!S.rgbRealtime || !S.rgbOn) return;
   const now=Date.now(); if (now-lastRgbSend>=180){ lastRgbSend=now; rgbInput(true); }
 }
-rgbBri.addEventListener('input',()=>{ S.rgbValue=+rgbBri.value/255*100; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+rgbBri.addEventListener('input',()=>{ S.rgbValue=+rgbBri.value/255*100; S.saturation=1; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 rgbBri.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
-hueSlider.addEventListener('input',()=>{ S.hue=+hueSlider.value; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+hueSlider.addEventListener('input',()=>{ S.hue=+hueSlider.value; S.saturation=1; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 rgbPower.addEventListener('click',()=>{ S.rgbOn=!S.rgbOn; renderRgb(); if(N)N.setRgbPower(S.rgbOn); });
 
@@ -497,7 +497,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:105, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:106, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -1061,9 +1061,8 @@ function calRGB(h){
   return [Math.round(cr*k), Math.round(cg*k), Math.round(cb*k)];
 }
 function calDisplayColor(h){ const c=calRGB(h); return 'rgb('+c[0]+','+c[1]+','+c[2]+')'; }
-function dispSat(){ return 0.45 + 0.55*S.saturation; }
 function updateGradients(){
-  const stops=[]; for(let a=0;a<360;a+=15){ const c=hsvToRgb(a,dispSat(),1); stops.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); } stops.push(stops[0]);
+  const stops=[]; for(let a=0;a<360;a+=15){ const c=hsvToRgb(a,1,1); stops.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); } stops.push(stops[0]);
   const joined=stops.join(',');
   const cg='conic-gradient(from 0deg, '+joined+')';
   rLine.style.background=cg; rGlow.style.background=cg; rHalo.style.background=cg;
