@@ -103,14 +103,10 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; padding:0; transition:all .3s; }
 .r-center svg{ width:30%; height:30%; }
 #rBriVal{ display:none; font-size:17px; font-weight:300; color:#fff6e8; letter-spacing:.03em; }
-#rLightClip{ position:absolute; inset:0; pointer-events:none; z-index:1;
-  -webkit-mask:radial-gradient(farthest-side, transparent 82%, #000 90%); mask:radial-gradient(farthest-side, transparent 82%, #000 90%); }
-#rArc{ position:absolute; inset:0; border-radius:50%; filter:blur(6px); mix-blend-mode:screen; pointer-events:none;
-  -webkit-mask:radial-gradient(farthest-side, transparent 93%, #000 95.5%, #000 98.5%, transparent 99.5%); mask:radial-gradient(farthest-side, transparent 93%, #000 95.5%, #000 98.5%, transparent 99.5%); }
-#rKnobGlow{ position:absolute; width:48px; height:48px; border-radius:50%; transform:translate(-50%,-50%); filter:blur(10px); mix-blend-mode:screen; pointer-events:none; }
+#rKnobGlow{ position:absolute; width:84px; height:84px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:1; }
 .r-center.night{ border-color:rgba(255,190,100,.6); box-shadow:0 0 26px rgba(255,160,60,.28), inset 0 1px 0 rgba(255,255,255,.3); }
 .r-center.off{ opacity:.42; }
-#rKnob{ position:absolute; width:34px; height:34px; border-radius:50%; transform:translate(-50%,-50%); z-index:6; pointer-events:none; mix-blend-mode:screen; }
+#rKnob{ position:absolute; width:34px; height:34px; border-radius:50%; transform:translate(-50%,-50%); z-index:6; pointer-events:none; }
 .r-presets{ display:grid; grid-template-columns:1fr 1fr 1fr; row-gap:26px; margin-top:auto; padding:0 8px 1vh; }
 .r-preset{ text-align:center; font-size:15.5px; letter-spacing:.14em; color:#a9a499; cursor:pointer; padding:6px 2px; -webkit-user-select:none; user-select:none; }
 .r-preset.sel{ color:#ffd9a0; text-shadow:0 0 14px rgba(255,190,90,.75), 0 0 34px rgba(255,170,60,.4); font-weight:600; }
@@ -145,7 +141,7 @@ header h1{ flex:1; margin-left:8px; }
     <button class="r-center" id="rCenter" aria-label="点灯・常夜灯・消灯">
       <svg id="rPowerIcon" viewBox="0 0 24 24" fill="none" stroke="#fff6e8" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg><span id="rBriVal"></span>
     </button>
-    <div id="rLightClip"><div id="rArc"></div><div id="rKnobGlow"></div></div>
+    <div id="rKnobGlow"></div>
     <div id="rKnob"></div>
   </div>
   <div class="r-presets" id="rPresets"></div>
@@ -161,7 +157,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 58</div>
+    <div id="menuVer">バンドル 59</div>
   </div>
 
   <section class="card">
@@ -423,8 +419,7 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       rKnobGlow=document.getElementById('rKnobGlow'),
       centerBtn=document.getElementById('rCenter'),
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool'),
-      rBriVal=document.getElementById('rBriVal'), rPowerIcon=document.getElementById('rPowerIcon'),
-      rArc=document.getElementById('rArc');
+      rBriVal=document.getElementById('rBriVal'), rPowerIcon=document.getElementById('rPowerIcon')
 let valTimer=null;
 function showBriVal(){ rBriVal.textContent=Math.round(S.saturation*100)+'%'; rBriVal.style.display='block'; rPowerIcon.style.display='none'; }
 function hideBriValSoon(){ clearTimeout(valTimer); valTimer=setTimeout(()=>{ rBriVal.style.display='none'; rPowerIcon.style.display=''; },900); }
@@ -432,13 +427,14 @@ let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=
 
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
 function renderRemote(light){
+  const kc0=calRGB(S.hue);
   const R=stage.getBoundingClientRect().width/2;
   if (R>0){
-    const kr=R*0.975, rad=S.hue*Math.PI/180;
+    const kr=R*1.04, rad=S.hue*Math.PI/180;
     knob.style.left=(R + kr*Math.sin(rad))+'px';
     knob.style.top=(R - kr*Math.cos(rad))+'px';
     rKnobGlow.style.left=knob.style.left; rKnobGlow.style.top=knob.style.top;
-    rKnobGlow.style.background=calDisplayColor(S.hue);
+    rKnobGlow.style.background='radial-gradient(circle, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',.55) 0%, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',.18) 40%, rgba('+kc0[0]+','+kc0[1]+','+kc0[2]+',0) 70%)';
   }
   const warm=1-S.colorTemp/100, cool=S.colorTemp/100;
   dotW.style.opacity=0.35+0.65*warm; dotW.style.transform=`translate(-50%,-50%) scale(${0.85+0.3*warm})`;
@@ -446,16 +442,16 @@ function renderRemote(light){
   const gf=S.rgbOn? S.rgbValue/100 : 0;
   knob.style.display=S.rgbOn?'block':'none';
   if (S.rgbOn){
-    const kc=calRGB(S.hue), kcol='rgb('+kc[0]+','+kc[1]+','+kc[2]+')';
+    const kc=kc0, kcol='rgb('+kc[0]+','+kc[1]+','+kc[2]+')';
     const tint=kc.map(c=>Math.round(c+(255-c)*0.45));
     knob.style.background='radial-gradient(circle, rgb('+tint[0]+','+tint[1]+','+tint[2]+') 0%, '+kcol+' 42%, rgba('+kc[0]+','+kc[1]+','+kc[2]+',0) 72%)';
     knob.style.boxShadow='none';
-    rArc.style.background='conic-gradient(from '+(S.hue-32)+'deg, transparent 0deg, rgba('+kc[0]+','+kc[1]+','+kc[2]+',.9) 32deg, transparent 64deg, transparent 360deg)';
   }
-  rArc.style.opacity=gf;
+  const sf=0.3+0.7*S.saturation;
   rLine.style.opacity=0.3+0.7*gf;
-  rGlow.style.opacity=gf;
-  rHalo.style.opacity=0.55*gf;
+  rGlow.style.opacity=gf*sf;
+  rHalo.style.opacity=0.55*gf*sf;
+  updateGradients();
   rKnobGlow.style.opacity=0.65*gf;
   const m=centerMode();
   centerBtn.classList.toggle('night', m==='night');
@@ -474,6 +470,10 @@ function ringMove(e){
     if (dSat!==0) S.saturation=Math.min(1, Math.max(0, S.saturation+dSat));
   }
   lastR=r;
+  if (S.saturation<=0.01){
+    S.saturation=0;
+    if (S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); }
+  } else if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
   renderRemote(true); rgbInput(false); showBriVal();
   const now=Date.now(); if (now-lastDragSend>=50){ lastDragSend=now; if(S.rgbOn) rgbInput(true); }
 }
@@ -611,7 +611,7 @@ function calRGB(h){
 }
 function calDisplayColor(h){ const c=calRGB(h); return 'rgb('+c[0]+','+c[1]+','+c[2]+')'; }
 function updateGradients(){
-  const stops=[]; for(let a=0;a<360;a+=15){ const c=hsvToRgb(a,1,1); stops.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); } stops.push(stops[0]);
+  const stops=[]; for(let a=0;a<360;a+=15){ const c=hsvToRgb(a,S.saturation,1); stops.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); } stops.push(stops[0]);
   const joined=stops.join(',');
   const cg='conic-gradient(from 0deg, '+joined+')';
   rLine.style.background=cg; rGlow.style.background=cg; rHalo.style.background=cg;
