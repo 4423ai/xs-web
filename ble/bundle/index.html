@@ -194,7 +194,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 102</div>
+    <div id="menuVer">バンドル 103</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -497,7 +497,7 @@ const DIAG=[]; let diagDirty=false;
 function diagLog(kind, data){ try{ DIAG.push(Object.assign({t:Date.now(), kind:kind}, data||{})); if (DIAG.length>400) DIAG.splice(0, DIAG.length-400); diagDirty=true; }catch(e){} }
 function diagPayload(){
   let native=null; try{ native = (N && N.getDiagJson)? N.getDiagJson() : null; }catch(e){}
-  return JSON.stringify({app:'blecontroller', bundle:102, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
+  return JSON.stringify({app:'blecontroller', bundle:103, ts:Date.now(), state:{powerOn:S.powerOn, brightness:S.brightness, colorTemp:S.colorTemp, rgbOn:S.rgbOn, hue:Math.round(S.hue), saturation:+S.saturation.toFixed(3), rgbValue:S.rgbValue}, trace:DIAG.slice(), native:native});
 }
 function flushDiag(){
   if (!diagDirty || !N || !N.uploadDiag) return;
@@ -747,6 +747,8 @@ function ringMove(e){
     }
   }
   lastPt={x:p.x, y:p.y};
+  if (r < p.R*0.22) S.saturation=0;
+  else if (S.saturation>0 && S.saturation<0.35) S.saturation=0.35;
   if (S.saturation<=0.01){
     S.saturation=0;
     if (S.rgbOn){ S.rgbOn=false; if(N)N.setRgbPower(false); }
@@ -771,6 +773,7 @@ remoteScreen.addEventListener('pointerdown', e=>{
   try{ remoteScreen.setPointerCapture(e.pointerId); }catch(err){}
   let hue=Math.atan2(p.x,-p.y)*180/Math.PI; if(hue<0)hue+=360;
   S.hue=hue;
+  if (S.saturation<0.35) S.saturation=0.35;
   if (!S.rgbOn){ S.rgbOn=true; if(N)N.setRgbPower(true); }
   renderRemote(true); rgbMaybeSend();
 });
