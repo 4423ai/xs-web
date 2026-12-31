@@ -183,7 +183,17 @@ header h1{ flex:1; margin-left:8px; }
 <div id="remoteScreen"><div id="rAmbient"></div><div id="rTempWash"></div>
   <div class="r-top">
     <div class="r-ble"><i></i>BLE</div>
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b9b4aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l10 8-5 4V4l5 4L7 16"/></svg>
+    <div style="display:flex;align-items:center;gap:12px">
+      <button id="menuBtn" aria-label="メニュー">⋯</button>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b9b4aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l10 8-5 4V4l5 4L7 16"/></svg>
+    </div>
+  </div>
+  <div id="menu">
+    <button id="pairOne">ペアリング送信</button>
+    <button id="pairAll">全方式一括ペアリング</button>
+    <button id="rawToggle">色補正をオンにする</button>
+    <button id="appUpdateBtn">アプリの更新を確認</button>
+    <div id="menuVer">バンドル 97</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -210,15 +220,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="backBtn" aria-label="戻る">‹</button>
     <h1 id="detailTitle">照明コントロール</h1>
     <input id="presetNameInput" type="text" style="display:none" aria-label="プリセット名">
-    <button id="menuBtn" aria-label="メニュー">⋯</button>
   </header>
-  <div id="menu">
-    <button id="pairOne">ペアリング送信</button>
-    <button id="pairAll">全方式一括ペアリング</button>
-    <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <button id="appUpdateBtn">アプリの更新を確認</button>
-    <div id="menuVer">バンドル 96</div>
-  </div>
 
   <section class="card">
     <div class="card-head"><h2>通常照明</h2><button class="switch" id="mainPower" role="switch" aria-checked="false" aria-label="通常照明のオンオフ"><span class="knob"></span></button></div>
@@ -387,7 +389,7 @@ function rgbToHsv(r,g,b){
   if(d>0){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
   return [h, mx===0?0:d/mx, mx*100];
 }
-let rawMode=false;
+let rawMode=true; // 色補正は既定オフ（白色の再現はしない方針）。メニューでオンに戻せる
 const RGB_FLOOR=12; // この明るさ（旧スケール12%）未満は照明がピンクに寄るので使わない。旧12%を新1%として扱う
 function rgbSendV(v){ v=+v||0; if (v<=0) return 0; const n=Math.max(1,v); return RGB_FLOOR + (n-1)*(100-RGB_FLOOR)/99; }
 function rgbDispV(p){ p=+p||0; if (p<=0) return 0; if (p<=RGB_FLOOR) return 1; return 1 + (p-RGB_FLOOR)*99/(100-RGB_FLOOR); }
@@ -402,6 +404,7 @@ function rgbInput(send){
 }
 // ネイティブ側に保存されている補正済みの色を、表示用の元の色に戻す
 function invertCalibratedState(){
+  if (rawMode) return;
   const [r,g,b]=hsvToRgb(S.hue,S.saturation,S.rgbValue/100);
   const L=Math.max(r,g,b)/255;
   if (L<=0) return;
@@ -484,7 +487,7 @@ document.getElementById('pairOne').addEventListener('click',()=>{ menu.style.dis
 document.getElementById('appUpdateBtn').addEventListener('click',()=>{ menu.style.display='none'; if(N&&N.checkAppUpdate)N.checkAppUpdate(); else toast('この機能は新しいアプリで使えます'); });
 document.getElementById('pairAll').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairingAll(); toast('全方式一括ペアリング送信'); });
 const rawToggle=document.getElementById('rawToggle');
-rawToggle.addEventListener('click',()=>{ menu.style.display='none'; rawMode=!rawMode; rawToggle.textContent=rawMode?'色補正をオンに戻す':'色補正をオフにする（測定用）'; toast(rawMode?'補正オフ（測定用）':'補正オン'); updateGradients(); renderRemote(true); rgbInput(true); });
+rawToggle.addEventListener('click',()=>{ menu.style.display='none'; rawMode=!rawMode; rawToggle.textContent=rawMode?'色補正をオンにする':'色補正をオフにする'; toast(rawMode?'補正オフ':'補正オン'); updateGradients(); renderRemote(true); rgbInput(true); });
 
 
 // ---------- リモコン画面 ----------
@@ -730,7 +733,7 @@ function ringEnd(){
 }
 remoteScreen.addEventListener('pointerdown', e=>{
   __dragRect=stage.getBoundingClientRect();
-  if (e.target.closest && e.target.closest('#rPresets, .r-top')) return;
+  if (e.target.closest && e.target.closest('#rPresets, .r-top, #menu')) return;
   if (e.target.closest && e.target.closest('#rCenter, .r-zone, .r-pm, .r-dot')) return;
   const p=stagePos(e); const rr=Math.hypot(p.x,p.y);
   if (rr < p.R*0.40 || rr > p.R*1.6) return;
