@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオンにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 133</div>
+    <div id="menuVer">バンドル 134</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -886,7 +886,16 @@ remoteScreen.addEventListener('pointerdown', e=>{
   const p=stagePos(e); const rr=Math.hypot(p.x,p.y);
   if (rr < p.R*0.46) { diagLog('downReject',{why:'range', rrR:+(rr/p.R).toFixed(2)}); return; }
   diagLog('down',{rrR:+(rr/p.R).toFixed(2), hue:Math.round(S.hue), sat:+S.saturation.toFixed(2)});
-  ringDrag=true; lastPt={x:p.x, y:p.y}; dragMode=null; stickBase={x:p.x, y:p.y}; stickAng=null; stickActive=false; stickDead=false; stickMax=0; stickMin=999; stickDist=0; stickAxis=null; stickS=null; stickLastAng=0; __dragLight=true;
+  ringDrag=true; lastPt={x:p.x, y:p.y}; dragMode=null; if (S.rgbOn){
+    // 点灯中はスティックが倒れた状態で保持されている：現在の色相・明るさの位置から掴む
+    const hd=24+S.rgbValue*0.55, hr=S.hue*Math.PI/180;
+    stickBase={x:p.x-Math.sin(hr)*hd, y:p.y+Math.cos(hr)*hd};
+    stickAng=S.hue; stickActive=true; stickDead=false; stickMax=hd; stickMin=hd; stickDist=hd;
+    stickAxis={x:Math.sin(hr), y:-Math.cos(hr)}; stickS=hd; stickLastAng=S.hue; dragMode='stick';
+  } else {
+    stickBase={x:p.x, y:p.y}; stickAng=null; stickActive=false; stickDead=false; stickMax=0; stickMin=999; stickDist=0; stickAxis=null; stickS=null; stickLastAng=0;
+  }
+  __dragLight=true;
   try{ remoteScreen.setPointerCapture(e.pointerId); }catch(err){}
   S.saturation=1;
 });
