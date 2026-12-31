@@ -60,6 +60,14 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 #colorChips{ flex-wrap:nowrap; }
 .chip.colorchip{ width:26px; height:26px; flex:none; border-radius:50%; border:2px solid rgba(255,255,255,.16); padding:0; transition:transform .12s; }
 .chip.colorchip.sel{ border-color:#fff; transform:scale(1.14); box-shadow:0 0 10px rgba(255,255,255,.35); }
+.timer-add{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+.timer-add input[type="date"], .timer-add input[type="time"]{ background:rgba(255,255,255,.08); color:#f3ead8; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:7px 8px; font-size:14px; color-scheme:dark; }
+.timer-daily{ font-size:13px; color:#cfc9bd; display:flex; align-items:center; gap:4px; }
+.timer-note{ font-size:11.5px; color:#8f8b82; margin:8px 0 0; }
+.timer-row{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+.timer-row .t-label{ flex:1; font-size:15px; color:#f3ead8; }
+.timer-row.off .t-label{ color:#7d7a72; }
+.timer-del{ background:none; border:1px solid rgba(255,255,255,.18); color:#cfc9bd; border-radius:8px; padding:5px 10px; font-size:12.5px; }
 .presets-row{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
 #presetChips{ display:contents; }
 .presets-row .chip{ flex:none; white-space:nowrap; }
@@ -193,7 +201,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="pairOne">ペアリング送信</button>
     <button id="pairAll">全方式一括ペアリング</button>
     <button id="rawToggle">色補正をオフにする（測定用）</button>
-    <div id="menuVer">バンドル 82</div>
+    <div id="menuVer">バンドル 83</div>
   </div>
 
   <section class="card">
@@ -220,6 +228,18 @@ header h1{ flex:1; margin-left:8px; }
   <section class="card">
     <h2>プリセット</h2>
     <div class="presets-row"><div id="presetChips"></div><button class="save-chip" id="savePreset">＋ 保存</button></div>
+  </section>
+
+  <section class="card">
+    <h2>点灯タイマー</h2>
+    <div id="timerList"></div>
+    <div class="timer-add">
+      <input type="date" id="timerDate">
+      <input type="time" id="timerTime">
+      <label class="timer-daily"><input type="checkbox" id="timerDaily"> 毎日</label>
+      <button class="save-chip" id="timerAdd">今の設定で追加</button>
+    </div>
+    <p class="timer-note">追加した時点の明るさ・色で、通常照明と間接照明の両方が点きます。</p>
   </section>
 </div>
 
@@ -811,9 +831,46 @@ function renderRemotePresets(){
 }
 // 詳細設定の開閉
 const presetBar=document.getElementById('presetBar'), presetBarLabel=document.getElementById('presetBarLabel');
+let timers=[];
+function renderTimers(){
+  try{ timers=JSON.parse(N.getTimersJson()||'[]'); }catch(e){ timers=[]; }
+  const box=document.getElementById('timerList'); if(!box) return;
+  box.innerHTML='';
+  timers.slice().sort((a,b)=>a.triggerAt-b.triggerAt).forEach(t=>{
+    const d=new Date(t.triggerAt);
+    const label=t.daily? ('毎日 ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0'))
+      : ((d.getMonth()+1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0'));
+    const row=document.createElement('div'); row.className='timer-row'+(t.enabled?'':' off');
+    const lab=document.createElement('span'); lab.className='t-label'; lab.textContent=label; row.appendChild(lab);
+    const sw=document.createElement('button'); sw.className='switch'+(t.enabled?' on':''); sw.setAttribute('role','switch'); sw.setAttribute('aria-checked', t.enabled?'true':'false'); sw.innerHTML='<span class="knob"></span>';
+    sw.addEventListener('click', ()=>{ N.setTimerEnabled(t.id, !t.enabled); renderTimers(); });
+    row.appendChild(sw);
+    const del=document.createElement('button'); del.className='timer-del'; del.textContent='削除';
+    del.addEventListener('click', ()=>{ N.deleteTimer(t.id); renderTimers(); });
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+function initTimerForm(){
+  const now=new Date(); const tmr=new Date(now.getTime()+86400000);
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const dateEl=document.getElementById('timerDate'), timeEl=document.getElementById('timerTime');
+  if (dateEl && !dateEl.value) dateEl.value=iso(tmr);
+  if (timeEl && !timeEl.value) timeEl.value='07:45';
+  const add=document.getElementById('timerAdd');
+  if (add && !add.__wired){ add.__wired=true; add.addEventListener('click', ()=>{
+    if (!dateEl.value || !timeEl.value) return;
+    const ms=new Date(dateEl.value+'T'+timeEl.value+':00').getTime();
+    if (isNaN(ms)) return;
+    N.addTimer(ms, document.getElementById('timerDaily').checked);
+    renderTimers();
+    toast('タイマーを追加しました');
+  }); }
+}
 function openDetail(target){
   presetTarget=(target===undefined?null:target);
   remoteScreen.style.display='none'; detailScreen.style.display='flex';
+  initTimerForm(); renderTimers();
   if (presetTarget===null){ presetBar.style.display='none'; }
   else { presetBar.style.display='flex'; presetBarLabel.textContent = presetTarget==='new' ? '新しいプリセット' : 'プリセット「'+S.presets[presetTarget].label+'」'; }
 }
