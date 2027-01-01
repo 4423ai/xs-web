@@ -220,7 +220,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 161</div>
+    <div id="menuVer">バンドル 162</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -501,6 +501,38 @@ tapEdit(tmpWarm, ()=>100-S.colorTemp, v=>{ S.colorTemp=Math.min(100,Math.max(0,1
 tapEdit(kelvin, ()=>2700+S.colorTemp*38, v=>{ S.colorTemp=Math.min(100,Math.max(0,Math.round((v-2700)/38))); renderMain(); mainInput(false); mainMaybeSend(); });
 tapEdit(rgbVal, ()=>Math.round(S.rgbValue), v=>{ S.rgbValue=Math.min(100,Math.max(1,Math.round(v))); renderRgb(); rgbInput(false); rgbMaybeSend(); });
 tapEdit(hueVal, ()=>Math.round(S.hue), v=>{ S.hue=((Math.round(v)%360)+360)%360; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+// カラーコードもタップで数値入力（R/G/Bの3欄。Enterかフォーカス外れで確定、Escで取消）
+(function(){
+  const el=document.getElementById('hexText'); if(!el) return;
+  el.style.cursor='pointer';
+  el.addEventListener('click', ()=>{
+    if (document.querySelector('.val-edit-group')) return;
+    const cur=hsvToRgb(S.hue, rawMode?1:S.saturation, rgbSendV(S.rgbValue)/100);
+    const grp=document.createElement('span'); grp.className='val-edit-group';
+    grp.style.cssText='display:inline-flex;gap:4px;align-items:center;';
+    const mk=(v)=>{ const i=document.createElement('input'); i.type='number'; i.inputMode='numeric'; i.setAttribute('pattern','[0-9]*'); i.className='val-edit'; i.value=v; i.style.cssText='width:47px;text-align:right;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:1px 4px;color:#eef;font-size:12.5px;'; return i; };
+    const ins=cur.map(mk); ins.forEach(i=>grp.appendChild(i));
+    el.style.display='none'; el.parentNode.insertBefore(grp, el.nextSibling);
+    ins[0].focus(); try{ ins[0].select(); }catch(e){}
+    let closed=false;
+    const done=(commit)=>{
+      if (closed) return; closed=true;
+      const vals=ins.map((i,k)=>{ const v=parseInt(i.value,10); return isNaN(v)?cur[k]:Math.min(255,Math.max(0,v)); });
+      grp.remove(); el.style.display='';
+      if (!commit) return;
+      if (Math.max(vals[0],vals[1],vals[2])===0){ S.rgbOn=false; renderRgb(); if(N)N.setRgbPower(false); return; }
+      const hsv=rgbToHsv(vals[0],vals[1],vals[2]);
+      if (hsv[1]>0) S.hue=hsv[0];
+      S.rgbValue=Math.min(100,Math.max(1,Math.round(hsv[2])));
+      renderRgb(); rgbInput(false); rgbMaybeSend();
+    };
+    ins.forEach(i=>{
+      i.addEventListener('keydown', e=>{ if (e.key==='Enter') done(true); else if (e.key==='Escape') done(false); e.stopPropagation(); });
+      i.addEventListener('click', e=>e.stopPropagation());
+      i.addEventListener('blur', ()=>setTimeout(()=>{ if (!grp.contains(document.activeElement)) done(true); },0));
+    });
+  });
+})();
 rgbBri.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 hueSlider.addEventListener('input',()=>{ S.hue=+hueSlider.value; S.saturation=1; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
