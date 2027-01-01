@@ -227,7 +227,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="calibBtn">カメラで自動調整</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 212</div>
+    <div id="menuVer">バンドル 213</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -276,7 +276,7 @@ header h1{ flex:1; margin-left:8px; }
     <div class="card-head"><h2>点灯タイマー</h2><button class="switch on" id="timerOnOff" role="switch" aria-checked="true" aria-label="プリセットのタイマーのオンオフ" style="display:none"><span class="knob"></span></button></div>
     <div id="timerList"></div>
     <div class="timer-add">
-      <span class="timer-fade"><svg width="15" height="15" viewBox="0 0 24 24" fill="#cfc9bd"><rect x="2" y="6" width="4" height="12" rx="1"/><rect x="10" y="9" width="4" height="9" rx="1" opacity=".6"/><rect x="18" y="12" width="4" height="6" rx="1" opacity=".3"/></svg><select id="timerFade" aria-label="フェード"><option value="0">なし</option><option value="5">5分</option><option value="10">10分</option><option value="20">20分</option><option value="30">30分</option></select></span>
+      <span class="timer-fade"><svg width="15" height="15" viewBox="0 0 24 24" fill="#cfc9bd"><rect x="2" y="6" width="4" height="12" rx="1"/><rect x="10" y="9" width="4" height="9" rx="1" opacity=".6"/><rect x="18" y="12" width="4" height="6" rx="1" opacity=".3"/></svg><select id="timerFade" aria-label="フェード"><option value="0">なし</option><option value="1">1分</option><option value="2">2分</option><option value="3">3分</option><option value="4">4分</option><option value="5">5分</option><option value="6">6分</option><option value="7">7分</option><option value="8">8分</option><option value="9">9分</option><option value="10">10分</option><option value="11">11分</option><option value="12">12分</option><option value="13">13分</option><option value="14">14分</option><option value="15">15分</option><option value="16">16分</option><option value="17">17分</option><option value="18">18分</option><option value="19">19分</option><option value="20">20分</option><option value="21">21分</option><option value="22">22分</option><option value="23">23分</option><option value="24">24分</option><option value="25">25分</option><option value="26">26分</option><option value="27">27分</option><option value="28">28分</option><option value="29">29分</option><option value="30">30分</option><option value="31">31分</option><option value="32">32分</option><option value="33">33分</option><option value="34">34分</option><option value="35">35分</option><option value="36">36分</option><option value="37">37分</option><option value="38">38分</option><option value="39">39分</option><option value="40">40分</option><option value="41">41分</option><option value="42">42分</option><option value="43">43分</option><option value="44">44分</option><option value="45">45分</option><option value="46">46分</option><option value="47">47分</option><option value="48">48分</option><option value="49">49分</option><option value="50">50分</option><option value="51">51分</option><option value="52">52分</option><option value="53">53分</option><option value="54">54分</option><option value="55">55分</option><option value="56">56分</option><option value="57">57分</option><option value="58">58分</option><option value="59">59分</option><option value="60">60分</option></select></span>
       <input type="time" id="timerTime">
       <input type="date" id="timerDate">
     </div>
@@ -1355,7 +1355,7 @@ function openDetail(target){
       renderMain(); renderRgb();
     }
     presetTimerEnabled = p ? (p.timerEnabled!==false) : true;
-    { const fe=document.getElementById('timerFade'); if (fe){ let fv=(p&&p.timerFade)||0; if (p && p.id && N){ try{ const ts2=JSON.parse(N.getTimersJson()||'[]'); const lt2=ts2.find(t=>t.presetId===p.id); if (lt2 && lt2.fadeMinutes) fv=lt2.fadeMinutes; }catch(e){} } fe.value=String([0,5,10,20,30].indexOf(fv)>=0?fv:0); } }
+    { const fe=document.getElementById('timerFade'); if (fe){ let fv=(p&&p.timerFade)||0; if (p && p.id && N){ try{ const ts2=JSON.parse(N.getTimersJson()||'[]'); const lt2=ts2.find(t=>t.presetId===p.id); if (lt2 && lt2.fadeMinutes) fv=lt2.fadeMinutes; }catch(e){} } fe.value=String((fv>=0&&fv<=60)?fv:0); } }
     if (p && p.timerMinutes>=0 && N){ try{ const ts=JSON.parse(N.getTimersJson()); const linked=ts.find(t=>t.presetId && p.id && t.presetId===p.id); if (linked) presetTimerEnabled=!!linked.enabled; }catch(e){} }
     renderTimerOnOff();
     const wdBox=document.getElementById('timerWd');
@@ -1396,7 +1396,27 @@ detailScreen.addEventListener('pointermove',e=>{
   if (dx>70 && Math.abs(dy)<50){ swipeBack=null; closeDetail(); }
 });
 ['pointerup','pointercancel'].forEach(ev=>detailScreen.addEventListener(ev,()=>{ swipeBack=null; }));
+function fadeRemainingMs(){
+  const te=document.getElementById('timerTime'); if (!te || !te.value) return -1;
+  let mask=0;
+  document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ mask|=(1<<Number(b.dataset.d)); });
+  const now=Date.now();
+  if ((mask&127)===0){ const ms=oneShotMsFrom(document.getElementById('timerDate'), te); return ms>now? ms-now : -1; }
+  const tp=te.value.split(':').map(Number);
+  for (let add=0; add<8; add++){ const d=new Date(now); d.setDate(d.getDate()+add); d.setHours(tp[0],tp[1],0,0);
+    if (d.getTime()>now && (mask&(1<<d.getDay()))) return d.getTime()-now; }
+  return -1;
+}
+function clampFade(){
+  const fe=document.getElementById('timerFade'); if (!fe) return;
+  const fade=Number(fe.value)||0; if (fade<=0) return;
+  const rem=fadeRemainingMs(); if (rem<0) return;
+  const maxMin=Math.floor(rem/60000);
+  if (fade>maxMin){ fe.value=String(Math.max(0,Math.min(60,maxMin))); toast('フェードを残り時間に合わせました'); }
+}
+(function(){ const fe=document.getElementById('timerFade'); if (fe) fe.addEventListener('change', clampFade); })();
 function presetTimerArgs(){
+  clampFade();
   let mask=0;
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ mask|=(1<<Number(b.dataset.d)); });
   if (!presetTimerEnabled) mask|=256;
