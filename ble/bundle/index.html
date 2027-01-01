@@ -214,7 +214,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 151</div>
+    <div id="menuVer">バンドル 152</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -431,9 +431,23 @@ function unwarpHue(s){
   for(let i=0;i<4;i++){ const d=((h-147+540)%360)-180; h=(s + 14*Math.exp(-(d*d)/(55*55)))%360; }
   return h;
 }
+// 一番暗い所では緑が黄色に寄る（実機測定 2027-01-01: 明るさ1%・表示115°が黄色く見え、134°までずらすと狙いの緑になった）。
+// 暗いときだけ、115°付近の送る色相を青緑側へ上乗せする。25%以上では消える。
+function lowHueExtra(h, v){
+  const f = v<=3? 1 : v>=25? 0 : 0.5+0.5*Math.cos((v-3)/22*Math.PI);
+  if (f<=0) return 0;
+  const d=((h-115+540)%360)-180;
+  return 15*Math.exp(-(d*d)/(55*55))*f;
+}
+function sendHueTotal(h, v){ return (warpHue(h) + lowHueExtra(h, v) + 360)%360; }
+function unwarpHueV(s, v){
+  let h=((s%360)+360)%360;
+  for(let i=0;i<10;i++){ const diff=((s - sendHueTotal(h, v) + 540)%360)-180; h=((h+diff*1.15)%360+360)%360; }
+  return h;
+}
 function rgbInput(send){
   if (N){
-    const sendHue = rawMode? S.hue : warpHue(S.hue);
+    const sendHue = rawMode? S.hue : sendHueTotal(S.hue, S.rgbValue);
     const [r,g,b]=hsvToRgb(sendHue, rawMode?1:S.saturation, rgbSendV(S.rgbValue)/100);
     const [cr,cg,cb]=rawMode?[r,g,b]:applyCal(r,g,b);
     const [h,s,v]=rgbToHsv(cr,cg,cb);
@@ -452,7 +466,7 @@ function invertCalibratedState(){
   const ig=gg>0? Math.min(255, g/gg) : 0;
   const ib=gb>0? Math.min(255, b/gb) : 0;
   const [h,s,v]=rgbToHsv(ir, ig, ib);
-  S.hue=unwarpHue(h); S.saturation=1; S.rgbValue=Math.round(rgbDispV(v));
+  const dv=Math.round(rgbDispV(v)); S.hue=unwarpHueV(h, dv); S.saturation=1; S.rgbValue=dv;
 }
 function rgbMaybeSend(){
   if (!S.rgbRealtime || !S.rgbOn) return;
