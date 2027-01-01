@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 202</div>
+    <div id="menuVer">バンドル 203</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -602,31 +602,33 @@ document.querySelectorAll('.sbtn').forEach(btn=>{
 
 // ---------- メニュー（ペアリング） ----------
 const menu=document.getElementById('menu');
-document.getElementById('menuBtn').addEventListener('click',()=>{ menu.style.display=menu.style.display==='block'?'none':'block'; });
+function setMenuOpen(open){ menu.style.display=open?'block':'none'; if (N && N.setMenuOpen) N.setMenuOpen(open); }
+function closeMenuFromBack(){ setMenuOpen(false); }
+document.getElementById('menuBtn').addEventListener('click',()=>{ setMenuOpen(menu.style.display!=='block'); });
 // メニュー表示中: 外側タップで閉じる（そのタップは下の画面に漏らさない）
 document.addEventListener('pointerdown',e=>{
   if (menu.style.display!=='block') return;
   if (e.target.closest('#menu') || e.target.closest('#menuBtn')) return;
   e.stopPropagation(); e.preventDefault();
   suppressTapUntil=Date.now()+400;
-  menu.style.display='none';
+  setMenuOpen(false);
 }, true);
 // メニューを下へスワイプで閉じる
 let menuSwipeY=null;
 menu.addEventListener('pointerdown',e=>{ menuSwipeY=e.clientY; });
 menu.addEventListener('pointermove',e=>{
   if (menuSwipeY==null) return;
-  if (e.clientY-menuSwipeY>60){ menuSwipeY=null; suppressTapUntil=Date.now()+400; menu.style.display='none'; }
+  if (e.clientY-menuSwipeY>60){ menuSwipeY=null; suppressTapUntil=Date.now()+400; setMenuOpen(false); }
 });
 ['pointerup','pointercancel'].forEach(ev=>menu.addEventListener(ev,()=>{ menuSwipeY=null; }));
 document.getElementById('addPresetBtn').addEventListener('click',()=>openDetail('new'));
 function renderAddBtn(){ const b=document.getElementById('addPresetBtn'); if(!b) return; const full=S.presets.length>=8; b.style.opacity=full?'.32':'1'; b.style.pointerEvents=full?'none':'auto'; }
-document.getElementById('pairOne').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairing(); toast('ペアリング送信'); });
-document.getElementById('appUpdateBtn').addEventListener('click',()=>{ menu.style.display='none'; if(N&&N.checkAppUpdate)N.checkAppUpdate(); else toast('この機能は新しいアプリで使えます'); });
-document.getElementById('diagShareBtn').addEventListener('click',()=>{ menu.style.display='none'; if(N&&N.shareDiag)N.shareDiag(diagPayload()); else toast('この機能は新しいアプリで使えます'); });
-document.getElementById('pairAll').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairingAll(); toast('全方式一括ペアリング送信'); });
+document.getElementById('pairOne').addEventListener('click',()=>{ setMenuOpen(false); if(N)N.pairing(); toast('ペアリング送信'); });
+document.getElementById('appUpdateBtn').addEventListener('click',()=>{ setMenuOpen(false); if(N&&N.checkAppUpdate)N.checkAppUpdate(); else toast('この機能は新しいアプリで使えます'); });
+document.getElementById('diagShareBtn').addEventListener('click',()=>{ setMenuOpen(false); if(N&&N.shareDiag)N.shareDiag(diagPayload()); else toast('この機能は新しいアプリで使えます'); });
+document.getElementById('pairAll').addEventListener('click',()=>{ setMenuOpen(false); if(N)N.pairingAll(); toast('全方式一括ペアリング送信'); });
 const rawToggle=document.getElementById('rawToggle');
-rawToggle.addEventListener('click',()=>{ menu.style.display='none'; rawMode=!rawMode; rawToggle.textContent=rawMode?'色補正をオンにする':'色補正をオフにする'; toast(rawMode?'補正オフ':'補正オン'); updateGradients(); renderRemote(true); rgbInput(true); });
+rawToggle.addEventListener('click',()=>{ setMenuOpen(false); rawMode=!rawMode; rawToggle.textContent=rawMode?'色補正をオンにする':'色補正をオフにする'; toast(rawMode?'補正オフ':'補正オン'); updateGradients(); renderRemote(true); rgbInput(true); });
 
 
 // ---------- デバッグ診断（自動でPCへ送る。届かない分は端末に貯まる） ----------
