@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 145</div>
+    <div id="menuVer">バンドル 146</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -396,9 +396,21 @@ let rawMode=false; // 色補正は既定オン（2027-01-01 ユーザー指示�
 const RGB_FLOOR=12; // この明るさ（旧スケール12%）未満は照明がピンクに寄るので使わない。旧12%を新1%として扱う
 function rgbSendV(v){ v=+v||0; if (v<=0) return 0; const n=Math.max(1,v); return RGB_FLOOR + (n-1)*(100-RGB_FLOOR)/99; }
 function rgbDispV(p){ p=+p||0; if (p<=0) return 0; if (p<=RGB_FLOOR) return 1; return 1 + (p-RGB_FLOOR)*99/(100-RGB_FLOOR); }
+// 色相の付け替え（実機測定 2027-01-01: 表示147°で送ると実機は161°の色に見えた＝この付近は実機が+14°青寄り）。
+// 表示の色を出すため、送る色相をアンカー147°の周辺だけ手前（緑側）へずらす。補正オフ時は無効。
+function warpHue(h){
+  const d=((h-147+540)%360)-180;
+  return (h - 14*Math.exp(-(d*d)/(55*55)) + 360)%360;
+}
+function unwarpHue(s){
+  let h=((s%360)+360)%360;
+  for(let i=0;i<4;i++){ const d=((h-147+540)%360)-180; h=(s + 14*Math.exp(-(d*d)/(55*55)))%360; }
+  return h;
+}
 function rgbInput(send){
   if (N){
-    const [r,g,b]=hsvToRgb(S.hue, rawMode?1:S.saturation, rgbSendV(S.rgbValue)/100);
+    const sendHue = rawMode? S.hue : warpHue(S.hue);
+    const [r,g,b]=hsvToRgb(sendHue, rawMode?1:S.saturation, rgbSendV(S.rgbValue)/100);
     const [cr,cg,cb]=rawMode?[r,g,b]:applyCal(r,g,b);
     const [h,s,v]=rgbToHsv(cr,cg,cb);
     N.rgbInput(h,s,Math.round(v));
@@ -416,7 +428,7 @@ function invertCalibratedState(){
   const ig=gg>0? Math.min(255, g/gg) : 0;
   const ib=gb>0? Math.min(255, b/gb) : 0;
   const [h,s,v]=rgbToHsv(ir, ig, ib);
-  S.hue=h; S.saturation=1; S.rgbValue=Math.round(rgbDispV(v));
+  S.hue=unwarpHue(h); S.saturation=1; S.rgbValue=Math.round(rgbDispV(v));
 }
 function rgbMaybeSend(){
   if (!S.rgbRealtime || !S.rgbOn) return;
