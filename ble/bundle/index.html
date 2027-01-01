@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 146</div>
+    <div id="menuVer">バンドル 147</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -603,7 +603,7 @@ function drawBumpNow(){
           if (core){
             const lf=0.15+0.85*ggW;
             if (__hueHalo){ const c=hsvToRgb(tt,1,1); col='rgba('+c[0]+','+c[1]+','+c[2]+','+lf.toFixed(3)+')'; }
-            else { const c=hsvToRgb(tt,1,1); const mx=0.4*(1-ggW); col='rgba('+Math.round(255+(c[0]-255)*mx)+','+Math.round(255+(c[1]-255)*mx)+','+Math.round(255+(c[2]-255)*mx)+','+lf.toFixed(3)+')'; }
+            else { const c=hsvToRgb(tt,1,1); const mx=0.6*(1-ggW); col='rgba('+Math.round(255+(c[0]-255)*mx)+','+Math.round(255+(c[1]-255)*mx)+','+Math.round(255+(c[2]-255)*mx)+','+lf.toFixed(3)+')'; }
           } else { const df=S.rgbOn? 0.25+0.75*Math.exp(-(d*d)/(95*95)) : 1; const c=hsvToRgb(tt,1,df); col='rgb('+c[0]+','+c[1]+','+c[2]+')'; }
           grad.addColorStop(t/360, col);
         }
@@ -648,7 +648,7 @@ function drawBumpNow(){
       } else {
         step = glow? 2 : 2; ov = glow? 1.6 : 1.25; wmod=1-0.8*Math.exp(-Math.pow((ad-180)/70,2)); col=__farCols[t];
       }
-      if (core){ if (__hueHalo) col = __farCols[t]; else { const m2=/rgb\((\d+),(\d+),(\d+)\)/.exec(__farCols[t]); const mx2=0.4*(1-ggW); col = m2? 'rgb('+Math.round(255+(+m2[1]-255)*mx2)+','+Math.round(255+(+m2[2]-255)*mx2)+','+Math.round(255+(+m2[3]-255)*mx2)+')' : __coreCols[t]; } }
+      if (core){ if (__hueHalo) col = __farCols[t]; else { const m2=/rgb\((\d+),(\d+),(\d+)\)/.exec(__farCols[t]); const mx2=0.6*(1-ggW); col = m2? 'rgb('+Math.round(255+(+m2[1]-255)*mx2)+','+Math.round(255+(+m2[2]-255)*mx2)+','+Math.round(255+(+m2[3]-255)*mx2)+')' : __coreCols[t]; } }
       if (!core){ const df=S.rgbOn? 0.25+0.75*Math.exp(-(d*d)/(95*95)) : 1; const m=/rgb\((\d+),(\d+),(\d+)\)/.exec(col); if (m) col='rgb('+Math.round(m[1]*df)+','+Math.round(m[2]*df)+','+Math.round(m[3]*df)+')'; }
       if (!S.rgbOn) wmod=1;
       const wdt=1.8*wmod*k*(core?1.25:1);
@@ -676,7 +676,7 @@ function drawBumpNow(){
     c2.globalAlpha=1;
   };
   if (S.rgbOn){
-    const q=0.5;
+    const q=0.75;
     if(!__glowCv) __glowCv=document.createElement('canvas');
     const gw=Math.max(2,Math.round(px*q));
     if(__glowCv.width!==gw){ __glowCv.width=gw; __glowCv.height=gw; }
@@ -684,13 +684,8 @@ function drawBumpNow(){
     gtx.clearRect(0,0,gw,gw);
     if(__flare){ const fc=__flare.c, fa2=__flare.a, fxq=__flare.x*q, fyq=__flare.y*q, frq=__flare.r*q;
       const gr2=gtx.createRadialGradient(fxq,fyq,0,fxq,fyq,frq);
-      gr2.addColorStop(0,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.85)+')');
-      gr2.addColorStop(0.18,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.58)+')');
-      gr2.addColorStop(0.3,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.42)+')');
-      gr2.addColorStop(0.48,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.25)+')');
-      gr2.addColorStop(0.65,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.15)+')');
-      gr2.addColorStop(0.82,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.05)+')');
-      gr2.addColorStop(1,'rgba('+fc[0]+','+fc[1]+','+fc[2]+',0)');
+      const fstops=[[0,0.85],[0.18,0.58],[0.3,0.42],[0.48,0.25],[0.65,0.15],[0.82,0.05],[1,0]];
+      for(let i=0;i<=20;i++){ const t=i/20; let j=0; while(j<fstops.length-2 && t>fstops[j+1][0]) j++; const t0=fstops[j][0], t1=fstops[j+1][0], a0=fstops[j][1], a1=fstops[j+1][1]; let u=t1>t0? (t-t0)/(t1-t0):0; u=u*u*(3-2*u); const av=a0+(a1-a0)*u; gr2.addColorStop(t,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*av).toFixed(3)+')'); }
       gtx.fillStyle=gr2; gtx.fillRect(fxq-frq,fyq-frq,frq*2,frq*2); }
     ctx.imageSmoothingEnabled=true;
     ctx.globalCompositeOperation='lighter';
@@ -729,7 +724,7 @@ function updateAmbient(){
   const kc=hsvToRgb(S.hue,1,1), krgb=kc[0]+','+kc[1]+','+kc[2];
   const ia=0.26*(S.rgbValue/100);
   let stops='';
-  for(let i=0;i<=12;i++){ const t=i/12; const rel=0.05+0.95*Math.pow(1-t,1.8); stops+=(i?', ':'')+'rgba('+krgb+','+(ia*rel).toFixed(3)+') '+(t*100).toFixed(0)+'%'; }
+  for(let i=0;i<=24;i++){ const t=i/24; const rel=0.05+0.95*Math.pow(1-t,1.8); stops+=(i?', ':'')+'rgba('+krgb+','+(ia*rel).toFixed(3)+') '+(t*100).toFixed(1)+'%'; }
   el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, '+stops+')';
 }
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
