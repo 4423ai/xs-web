@@ -1,18 +1,9 @@
 {
-  "bundle_version": 685,
-  "bundle_file": "xs-bundle-685.zip",
-  "sha256": "f1ee3bf1ad5125371aa18edb83fad6f541cf07376e35547a15dfd08781e9e1e1",
-  "size": 516636,
+  "bundle_version": 686,
+  "bundle_file": "xs-bundle-686.zip",
+  "sha256": "f9af9b1c664e88e0ddbd7acce5efbd7b08f0516d3bd89cfecbc089db0fabb946",
+  "size": 520329,
   "compat_min": 2,
   "compat_max": null,
-  "built_at": "2026-12-31T09:15:58+09:00",
-  "previous": {
-    "bundle_version": 684,
-    "bundle_file": "xs-bundle-684.zip",
-    "sha256": "feef754ad68cea72c230a91e5671f12d03ef70c06f07ba9d5d0144624c5d9427",
-    "size": 516356,
-    "compat_min": 2,
-    "compat_max": null,
-    "built_at": "2026-12-31T09:08:10+09:00"
-  }
+  "built_at": "2027-01-01T18:24:38+09:00"
 }

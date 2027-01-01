@@ -1,8 +1,8 @@
 {
-  "app_version_name": "1.0.683-personal",
-  "app_version_code": 683,
+  "app_version_name": "1.0.686-personal",
+  "app_version_code": 686,
   "apk_file": "xs-personal.apk",
-  "sha256": "c6bd905a58a66aa6cd8075aafe97a729c8cd7cd8142fc2b69d382727eabf1633",
-  "size": 23500736,
-  "built_at": "2026-12-30T18:45:29+09:00"
+  "sha256": "5d3592614d7eb18cad79d221b3703c8938298b092a0f6adec97f87d126aadcaa",
+  "size": 23506661,
+  "built_at": "2027-01-01T09:26:30+09:00"
 }
