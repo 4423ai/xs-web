@@ -226,7 +226,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 179</div>
+    <div id="menuVer">バンドル 180</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -664,7 +664,7 @@ function drawBumpNow(){
   if (S.rgbOn){
     const rad=S.hue*Math.PI/180;
     const fx=C+Rbase*k*Math.sin(rad), fy=C-Rbase*k*Math.cos(rad);
-    const fr=Rbase*k*(1.25+0.4*(S.rgbValue/100));
+    const fr=Rbase*k*(1.6+0.45*(S.rgbValue/100));
     const kc=hsvToRgb(S.hue,1,1);
     const fa=0.34*(0.35+0.65*(S.rgbValue/100));
     __flare={x:fx,y:fy,r:fr,c:kc,a:fa};
@@ -787,7 +787,7 @@ function drawBumpNow(){
     gtx.clearRect(0,0,gw,gw);
     if(__flare){ const fc=__flare.c, fa2=__flare.a, fxq=__flare.x*q, fyq=__flare.y*q, frq=__flare.r*q;
       const gr2=gtx.createRadialGradient(fxq,fyq,0,fxq,fyq,frq);
-      const fstops=[[0,0.85],[0.18,0.58],[0.3,0.42],[0.48,0.25],[0.65,0.15],[0.82,0.05],[1,0]];
+      const fstops=[[0,0.85],[0.14,0.62],[0.26,0.45],[0.4,0.30],[0.55,0.18],[0.7,0.095],[0.84,0.038],[0.94,0.010],[1,0]];
       for(let i=0;i<=20;i++){ const t=i/20; let j=0; while(j<fstops.length-2 && t>fstops[j+1][0]) j++; const t0=fstops[j][0], t1=fstops[j+1][0], a0=fstops[j][1], a1=fstops[j+1][1]; let u=t1>t0? (t-t0)/(t1-t0):0; u=u*u*(3-2*u); const av=a0+(a1-a0)*u; gr2.addColorStop(t,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*av).toFixed(3)+')'); }
       gtx.fillStyle=gr2; gtx.fillRect(fxq-frq,fyq-frq,frq*2,frq*2); }
     ctx.imageSmoothingEnabled=true;
