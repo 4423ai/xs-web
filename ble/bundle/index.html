@@ -28,15 +28,21 @@ h1{ font-size:16px; margin:0; font-weight:700; letter-spacing:.14em; background:
 .card.grow{ flex:1; }
 h2{ font-size:12px; margin:0 0 5px; font-weight:700; letter-spacing:.12em; color:#c6cbdd; }
 .card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
+.card .row, .card .head-code, .card .chips{ transition:opacity .25s; }
+.card.off .row, .card.off .head-code, .card.off .chips{ opacity:.38; }
+.head-code{ display:flex; align-items:center; gap:6px; margin-left:auto; margin-right:10px; min-width:0; }
+.head-code .swatch{ width:18px; height:18px; }
+.head-code .hex{ font-size:12.5px; line-height:1.25; white-space:nowrap; letter-spacing:0; }
 .card-head h2{ margin:0; }
 .switch{ width:52px; height:30px; border-radius:15px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.10); position:relative; cursor:pointer; transition:all .2s; padding:0; flex:none; }
 .switch .knob{ position:absolute; top:2px; left:2px; width:24px; height:24px; border-radius:50%; background:#cfd4e2; transition:all .2s; }
 .switch.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); border-color:transparent; box-shadow:0 4px 14px rgba(150,110,255,.4); }
 .switch.on .knob{ left:24px; background:#fff; }
 .row{ margin-top:5px; }
-.row-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:1px; gap:6px; }
+.row-head{ display:flex; justify-content:center; align-items:center; margin-bottom:1px; gap:12px; }
 .row-head label{ font-size:12px; color:#aab0c2; letter-spacing:.05em; }
-.val{ font-size:12.5px; color:#eef; font-variant-numeric:tabular-nums; }
+.val{ font-size:16px; color:#eef; font-variant-numeric:tabular-nums; }
+.val b{ cursor:pointer; }
 .val b{ font-weight:600; }
 input[type=range]{ width:100%; height:21px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
 .srow{ display:flex; align-items:center; gap:9px; }
@@ -47,6 +53,18 @@ input[type=range]::-webkit-slider-runnable-track{ height:6px; border-radius:3px;
 input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:17px; height:17px; border-radius:50%; background:#fff; margin-top:-5.5px; box-shadow:0 2px 8px rgba(0,0,0,.5); border:none; }
 input[type=range]::-moz-range-track{ height:6px; border-radius:3px; background:rgba(255,255,255,.16); }
 input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%; background:#fff; border:none; box-shadow:0 2px 8px rgba(0,0,0,.5); }
+#tmp::-webkit-slider-thumb{ background:var(--tc,#fff); }
+#tmp::-moz-range-thumb{ background:var(--tc,#fff); }
+#tmp::-webkit-slider-runnable-track{ background:linear-gradient(90deg,#ffa657,#ffd8a8 50%,#b2d0ff); }
+#tmp::-moz-range-track{ background:linear-gradient(90deg,#ffa657,#ffd8a8 50%,#b2d0ff); }
+#bri::-webkit-slider-runnable-track{ background:linear-gradient(90deg, var(--tc,#fff) var(--p,50%), rgba(255,255,255,.16) var(--p,50%)); }
+#bri::-moz-range-track{ background:linear-gradient(90deg, var(--tc,#fff) var(--p,50%), rgba(255,255,255,.16) var(--p,50%)); }
+#bri::-webkit-slider-thumb{ background:var(--tc,#fff); }
+#bri::-moz-range-thumb{ background:var(--tc,#fff); }
+#rgbBri::-webkit-slider-runnable-track{ background:linear-gradient(90deg, var(--rc,#fff) var(--p,50%), rgba(255,255,255,.16) var(--p,50%)); }
+#rgbBri::-moz-range-track{ background:linear-gradient(90deg, var(--rc,#fff) var(--p,50%), rgba(255,255,255,.16) var(--p,50%)); }
+#rgbBri::-webkit-slider-thumb{ background:var(--rc,#fff); }
+#rgbBri::-moz-range-thumb{ background:var(--rc,#fff); }
 #hueSlider,#satSlider{ height:21px; border-radius:11px; }
 #hueSlider::-webkit-slider-runnable-track,#satSlider::-webkit-slider-runnable-track{ background:transparent; }
 #hueSlider::-moz-range-track,#satSlider::-moz-range-track{ background:transparent; }
@@ -59,14 +77,14 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .chips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
 .chip{ border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#eef; border-radius:999px; padding:6px 11px; font-size:12px; cursor:pointer; }
 .chip:active{ background:rgba(255,255,255,.14); }
-#colorChips{ flex-wrap:nowrap; }
-.chip.colorchip{ width:26px; height:26px; flex:none; border-radius:50%; border:2px solid rgba(255,255,255,.16); padding:0; transition:transform .12s; }
+#colorChips{ flex-wrap:nowrap; justify-content:space-between; gap:0; margin-top:11px; margin-bottom:5px; }
+.chip.colorchip{ width:28px; height:28px; flex:none; border-radius:50%; border:2px solid rgba(255,255,255,.16); padding:0; transition:transform .12s; }
 .chip.colorchip.sel{ border-color:#fff; transform:scale(1.14); box-shadow:0 0 10px rgba(255,255,255,.35); }
 .timer-add{ display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-top:8px; }
 .timer-add input[type="date"], .timer-add input[type="time"]{ background:rgba(255,255,255,.08); color:#f3ead8; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:6px 7px; font-size:13.5px; color-scheme:dark; }
-.timer-wd{ display:flex; gap:5px; margin-top:8px; align-items:center; }
+.timer-wd{ display:flex; gap:5px; margin-top:8px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
 .timer-wd .save-chip{ margin-left:auto; width:auto; height:auto; border-radius:999px; font-size:12.5px; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border:none; padding:8px 12px; font-weight:700; }
-.timer-wd button{ width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:13px; cursor:pointer; padding:0; }
+.timer-wd button{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:14px; cursor:pointer; padding:0; }
 .timer-wd button.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-color:transparent; }
 .timer-note{ font-size:11.5px; color:#8f8b82; margin:6px 0 0; }
 .timer-add input[type="date"]{ flex:1 1 116px; min-width:0; }
@@ -196,7 +214,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 150</div>
+    <div id="menuVer">バンドル 151</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -229,16 +247,12 @@ header h1{ flex:1; margin-left:8px; }
     <div class="card-head"><h2>通常照明</h2><button class="switch" id="mainPower" role="switch" aria-checked="false" aria-label="通常照明のオンオフ"><span class="knob"></span></button></div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="briVal">80</b>%</span></div>
     <div class="srow"><button class="sbtn" data-t="bri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="bri" min="1" max="100" value="80"><button class="sbtn" data-t="bri" data-d="1" aria-label="増やす">▶</button></div></div>
-    <div class="row"><div class="row-head"><label>色温度</label><span class="val"><b id="tmpVal">30</b>%（約<b id="kelvin">3840</b>K）</span></div>
+    <div class="row"><div class="row-head"><label>色温度</label><span class="val">温 <b id="tmpWarm">70</b> ： 冷 <b id="tmpCold">30</b>（約<b id="kelvin">3840</b>K）</span></div>
     <div class="srow"><button class="sbtn" data-t="tmp" data-d="-1" aria-label="減らす">◀</button><input type="range" id="tmp" min="0" max="100" value="30"><button class="sbtn" data-t="tmp" data-d="1" aria-label="増やす">▶</button></div></div>
   </section>
 
   <section class="card">
-    <div class="card-head"><h2>間接照明（RGB）</h2><button class="switch" id="rgbPower" role="switch" aria-checked="false" aria-label="間接照明のオンオフ"><span class="knob"></span></button></div>
-    <div class="preview">
-      <div class="swatch" id="swatch"></div>
-      <div class="hex" id="hexText">#FF0000</div>
-    </div>
+    <div class="card-head"><h2>間接照明</h2><div class="head-code"><div class="hex" id="hexText">#FF0000</div></div><button class="switch" id="rgbPower" role="switch" aria-checked="false" aria-label="間接照明のオンオフ"><span class="knob"></span></button></div>
     <div class="row"><div class="row-head"><label>明るさ</label><span class="val"><b id="rgbVal">100</b>%</span></div>
     <div class="srow"><button class="sbtn" data-t="rgbBri" data-d="-1" aria-label="減らす">◀</button><input type="range" id="rgbBri" min="3" max="255" value="255"><button class="sbtn" data-t="rgbBri" data-d="1" aria-label="増やす">▶</button></div></div>
     <div class="row" id="hueRow"><div class="row-head"><label>色相</label><span class="val"><b id="hueVal">0</b>°</span></div>
@@ -247,7 +261,7 @@ header h1{ flex:1; margin-left:8px; }
   </section>
 
   <section class="card">
-    <div class="card-head"><h2>点灯タイマー</h2><button class="switch sm on" id="timerOnOff" role="switch" aria-checked="true" aria-label="プリセットのタイマーのオンオフ" style="display:none"><span class="knob"></span></button></div>
+    <div class="card-head"><h2>点灯タイマー</h2><button class="switch on" id="timerOnOff" role="switch" aria-checked="true" aria-label="プリセットのタイマーのオンオフ" style="display:none"><span class="knob"></span></button></div>
     <div id="timerList"></div>
     <div class="timer-add">
       <input type="date" id="timerDate">
@@ -257,7 +271,6 @@ header h1{ flex:1; margin-left:8px; }
       <button data-d="0">日</button><button data-d="1">月</button><button data-d="2">火</button><button data-d="3">水</button><button data-d="4">木</button><button data-d="5">金</button><button data-d="6">土</button>
       <button class="save-chip" id="timerAdd">今の設定で追加</button>
     </div>
-    <p class="timer-note">曜日を選ぶと毎週の繰り返し、選ばなければ日付の1回だけ点きます。今の設定で点きます。</p>
   </section>
 
   <div id="presetActions" style="display:none">
@@ -302,14 +315,22 @@ function hsvToRgb(h,s,v){
 
 // ---------- 通常照明 ----------
 const bri=document.getElementById('bri'), tmp=document.getElementById('tmp');
-const briVal=document.getElementById('briVal'), tmpVal=document.getElementById('tmpVal'), kelvin=document.getElementById('kelvin');
+const briVal=document.getElementById('briVal'), tmpCold=document.getElementById('tmpCold'), tmpWarm=document.getElementById('tmpWarm'), kelvin=document.getElementById('kelvin');
+function tempColor(t){ const W=[255,166,88], M=[255,216,168], C=[178,208,255]; const a=t<50?W:M, b=t<50?M:C, f=(t<50?t:t-50)/50; return [Math.round(a[0]+(b[0]-a[0])*f), Math.round(a[1]+(b[1]-a[1])*f), Math.round(a[2]+(b[2]-a[2])*f)]; }
 const mainPower=document.getElementById('mainPower');
 let lastMainSend=0;
 function renderMain(){
   bri.value=S.brightness; tmp.value=S.colorTemp;
-  briVal.textContent=S.brightness; tmpVal.textContent=S.colorTemp;
+  briVal.textContent=S.brightness; tmpCold.textContent=S.colorTemp; tmpWarm.textContent=100-S.colorTemp;
   kelvin.textContent=2700+S.colorTemp*38;
   mainPower.classList.toggle('on',S.powerOn); mainPower.setAttribute('aria-checked',S.powerOn);
+  const mc=mainPower.closest('.card'); if(mc) mc.classList.toggle('off', !S.powerOn);
+  const tc=tempColor(S.colorTemp), tcs='rgb('+tc[0]+','+tc[1]+','+tc[2]+')';
+  tmp.style.setProperty('--tc', tcs);
+  bri.style.setProperty('--tc', tcs); bri.style.setProperty('--p', S.brightness+'%');
+  if (S.powerOn){ mainPower.style.background=tcs; mainPower.style.borderColor='transparent'; mainPower.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.45)'; }
+  else { mainPower.style.background=''; mainPower.style.borderColor=''; mainPower.style.boxShadow=''; }
+  try{ renderTimerOnOff(); }catch(e){}
 }
 function mainInput(send){
   if (N) N.mainInput(S.brightness,S.colorTemp);
@@ -333,16 +354,19 @@ const rgbPower=document.getElementById('rgbPower'), rgbBri=document.getElementBy
       hueVal=document.getElementById('hueVal');
 function renderRgb(){
   rgbPower.classList.toggle('on',S.rgbOn); rgbPower.setAttribute('aria-checked',S.rgbOn);
+  const rc=rgbPower.closest('.card'); if(rc) rc.classList.toggle('off', !S.rgbOn);
+  if (S.rgbOn){ const hc=hsvToRgb(S.hue,1,1); rgbPower.style.background='rgb('+hc[0]+','+hc[1]+','+hc[2]+')'; rgbPower.style.borderColor='transparent'; rgbPower.style.boxShadow='0 4px 14px rgba('+hc[0]+','+hc[1]+','+hc[2]+',.45)'; }
+  else { rgbPower.style.background=''; rgbPower.style.borderColor=''; rgbPower.style.boxShadow=''; }
+  { const hc2=hsvToRgb(S.hue,1,1), rcs='rgb('+hc2[0]+','+hc2[1]+','+hc2[2]+')'; rgbBri.style.setProperty('--rc', rcs); rgbBri.style.setProperty('--p', ((Math.round(S.rgbValue/100*255)-3)/252*100)+'%'); }
   rgbBri.value=Math.round(S.rgbValue/100*255); rgbVal.textContent=Math.round(S.rgbValue);
   const [r,g,b]=hsvToRgb(S.hue, rawMode?1:S.saturation, rgbSendV(S.rgbValue)/100);
   const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
-  swatch.style.background=hex;
   hueSlider.value=Math.round(S.hue); hueVal.textContent=Math.round(S.hue);
   document.querySelectorAll('.colorchip').forEach(ch=>{
     const h=+ch.dataset.h, s=+ch.dataset.s;
     ch.classList.toggle('sel', Math.abs(h-S.hue)<3 && Math.abs(s-(rawMode?1:S.saturation))<0.03);
   });
-  document.body.style.background=S.rgbOn?`radial-gradient(120% 55% at 50% -5%, rgba(${r},${g},${b},.20), rgba(0,0,0,0) 60%), #0a0c11`:'#0a0c11'; hexText.textContent=hex+`（R ${r} / G ${g} / B ${b}）`;
+  document.body.style.background=S.rgbOn?`radial-gradient(120% 55% at 50% -5%, rgba(${r},${g},${b},.20), rgba(0,0,0,0) 60%), #0a0c11`:'#0a0c11'; hexText.textContent=hex+` R${r}/G${g}/B${b}`;
 }
 let lastRgbSend=0;
 // 色補正（キャリブレーション）: 明るさごとに実測した「白く見える送信値」から、
@@ -435,6 +459,28 @@ function rgbMaybeSend(){
   const now=Date.now(); if (now-lastRgbSend>=180){ lastRgbSend=now; rgbInput(true); }
 }
 rgbBri.addEventListener('input',()=>{ S.rgbValue=Math.max(1,+rgbBri.value/255*100); S.saturation=1; renderRgb(); rgbInput(false); rgbMaybeSend(); });
+function tapEdit(el, get, set){
+  if (!el || el.__tapWired) return; el.__tapWired=true;
+  el.addEventListener('click', ()=>{
+    if (document.querySelector('.val-edit')) return;
+    const inp=document.createElement('input');
+    inp.type='number'; inp.inputMode='numeric'; inp.setAttribute('pattern','[0-9]*'); inp.className='val val-edit'; inp.value=get();
+    inp.style.cssText='width:84px;text-align:right;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:1px 4px;color:#eef;';
+    el.style.display='none'; el.parentNode.insertBefore(inp, el.nextSibling);
+    inp.focus(); try{ inp.select(); }catch(e){}
+    let closed=false;
+    const done=(commit)=>{ if (closed) return; closed=true; const v=parseFloat(inp.value); inp.remove(); el.style.display=''; if (commit && !isNaN(v)) set(v); };
+    inp.addEventListener('keydown', e=>{ if (e.key==='Enter') done(true); else if (e.key==='Escape') done(false); e.stopPropagation(); });
+    inp.addEventListener('click', e=>e.stopPropagation());
+    inp.addEventListener('blur', ()=>done(true));
+  });
+}
+tapEdit(briVal, ()=>S.brightness, v=>{ S.brightness=Math.min(100,Math.max(1,Math.round(v))); renderMain(); mainInput(false); mainMaybeSend(); });
+tapEdit(tmpCold, ()=>S.colorTemp, v=>{ S.colorTemp=Math.min(100,Math.max(0,Math.round(v))); renderMain(); mainInput(false); mainMaybeSend(); });
+tapEdit(tmpWarm, ()=>100-S.colorTemp, v=>{ S.colorTemp=Math.min(100,Math.max(0,100-Math.round(v))); renderMain(); mainInput(false); mainMaybeSend(); });
+tapEdit(kelvin, ()=>2700+S.colorTemp*38, v=>{ S.colorTemp=Math.min(100,Math.max(0,Math.round((v-2700)/38))); renderMain(); mainInput(false); mainMaybeSend(); });
+tapEdit(rgbVal, ()=>Math.round(S.rgbValue), v=>{ S.rgbValue=Math.min(100,Math.max(1,Math.round(v))); renderRgb(); rgbInput(false); rgbMaybeSend(); });
+tapEdit(hueVal, ()=>Math.round(S.hue), v=>{ S.hue=((Math.round(v)%360)+360)%360; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 rgbBri.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
 hueSlider.addEventListener('input',()=>{ S.hue=+hueSlider.value; S.saturation=1; renderRgb(); rgbInput(false); rgbMaybeSend(); });
 hueSlider.addEventListener('change',()=>{ if(S.rgbOn) rgbInput(true); });
@@ -1048,10 +1094,11 @@ function renderRemotePresets(){
 const presetActions=document.getElementById('presetActions'), presetNameInput=document.getElementById('presetNameInput'), detailTitle=document.getElementById('detailTitle');
 const timerOnOff=document.getElementById('timerOnOff');
 let presetTimerEnabled=true, timerFormEnabled=true, timerCardEditing=false;
-function renderTimerOnOff(){ const on=timerCardEditing?presetTimerEnabled:timerFormEnabled; timerOnOff.classList.toggle('on',on); timerOnOff.setAttribute('aria-checked',on); }
+function renderTimerOnOff(){ const on=timerCardEditing?presetTimerEnabled:timerFormEnabled; timerOnOff.classList.toggle('on',on); timerOnOff.setAttribute('aria-checked',on); if(on){ const tc=tempColor(S.colorTemp); timerOnOff.style.background='rgb('+tc[0]+','+tc[1]+','+tc[2]+')'; timerOnOff.style.borderColor='transparent'; timerOnOff.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.45)'; } else { timerOnOff.style.background=''; timerOnOff.style.borderColor=''; timerOnOff.style.boxShadow=''; } }
 timerOnOff.addEventListener('click',()=>{ if (timerCardEditing) presetTimerEnabled=!presetTimerEnabled; else timerFormEnabled=!timerFormEnabled; renderTimerOnOff(); });
 function timerChipMask(){ let m=0; document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ m|=(1<<Number(b.dataset.d)); }); return m; }
 function syncTimerDateState(){ const d=document.getElementById('timerDate'); if (d) d.disabled = timerChipMask()>0; }
+function nextOccurrenceMs(timeStr){ const tp=timeStr.split(':').map(Number); const now=new Date(); let ms=new Date(now.getFullYear(), now.getMonth(), now.getDate(), tp[0], tp[1]).getTime(); if (ms<=Date.now()) ms+=86400000; return ms; }
 function setTimerCardMode(editing){
   timerCardEditing=!!editing;
   const tl=document.getElementById('timerList'), addBtn=document.getElementById('timerAdd');
@@ -1086,11 +1133,9 @@ function renderTimers(){
   });
 }
 function resetTimerForm(){
-  const now=new Date(); const tmr=new Date(now.getTime()+86400000);
-  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const dateEl=document.getElementById('timerDate'), timeEl=document.getElementById('timerTime');
-  if (dateEl) dateEl.value=iso(tmr);
-  if (timeEl) timeEl.value='07:45';
+  if (dateEl) dateEl.value='';
+  if (timeEl) timeEl.value='';
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>b.classList.remove('on'));
   syncTimerDateState();
 }
@@ -1108,9 +1153,9 @@ function initTimerForm(){
     if (mask===127){ N.addTimer(msToday, true); }
     else if (mask>0){ N.addTimerW(msToday, mask); }
     else {
-      if (!dateEl.value) return;
-      const ms=new Date(dateEl.value+'T'+timeEl.value+':00').getTime();
+      const ms=dateEl.value? new Date(dateEl.value+'T'+timeEl.value+':00').getTime() : nextOccurrenceMs(timeEl.value);
       if (isNaN(ms)) return;
+      if (dateEl.value && ms<=Date.now()){ toast('その日時は過ぎています'); return; }
       N.addTimer(ms, false);
     }
     if (!timerFormEnabled && N && N.getTimersJson && N.setTimerEnabled){
@@ -1182,7 +1227,7 @@ function savePresetFlow(label){
   let oneShotMs=0;
   if (args[0]<0 && presetTimerEnabled){
     const dEl=document.getElementById('timerDate'), tEl=document.getElementById('timerTime');
-    if (dEl && tEl && dEl.value && tEl.value){ const ms=new Date(dEl.value+'T'+tEl.value+':00').getTime(); if (!isNaN(ms) && ms>Date.now()) oneShotMs=ms; }
+    if (dEl && tEl && tEl.value){ const ms=dEl.value? new Date(dEl.value+'T'+tEl.value+':00').getTime() : nextOccurrenceMs(tEl.value); if (!isNaN(ms) && ms>Date.now()) oneShotMs=ms; }
   }
   if(N){ if(N.savePresetWithTimer) N.savePresetWithTimer(label, args[0], args[1]); else N.savePreset(label); }
   if (oneShotMs && N && N.addTimer) N.addTimer(oneShotMs, false);
