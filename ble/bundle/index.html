@@ -198,7 +198,7 @@ header h1{ flex:1; margin-left:8px; }
 .pa-row button{ flex:none; padding:10px 26px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#eef; }
 #paOverwrite{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:#fff; }
 #paDelete{ color:#ff9a8a; }
-.pp .gg{ position:absolute; border-radius:50%; pointer-events:none; z-index:-1; }
+.pcv{ position:absolute; inset:-32px; width:110px; height:110px; pointer-events:none; z-index:-1; }
 .pp-hands{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:25px; height:25px; z-index:2; pointer-events:none; }
 .pp-hands svg{ width:100%; height:100%; display:block; }
 .r-dot{ width:22px; height:22px; background:none !important; -webkit-mask:none; mask:none; }
@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 191</div>
+    <div id="menuVer">バンドル 192</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1129,15 +1129,18 @@ centerBtn.addEventListener('pointerleave', ()=>{ clearTimeout(centerTimer); });
 // リモコン画面のプリセット（文字だけ）：タップ適用、長押しで詳細設定へ
 const rPresets=document.getElementById('rPresets');
 let rpTimer=null, rpLong=false;
-function glowBg(rgb, peak, rim){
-  const stops=[]; const N=24;
-  for (let i=0;i<=N;i++){ const t=i/N; const a= t<=rim ? peak*(0.25+0.75*(rim>0? t/rim : 1)) : peak*Math.exp(-4*(t-rim)/Math.max(0.05,(1-rim))); stops.push('rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+','+a.toFixed(3)+') '+(t*100).toFixed(1)+'%'); }
-  return 'radial-gradient(circle, '+stops.join(',')+')';
-}
-function glowEl(rgb, peak, inset, rim){
-  const g=document.createElement('span'); g.className='gg';
-  g.style.inset=inset+'px'; g.style.background=glowBg(rgb, peak, rim);
-  return g;
+function iconGlowCanvas(layers){
+  const cv=document.createElement('canvas'); cv.className='pcv'; cv.width=220; cv.height=220;
+  const ctx=cv.getContext('2d'); if(!ctx) return cv;
+  ctx.globalCompositeOperation='lighter';
+  const rim=0.418;
+  const prof=t=>{ const d=(t-rim); const core=Math.exp(-(d/0.20)*(d/0.20)); const amb=0.22*Math.exp(-(d/0.55)*(d/0.55)); return (core+amb)/1.22; };
+  for (const L of layers){
+    const g=ctx.createRadialGradient(110,110,0,110,110,110);
+    for (let i=0;i<=24;i++){ const t=i/24; g.addColorStop(t,'rgba('+L[0][0]+','+L[0][1]+','+L[0][2]+','+(L[1]*prof(t)).toFixed(3)+')'); }
+    ctx.fillStyle=g; ctx.fillRect(0,0,220,220);
+  }
+  return cv;
 }
 function renderRemotePresets(){
   rPresets.innerHTML='';
@@ -1147,10 +1150,10 @@ function renderRemotePresets(){
       const p=S.presets[i];
       const pp=document.createElement('span'); pp.className='pp';
       const rg=document.createElement('span'); rg.className='rg';
-      if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); const w=Math.max(0.04, Math.min(1,(p.rgbValue==null?100:p.rgbValue)/100)); const outer=(56+14.5*w).toFixed(1); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 54.5%, rgb('+c[0]+','+c[1]+','+c[2]+') 56%, rgb('+c[0]+','+c[1]+','+c[2]+') '+outer+'%, rgba(0,0,0,0) '+(+outer+1.5)+'%'; rg.appendChild(glowEl(c, .30, -12, .465)); }
+      if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); const w=Math.max(0.04, Math.min(1,(p.rgbValue==null?100:p.rgbValue)/100)); const outer=(56+14.5*w).toFixed(1); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 54.5%, rgb('+c[0]+','+c[1]+','+c[2]+') 56%, rgb('+c[0]+','+c[1]+','+c[2]+') '+outer+'%, rgba(0,0,0,0) '+(+outer+1.5)+'%'; rg.appendChild(iconGlowCanvas([[c, .34]])); }
       else rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 54.5%, rgba(255,255,255,.22) 56%, rgba(255,255,255,.22) 63%, rgba(0,0,0,0) 64.5%)';
       const cr=document.createElement('span'); cr.className='cr';
-      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.appendChild(glowEl(tc.map(Math.round), 0.10+0.18*bri, -12, .374)); }
+      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.appendChild(iconGlowCanvas([[tc.map(Math.round), 0.14+0.22*bri]])); }
       else { cr.style.background='#141519'; }
       if (p.timerMinutes>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (p.timerEnabled===false) bd.style.opacity='.45'; bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 5.5V12l4.2 2.6" stroke="rgba(0,0,0,.5)" stroke-width="3.6"/><path d="M12 5.5V12l4.2 2.6" stroke="#fff" stroke-width="2.1"/><circle cx="12" cy="12" r="1.8" fill="rgba(0,0,0,.5)" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="#fff" stroke="none"/></svg>'; pp.appendChild(bd); }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
