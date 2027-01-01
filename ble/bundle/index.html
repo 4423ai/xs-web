@@ -30,7 +30,7 @@ h2{ font-size:12px; margin:0 0 5px; font-weight:700; letter-spacing:.12em; color
 .card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
 .card .row, .card .head-code, .card .chips{ transition:opacity .25s; }
 .card.off .row, .card.off .head-code, .card.off .chips{ opacity:.38; }
-.head-code{ display:flex; align-items:center; gap:6px; margin-left:auto; margin-right:10px; min-width:0; }
+.head-code{ display:flex; align-items:center; gap:6px; margin-left:10px; margin-right:auto; min-width:0; }
 .head-code .swatch{ width:18px; height:18px; }
 .head-code .hex{ font-size:12.5px; line-height:1.25; white-space:nowrap; letter-spacing:0; }
 .card-head h2{ margin:0; }
@@ -184,7 +184,8 @@ html,body{ overflow-x:hidden; }
 #backBtn{ border:none; background:transparent; color:#e6e9f4; font-size:15px; width:36px; height:36px; cursor:pointer; flex:none; line-height:1; padding:0; }
 #backBtn:active{ opacity:.5; }
 header h1{ flex:1; margin-left:8px; }
-#presetNameInput{ display:block; width:100%; box-sizing:border-box; margin:0 0 9px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:8px 11px; color:#fff; font-size:16px; font-weight:700; }
+#presetNameInput{ display:block; width:100%; box-sizing:border-box; margin:0 0 9px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:8px 11px; color:#fff; font-size:16px; font-weight:700; -webkit-tap-highlight-color:transparent; }
+#presetNameInput:focus{ outline:none; border-color:var(--tcbtn,#ffd8a8); box-shadow:0 0 12px var(--tcbtn,rgba(255,216,168,.55)); }
 #presetActions{ background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:10px 12px 12px; }
 .pa-row{ display:flex; gap:8px; justify-content:space-between; }
 .pa-row button{ flex:none; padding:10px 26px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#eef; }
@@ -225,7 +226,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 169</div>
+    <div id="menuVer">バンドル 170</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1146,6 +1147,7 @@ function renderRemotePresets(){
 }
 // 詳細設定の開閉
 const presetActions=document.getElementById('presetActions'), presetNameInput=document.getElementById('presetNameInput'), detailTitle=document.getElementById('detailTitle');
+presetNameInput.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); presetNameInput.blur(); } });
 const timerOnOff=document.getElementById('timerOnOff');
 let presetTimerEnabled=true, timerFormEnabled=true, timerCardEditing=false;
 let preEditSnapshot=null, detailSaved=false;
