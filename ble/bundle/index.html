@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 189</div>
+    <div id="menuVer">バンドル 190</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -634,7 +634,8 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       rKnobGlow=document.getElementById('rKnobGlow'),
       centerBtn=document.getElementById('rCenter'),
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
-let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null, presetTargetId=null;
+let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, lastPresetSnap='', presetTarget=null, presetTargetId=null;
+function presetSnapNow(){ return [S.powerOn?1:0, S.brightness, S.colorTemp, S.rgbOn?1:0, Math.round(S.hue), S.rgbValue].join('|'); }
 
 let __bumpKey='', __bumpQueued=false, __lastBumpDraw=0, __glowCv=null, __farCols=null, __farKey=-1, __coreCols=null, __glowW=0, __flare=null, __shadow=0, __whiteSpread=1, __whiteRamp=1, __whiteT0=0, __bumpWasOn=false, __dragLight=false, __hueHalo=false, __coreTint=-1, __coreWScale=1, __coreStack=1;
 function drawBump(){
@@ -1153,8 +1154,8 @@ function renderRemotePresets(){
       else { cr.style.background='#141519'; }
       if (p.timerMinutes>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (p.timerEnabled===false) bd.style.opacity='.45'; bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 5.5V12l4.2 2.6" stroke="rgba(0,0,0,.5)" stroke-width="3.6"/><path d="M12 5.5V12l4.2 2.6" stroke="#fff" stroke-width="2.1"/><circle cx="12" cy="12" r="1.8" fill="rgba(0,0,0,.5)" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="#fff" stroke="none"/></svg>'; pp.appendChild(bd); }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
-      if(i===lastPreset) d.classList.add('sel');
-      d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); const p=S.presets[i]; if(p){ S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.rgbOn=p.rgbOn; S.hue=p.hue; S.saturation=p.saturation; S.rgbValue=p.rgbValue; nightOn=!!(p.mainOn && p.brightness<=10 && p.colorTemp<=0); invertCalibratedState(); renderMain(); renderRemote(); } refreshSoon(); });
+      if(i===lastPreset && lastPresetSnap && presetSnapNow()===lastPresetSnap) d.classList.add('sel');
+      d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); const p=S.presets[i]; if(p){ S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.rgbOn=p.rgbOn; S.hue=p.hue; S.saturation=p.saturation; S.rgbValue=p.rgbValue; nightOn=!!(p.mainOn && p.brightness<=10 && p.colorTemp<=0); invertCalibratedState(); renderMain(); renderRemote(); lastPresetSnap=presetSnapNow(); renderRemotePresets(); } refreshSoon(); });
       d.addEventListener('pointerdown',()=>{ rpTimer=setTimeout(()=>{ rpLong=true; openDetail(i); },550); });
       ['pointerup','pointerleave'].forEach(ev=>d.addEventListener(ev,()=>clearTimeout(rpTimer)));
       d.addEventListener('contextmenu',e=>e.preventDefault());
