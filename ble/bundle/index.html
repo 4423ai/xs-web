@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 199</div>
+    <div id="menuVer">バンドル 200</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1322,15 +1322,21 @@ document.getElementById('backBtn').addEventListener('click',closeDetail);
 let swipeBack=null;
 detailScreen.style.touchAction='pan-y';
 detailScreen.addEventListener('pointerdown',e=>{
-  if (e.target.closest('input,button,.chip,#menu')){ swipeBack=null; return; }
-  swipeBack={x:e.clientX, y:e.clientY};
+  if (e.target.closest('input,button,.chip,.switch,#menu,#hexText')){ swipeBack=null; return; }
+  swipeBack={x:e.clientX, y:e.clientY, t:Date.now()};
 });
 detailScreen.addEventListener('pointermove',e=>{
   if (!swipeBack) return;
   const dx=e.clientX-swipeBack.x, dy=e.clientY-swipeBack.y;
-  if (dx>70 && Math.abs(dy)<50){ swipeBack=null; closeDetail(); }
+  if ((dx>70 && Math.abs(dy)<50) || (dy>70 && Math.abs(dx)<50)){ swipeBack=null; suppressTapUntil=Date.now()+400; closeDetail(); }
 });
-['pointerup','pointercancel'].forEach(ev=>detailScreen.addEventListener(ev,()=>{ swipeBack=null; }));
+detailScreen.addEventListener('pointerup',e=>{
+  if (!swipeBack){ return; }
+  const dx=e.clientX-swipeBack.x, dy=e.clientY-swipeBack.y, dt=Date.now()-swipeBack.t;
+  swipeBack=null;
+  if (Math.abs(dx)<12 && Math.abs(dy)<12 && dt<400){ suppressTapUntil=Date.now()+400; closeDetail(); }
+});
+detailScreen.addEventListener('pointercancel',()=>{ swipeBack=null; });
 function presetTimerArgs(){
   let mask=0;
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ mask|=(1<<Number(b.dataset.d)); });
