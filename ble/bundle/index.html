@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 149</div>
+    <div id="menuVer">バンドル 150</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -725,8 +725,10 @@ function updateAmbient(){
   const kc=hsvToRgb(S.hue,1,1), krgb=kc[0]+','+kc[1]+','+kc[2];
   const ia=0.30*(S.rgbValue/100);
   let stops='';
-  for(let i=0;i<=24;i++){ const t=i/24; const rel=0.03+0.97*Math.pow(1-t,2.6); stops+=(i?', ':'')+'rgba('+krgb+','+(ia*rel).toFixed(3)+') '+(t*100).toFixed(1)+'%'; }
-  el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, '+stops+')';
+  for(let i=0;i<=40;i++){ const t=1-Math.pow(1-i/40,1.35); const rel=0.03+0.97*Math.pow(1-t,2.6); stops+=(i?', ':'')+'rgba('+krgb+','+(ia*rel).toFixed(3)+') '+(t*100).toFixed(1)+'%'; }
+  const gOk='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px in oklch, '+stops+')';
+  el.style.background=''; el.style.background=gOk;
+  if(el.style.background.indexOf('gradient')<0) el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, '+stops+')';
 }
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
 let __clusterKey='', __gradKey=-1;
