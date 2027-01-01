@@ -228,7 +228,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="calibBtn">カメラで自動調整</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 217</div>
+    <div id="menuVer">バンドル 218</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1233,7 +1233,7 @@ function renderRemotePresets(){
         if (tmin>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (!ten) bd.style.opacity='.45';
           const ma=(tmin%60)*6, ha=((Math.floor(tmin/60)%12)*30)+(tmin%60)*0.5;
           const pt=(a,len)=>{ const r=(a-90)*Math.PI/180; return (12+len*Math.cos(r)).toFixed(1)+' '+(12+len*Math.sin(r)).toFixed(1); };
-          const tc2=tempColor(p.colorTemp||0); const hc=p.mainOn?tc2.map(v=>Math.round(v*0.55)):[148,144,136]; const hcol='rgb('+hc[0]+','+hc[1]+','+hc[2]+')';
+          const tt2=(p.colorTemp||0)/100; const hc=p.mainOn?[196,96,32].map((v,ix)=>Math.round(v+([110,128,152][ix]-v)*tt2)):[148,144,136]; const hcol='rgb('+hc[0]+','+hc[1]+','+hc[2]+')';
           bd.innerHTML='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M12 12L'+pt(ha,5.6)+'\" stroke=\"'+hcol+'\" stroke-width=\"2.2\"/><path d=\"M12 12L'+pt(ma,10.8)+'\" stroke=\"'+hcol+'\" stroke-width=\"1.15\"/><circle cx=\"12\" cy=\"12\" r=\"0.95\" fill=\"'+hcol+'\" stroke=\"none\"/></svg>';
           pp.appendChild(bd); } }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
