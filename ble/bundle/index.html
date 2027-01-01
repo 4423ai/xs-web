@@ -228,7 +228,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="calibBtn">カメラで自動調整</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 214</div>
+    <div id="menuVer">バンドル 215</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -475,6 +475,9 @@ function loadCalibration(){
     return true;
   }catch(e){ return false; }
 }
+window.__btCheck=function(){ try{ if(!N||!N.getBluetoothState) return; const s=N.getBluetoothState();
+  if(s==='off') toast('Bluetoothがオフです。オンにしてください');
+  else if(s==='no-permission') toast('Bluetoothの権限が未許可です'); }catch(e){} };
 window.__calibChanged=function(){
   if (loadCalibration()){
     try{ updateGradients(); }catch(e){}
