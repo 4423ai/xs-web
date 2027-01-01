@@ -89,7 +89,6 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .timer-note{ font-size:11.5px; color:#8f8b82; margin:6px 0 0; }
 .timer-add input[type="date"]{ flex:1 1 116px; min-width:0; }
 .timer-add input[type="time"]{ flex:1 1 88px; min-width:0; }
-#timerAdd{ padding:8px 10px; }
 .timer-add input:disabled{ opacity:.4; }
 .switch.sm{ width:44px; height:26px; }
 .switch.sm .knob{ width:20px; height:20px; }
@@ -173,10 +172,10 @@ html,body{ overflow-x:hidden; }
 /* ===== 詳細画面の追加要素 ===== */
 #backBtn{ border:none; background:rgba(255,255,255,.06); color:#dfe3ee; font-size:19px; width:34px; height:34px; border-radius:50%; cursor:pointer; flex:none; line-height:1; }
 header h1{ flex:1; margin-left:8px; }
-#presetNameInput{ flex:1; margin-left:8px; min-width:0; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:7px 10px; color:#fff; font-size:16px; font-weight:700; }
+#presetNameInput{ display:block; width:100%; box-sizing:border-box; margin:0 0 9px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:8px 11px; color:#fff; font-size:16px; font-weight:700; }
 #presetActions{ background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:10px 12px 12px; }
-.pa-row{ display:flex; gap:8px; }
-.pa-row button{ flex:1; padding:10px 0; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#eef; }
+.pa-row{ display:flex; gap:8px; justify-content:space-between; }
+.pa-row button{ flex:none; padding:10px 26px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#eef; }
 #paOverwrite{ background:linear-gradient(135deg, var(--accent), var(--accent2)); border:none; color:#fff; }
 #paDelete{ color:#ff9a8a; }
 .pp-clock{ position:absolute; right:-3px; bottom:-3px; width:17px; height:17px; border-radius:50%; background:#101114; border:1px solid rgba(255,255,255,.45); display:flex; align-items:center; justify-content:center; z-index:2; }
@@ -214,7 +213,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 152</div>
+    <div id="menuVer">バンドル 153</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -240,7 +239,6 @@ header h1{ flex:1; margin-left:8px; }
   <header>
     <button id="backBtn" aria-label="戻る">‹</button>
     <h1 id="detailTitle">照明コントロール</h1>
-    <input id="presetNameInput" type="text" style="display:none" aria-label="プリセット名">
   </header>
 
   <section class="card">
@@ -269,14 +267,13 @@ header h1{ flex:1; margin-left:8px; }
     </div>
     <div class="timer-wd" id="timerWd">
       <button data-d="0">日</button><button data-d="1">月</button><button data-d="2">火</button><button data-d="3">水</button><button data-d="4">木</button><button data-d="5">金</button><button data-d="6">土</button>
-      <button class="save-chip" id="timerAdd">今の設定で追加</button>
     </div>
   </section>
 
   <div id="presetActions" style="display:none">
+    <input id="presetNameInput" type="text" aria-label="プリセット名">
     <div class="pa-row">
       <button id="paOverwrite">上書き保存</button>
-      <button id="paCopy">コピーして保存</button>
       <button id="paDelete">削除</button>
     </div>
   </div>
@@ -331,6 +328,7 @@ function renderMain(){
   if (S.powerOn){ mainPower.style.background=tcs; mainPower.style.borderColor='transparent'; mainPower.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.45)'; }
   else { mainPower.style.background=''; mainPower.style.borderColor=''; mainPower.style.boxShadow=''; }
   try{ renderTimerOnOff(); }catch(e){}
+  try{ const tcb=tc.map(x=>Math.round(x*0.74)), tcbs='rgb('+tcb[0]+','+tcb[1]+','+tcb[2]+')'; ['paOverwrite'].forEach(id=>{ const b=document.getElementById(id); if(!b) return; if (S.powerOn){ b.style.background=tcbs; b.style.color='#fff'; b.style.borderColor='transparent'; b.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.40)'; } else { b.style.background=''; b.style.color=''; b.style.borderColor=''; b.style.boxShadow=''; } }); }catch(e){}
 }
 function mainInput(send){
   if (N) N.mainInput(S.brightness,S.colorTemp);
@@ -1115,9 +1113,10 @@ function syncTimerDateState(){ const d=document.getElementById('timerDate'); if 
 function nextOccurrenceMs(timeStr){ const tp=timeStr.split(':').map(Number); const now=new Date(); let ms=new Date(now.getFullYear(), now.getMonth(), now.getDate(), tp[0], tp[1]).getTime(); if (ms<=Date.now()) ms+=86400000; return ms; }
 function setTimerCardMode(editing){
   timerCardEditing=!!editing;
-  const tl=document.getElementById('timerList'), addBtn=document.getElementById('timerAdd');
+  const tl=document.getElementById('timerList'), addForm=document.querySelector('.timer-add'), wdRow=document.getElementById('timerWd');
   if (tl) tl.style.display = editing ? 'none' : '';
-  if (addBtn) addBtn.style.display = editing ? 'none' : '';
+  if (addForm) addForm.style.display = editing ? '' : 'none';
+  if (wdRow) wdRow.style.display = editing ? '' : 'none';
   const timerSwitchSupported = S.presets.some(p=>p && ('timerEnabled' in p));
   timerOnOff.style.display = timerSwitchSupported ? '' : 'none';
   renderTimerOnOff();
@@ -1157,27 +1156,6 @@ function initTimerForm(){
   const dateEl=document.getElementById('timerDate'), timeEl=document.getElementById('timerTime');
   const wdBox=document.getElementById('timerWd');
   if (wdBox && !wdBox.__wired){ wdBox.__wired=true; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.addEventListener('click', ()=>{ b.classList.toggle('on'); syncTimerDateState(); })); }
-  const add=document.getElementById('timerAdd');
-  if (add && !add.__wired){ add.__wired=true; add.addEventListener('click', ()=>{
-    if (!timeEl.value) return;
-    let mask=0;
-    if (wdBox) wdBox.querySelectorAll('button.on[data-d]').forEach(b=>{ mask |= (1 << Number(b.dataset.d)); });
-    const tp=timeEl.value.split(':').map(Number); const today=new Date();
-    const msToday=new Date(today.getFullYear(), today.getMonth(), today.getDate(), tp[0], tp[1]).getTime();
-    if (mask===127){ N.addTimer(msToday, true); }
-    else if (mask>0){ N.addTimerW(msToday, mask); }
-    else {
-      const ms=dateEl.value? new Date(dateEl.value+'T'+timeEl.value+':00').getTime() : nextOccurrenceMs(timeEl.value);
-      if (isNaN(ms)) return;
-      if (dateEl.value && ms<=Date.now()){ toast('その日時は過ぎています'); return; }
-      N.addTimer(ms, false);
-    }
-    if (!timerFormEnabled && N && N.getTimersJson && N.setTimerEnabled){
-      try{ const before=new Set(timers.map(t=>t.id)); const nowList=JSON.parse(N.getTimersJson()||'[]'); const nt=nowList.find(t=>!before.has(t.id)); if (nt) N.setTimerEnabled(nt.id, false); }catch(e){}
-    }
-    renderTimers();
-    toast('タイマーを追加しました');
-  }); }
 }
 function openDetail(target){
   if (N && N.setDetailOpen) N.setDetailOpen(true);
@@ -1185,14 +1163,13 @@ function openDetail(target){
   presetTargetId=(presetTarget===null||presetTarget==='new') ? null : (S.presets[presetTarget] ? (S.presets[presetTarget].id||null) : null);
   remoteScreen.style.display='none'; detailScreen.style.display='flex';
   initTimerForm(); resetTimerForm(); renderTimers();
-  if (presetTarget===null){ presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display=''; }
+  if (presetTarget===null){ presetActions.style.display='none'; setTimerCardMode(false); detailTitle.textContent='照明コントロール'; }
   else {
     presetActions.style.display='block'; setTimerCardMode(true);
-    detailTitle.style.display='none'; presetNameInput.style.display='';
+    detailTitle.textContent = presetTarget==='new' ? '新規プリセット' : S.presets[presetTarget].label;
     presetNameInput.value = presetTarget==='new' ? ('プリセット'+(S.presets.length+1)) : S.presets[presetTarget].label;
-    document.getElementById('paOverwrite').style.display = presetTarget==='new' ? 'none' : '';
+    document.getElementById('paOverwrite').textContent = '保存';
     document.getElementById('paDelete').style.display = presetTarget==='new' ? 'none' : '';
-    document.getElementById('paCopy').textContent = presetTarget==='new' ? '保存' : 'コピーして保存';
     const p = presetTarget==='new' ? null : S.presets[presetTarget];
     presetTimerEnabled = p ? (p.timerEnabled!==false) : true;
     if (p && p.timerMinutes>=0 && N){ try{ const ts=JSON.parse(N.getTimersJson()); const linked=ts.find(t=>t.presetId && p.id && t.presetId===p.id); if (linked) presetTimerEnabled=!!linked.enabled; }catch(e){} }
@@ -1208,7 +1185,7 @@ function openDetail(target){
 }
 function closeDetail(){
   if (N && N.setDetailOpen) N.setDetailOpen(false);
-  presetTarget=null; presetTargetId=null; presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display='';
+  presetTarget=null; presetTargetId=null; presetActions.style.display='none'; setTimerCardMode(false);
   detailScreen.style.display='none'; remoteScreen.style.display='flex';
   renderRemote();
 }
@@ -1247,7 +1224,7 @@ function savePresetFlow(label){
   if (oneShotMs && N && N.addTimer) N.addTimer(oneShotMs, false);
 }
 function exitPresetEdit(){
-  presetTarget=null; presetTargetId=null; presetActions.style.display='none'; setTimerCardMode(false); presetNameInput.style.display='none'; detailTitle.style.display='';
+  presetTarget=null; presetTargetId=null; presetActions.style.display='none'; setTimerCardMode(false);
   resetTimerForm(); renderTimers();
   refreshSoon();
 }
@@ -1256,7 +1233,13 @@ function presetNameValue(fallback){
   return v || fallback;
 }
 document.getElementById('paOverwrite').addEventListener('click',()=>{
-  if (presetTarget===null || presetTarget==='new') return;
+  if (presetTarget===null) return;
+  if (presetTarget==='new'){
+    if (S.presets.length>=6){ toast('プリセットは最大6件までです'); return; }
+    savePresetFlow(presetNameValue('プリセット'+(S.presets.length+1)));
+    closeDetail(); refreshSoon(); toast('保存しました');
+    return;
+  }
   const cur=S.presets[presetTarget];
   const label=presetNameValue(cur?cur.label:'プリセット');
   if (N && N.updatePreset && presetTargetId){
@@ -1274,22 +1257,13 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
     if(N)N.deletePreset(presetTarget);
     savePresetFlow(label);
   }
-  exitPresetEdit(); toast('保存しました');
-});
-document.getElementById('paCopy').addEventListener('click',()=>{
-  if (presetTarget===null) return;
-  if (S.presets.length>=6){ toast('プリセットは最大6件までです'); return; }
-  let name;
-  if (presetTarget==='new') name=presetNameValue('プリセット'+(S.presets.length+1));
-  else { name=presetNameValue(S.presets[presetTarget].label); if (name===S.presets[presetTarget].label) name=name+' のコピー'; }
-  savePresetFlow(name);
-  exitPresetEdit(); toast('保存しました');
+  closeDetail(); refreshSoon(); toast('保存しました');
 });
 document.getElementById('paDelete').addEventListener('click',()=>{
   if (presetTarget===null || presetTarget==='new') return;
   if (N && N.deletePresetById && presetTargetId) N.deletePresetById(presetTargetId);
   else if(N) N.deletePreset(presetTarget);
-  exitPresetEdit(); toast('削除しました');
+  closeDetail(); refreshSoon(); toast('削除しました');
 });
 window.addEventListener('resize',()=>renderRemote(true));
 
