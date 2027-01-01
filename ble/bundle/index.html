@@ -226,7 +226,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 171</div>
+    <div id="menuVer">バンドル 172</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1168,13 +1168,13 @@ function autoFillTimerDate(){
 }
 (function(){ const tEl=document.getElementById('timerTime'); if (tEl && !tEl.__autoWired){ tEl.__autoWired=true; tEl.addEventListener('change', autoFillTimerDate); tEl.addEventListener('input', autoFillTimerDate); } })();
 (function(){ const tt=document.getElementById('timerTime'); if (!tt) return;
-  window.__onTimePicked=function(v){ if (!v) return; tt.value=v; tt.dispatchEvent(new Event('input')); tt.dispatchEvent(new Event('change')); };
+  window.__onTimePicked=function(v){ if (!v) return; diagLog('picked',{v:v}); tt.value=v; tt.dispatchEvent(new Event('input')); tt.dispatchEvent(new Event('change')); };
   window.__onTimePickerFailed=function(){ tt.readOnly=false; };
   if (N && N.showTimePicker){ tt.readOnly=true; tt.addEventListener('click', ()=>{ const pr=(tt.value||'').split(':'); const hh=pr.length? (parseInt(pr[0],10)||0):7; const mm=pr.length>1? (parseInt(pr[1],10)||0):45; try{ N.showTimePicker(hh, mm); }catch(e){ tt.readOnly=false; } }); }
 })();
 // 単発タイマーはプリセット本体に残らないため、保存した日時を控えておき、開き直したときに復元する
-function loadOneShots(){ try{ return JSON.parse(localStorage.getItem('bleOneShots')||'{}'); }catch(e){ return {}; } }
-function saveOneShots(m){ try{ localStorage.setItem('bleOneShots', JSON.stringify(m)); }catch(e){} }
+function loadOneShots(){ try{ if (N && N.getNote){ const raw=N.getNote('bleOneShots'); return raw? JSON.parse(raw): {}; } }catch(e){} try{ return JSON.parse(localStorage.getItem('bleOneShots')||'{}'); }catch(e){ return {}; } }
+function saveOneShots(m){ try{ if (N && N.setNote){ N.setNote('bleOneShots', JSON.stringify(m)); return; } }catch(e){} try{ localStorage.setItem('bleOneShots', JSON.stringify(m)); }catch(e){} }
 function oneShotTimerExists(ms){ if (!N || !N.getTimersJson) return true; try{ const ts=JSON.parse(N.getTimersJson()||'[]'); return ts.some(t=>!t.daily && Math.abs((t.triggerAt||0)-ms)<60000); }catch(e){ return true; } }
 function setTimerCardMode(editing){
   timerCardEditing=!!editing;
@@ -1253,7 +1253,7 @@ function openDetail(target){
     if (wdBox){ const mask=(p&&p.timerMinutes>=0)?(p.timerWeekdays||0):0; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.classList.toggle('on', ((mask>>Number(b.dataset.d))&1)===1)); }
     syncTimerDateState();
     if (p && p.timerMinutes>=0){ const te=document.getElementById('timerTime'); if(te) te.value=String(Math.floor(p.timerMinutes/60)).padStart(2,'0')+':'+String(p.timerMinutes%60).padStart(2,'0'); }
-    else if (p && p.id){ const osm=loadOneShots(); const oms=osm[p.id]; if (oms){ if (oms>Date.now() && oneShotTimerExists(oms)){ const odt=new Date(oms); const te2=document.getElementById('timerTime'); if (te2) te2.value=String(odt.getHours()).padStart(2,'0')+':'+String(odt.getMinutes()).padStart(2,'0'); const de2=document.getElementById('timerDate'); if (de2){ de2.value=fmtDate(odt); autoDateVal=de2.value; } } else { delete osm[p.id]; saveOneShots(osm); } } }
+    else if (p && p.id){ const osm=loadOneShots(); const oms=osm[p.id]; diagLog('restoreOneShot',{oms:oms||0, future:!!(oms&&oms>Date.now()), exists:oms? oneShotTimerExists(oms):null, kv:!!(N&&N.getNote)}); if (oms){ if (oms>Date.now() && oneShotTimerExists(oms)){ const odt=new Date(oms); const te2=document.getElementById('timerTime'); if (te2) te2.value=String(odt.getHours()).padStart(2,'0')+':'+String(odt.getMinutes()).padStart(2,'0'); const de2=document.getElementById('timerDate'); if (de2){ de2.value=fmtDate(odt); autoDateVal=de2.value; } } else { delete osm[p.id]; saveOneShots(osm); } } }
     // 日付はフォーム初期化（resetTimerForm）で空になっており、単発タイマーの控えがある場合だけ上の復元で入る
   }
 }
@@ -1338,7 +1338,7 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
     }
     N.updatePreset(presetTargetId, label, args[0], args[1]);
     if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false);
-    const osm2=loadOneShots(); if (oneShotMs>0) osm2[presetTargetId]=oneShotMs; else delete osm2[presetTargetId]; saveOneShots(osm2);
+    const osm2=loadOneShots(); if (oneShotMs>0) osm2[presetTargetId]=oneShotMs; else delete osm2[presetTargetId]; saveOneShots(osm2); diagLog('saveOneShot',{args:args, te:(document.getElementById('timerTime')||{}).value||'', de:(document.getElementById('timerDate')||{}).value||'', ms:oneShotMs, kv:!!(N&&N.getNote)});
   } else {
     if(N)N.deletePreset(presetTarget);
     savePresetFlow(label);
