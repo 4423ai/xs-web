@@ -226,7 +226,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 175</div>
+    <div id="menuVer">バンドル 176</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1157,7 +1157,8 @@ function syncTimerDateState(){ const d=document.getElementById('timerDate'); if 
 function nextOccurrenceMs(timeStr){ const tp=timeStr.split(':').map(Number); const now=new Date(); let ms=new Date(now.getFullYear(), now.getMonth(), now.getDate(), tp[0], tp[1]).getTime(); if (ms<=Date.now()) ms+=86400000; return ms; }
 function oneShotMsFrom(dEl, tEl){
   if (!tEl || !tEl.value) return 0;
-  let ms = dEl && dEl.value ? new Date(dEl.value+'T'+tEl.value+':00').getTime() : NaN;
+  let ms = NaN;
+  if (dEl && dEl.value){ const dp=dEl.value.split('-').map(Number), tp=tEl.value.split(':').map(Number); if (dp.length===3 && tp.length===2) ms=new Date(dp[0], dp[1]-1, dp[2], tp[0], tp[1], 0).getTime(); }
   if (isNaN(ms) || ms<=Date.now()) ms = nextOccurrenceMs(tEl.value);
   return (!isNaN(ms) && ms>Date.now()) ? ms : 0;
 }
@@ -1258,7 +1259,7 @@ function openDetail(target){
     if (wdBox){ const mask=(p&&p.timerMinutes>=0)?(p.timerWeekdays||0):0; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.classList.toggle('on', ((mask>>Number(b.dataset.d))&1)===1)); }
     syncTimerDateState();
     if (p && p.timerMinutes>=0){ const te=document.getElementById('timerTime'); if(te) te.value=String(Math.floor(p.timerMinutes/60)).padStart(2,'0')+':'+String(p.timerMinutes%60).padStart(2,'0'); }
-    else if (p && p.id){ const osm=loadOneShots(); const oms=osm[p.id]; diagLog('restoreOneShot',{oms:oms||0, future:!!(oms&&oms>Date.now()), exists:oms? oneShotTimerExists(oms):null, kv:!!(N&&N.getNote)}); if (oms){ if (oms>Date.now() && oneShotTimerExists(oms)){ const odt=new Date(oms); const te2=document.getElementById('timerTime'); if (te2) te2.value=String(odt.getHours()).padStart(2,'0')+':'+String(odt.getMinutes()).padStart(2,'0'); const de2=document.getElementById('timerDate'); if (de2){ de2.value=fmtDate(odt); autoDateVal=de2.value; } } else { delete osm[p.id]; saveOneShots(osm); } } }
+    else if (p && p.id){ let oms=0; try{ const ts=JSON.parse(N.getTimersJson()||'[]'); const lt=ts.find(t=>t.presetId===p.id && !t.daily && !(t.weekdays>0)); if (lt && lt.triggerAt) oms=lt.triggerAt; }catch(e){} if (!oms){ const osm0=loadOneShots(); oms=osm0[p.id]||0; } diagLog('restoreOneShot',{oms:oms||0, future:!!(oms&&oms>Date.now())}); if (oms && oms>Date.now()){ const odt=new Date(oms); const te2=document.getElementById('timerTime'); if (te2) te2.value=String(odt.getHours()).padStart(2,'0')+':'+String(odt.getMinutes()).padStart(2,'0'); const de2=document.getElementById('timerDate'); if (de2){ de2.value=fmtDate(odt); autoDateVal=de2.value; } } else if (oms){ const osm=loadOneShots(); delete osm[p.id]; saveOneShots(osm); } }
     // 日付はフォーム初期化（resetTimerForm）で空になっており、単発タイマーの控えがある場合だけ上の復元で入る
   }
 }
@@ -1310,7 +1311,11 @@ function savePresetFlow(label){
     oneShotMs=oneShotMsFrom(dEl, tEl);
   }
   if(N){ if(N.savePresetWithTimer) N.savePresetWithTimer(label, args[0], args[1]); else N.savePreset(label); }
-  if (oneShotMs && N && N.addTimer) N.addTimer(oneShotMs, false);
+  if (oneShotMs && N){
+    let linked=false;
+    if (N.addTimerForPreset){ try{ const st=JSON.parse(N.getStateJson()); const cand=(st.presets||[]).filter(x=>x.label===label); if (cand.length){ N.addTimerForPreset(cand[cand.length-1].id, oneShotMs); linked=true; } }catch(e){} }
+    if (!linked && N.addTimer) N.addTimer(oneShotMs, false);
+  }
 }
 function exitPresetEdit(){
   presetTarget=null; presetTargetId=null; presetActions.style.display='none'; setTimerCardMode(false);
@@ -1342,7 +1347,8 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
       oneShotMs=oneShotMsFrom(dEl, tEl);
     }
     N.updatePreset(presetTargetId, label, args[0], args[1]);
-    if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false);
+    if (N.addTimerForPreset) N.addTimerForPreset(presetTargetId, oneShotMs);
+    else if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false);
     const osm2=loadOneShots(); if (oneShotMs>0) osm2[presetTargetId]=oneShotMs; else delete osm2[presetTargetId]; saveOneShots(osm2); diagLog('saveOneShot',{args:args, te:(document.getElementById('timerTime')||{}).value||'', de:(document.getElementById('timerDate')||{}).value||'', ms:oneShotMs, kv:!!(N&&N.getNote)});
   } else {
     if(N)N.deletePreset(presetTarget);
