@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 196</div>
+    <div id="menuVer">バンドル 197</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1141,6 +1141,9 @@ function iconGlowCanvas(layers){
   }
   return cv;
 }
+let suppressTapUntil=0;
+document.addEventListener('pointerdown', e=>{ if (Date.now()<suppressTapUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('click', e=>{ if (Date.now()<suppressTapUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
 function refreshPresetSel(){
   if (lastPreset<0 || !lastPresetSnap) return;
   const nowSel = presetSnapNow()===lastPresetSnap;
@@ -1165,7 +1168,7 @@ function renderRemotePresets(){
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
       if(isSel) d.classList.add('sel');
       d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); const p=S.presets[i]; if(p){ S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.rgbOn=p.rgbOn; S.hue=p.hue; S.saturation=p.saturation; S.rgbValue=p.rgbValue; nightOn=!!(p.mainOn && p.brightness<=10 && p.colorTemp<=0); invertCalibratedState(); renderMain(); renderRemote(); lastPresetSnap=presetSnapNow(); renderRemotePresets(); } refreshSoon(); });
-      d.addEventListener('pointerdown',()=>{ rpTimer=setTimeout(()=>{ rpLong=true; openDetail(i); },550); });
+      d.addEventListener('pointerdown',()=>{ rpTimer=setTimeout(()=>{ rpLong=true; suppressTapUntil=Date.now()+1200; openDetail(i); },550); });
       ['pointerup','pointerleave'].forEach(ev=>d.addEventListener(ev,()=>clearTimeout(rpTimer)));
       d.addEventListener('contextmenu',e=>e.preventDefault());
     } else if (i===S.presets.length){
