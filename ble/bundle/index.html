@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 200</div>
+    <div id="menuVer">バンドル 201</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -603,6 +603,22 @@ document.querySelectorAll('.sbtn').forEach(btn=>{
 // ---------- メニュー（ペアリング） ----------
 const menu=document.getElementById('menu');
 document.getElementById('menuBtn').addEventListener('click',()=>{ menu.style.display=menu.style.display==='block'?'none':'block'; });
+// メニュー表示中: 外側タップで閉じる（そのタップは下の画面に漏らさない）
+document.addEventListener('pointerdown',e=>{
+  if (menu.style.display!=='block') return;
+  if (e.target.closest('#menu') || e.target.closest('#menuBtn')) return;
+  e.stopPropagation(); e.preventDefault();
+  suppressTapUntil=Date.now()+400;
+  menu.style.display='none';
+}, true);
+// メニューを下へスワイプで閉じる
+let menuSwipeY=null;
+menu.addEventListener('pointerdown',e=>{ menuSwipeY=e.clientY; });
+menu.addEventListener('pointermove',e=>{
+  if (menuSwipeY==null) return;
+  if (e.clientY-menuSwipeY>60){ menuSwipeY=null; suppressTapUntil=Date.now()+400; menu.style.display='none'; }
+});
+['pointerup','pointercancel'].forEach(ev=>menu.addEventListener(ev,()=>{ menuSwipeY=null; }));
 document.getElementById('addPresetBtn').addEventListener('click',()=>openDetail('new'));
 function renderAddBtn(){ const b=document.getElementById('addPresetBtn'); if(!b) return; const full=S.presets.length>=8; b.style.opacity=full?'.32':'1'; b.style.pointerEvents=full?'none':'auto'; }
 document.getElementById('pairOne').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairing(); toast('ペアリング送信'); });
