@@ -199,7 +199,7 @@ header h1{ flex:1; margin-left:8px; }
 #paOverwrite{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:#fff; }
 #paDelete{ color:#ff9a8a; }
 .pcv{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:110px; height:110px; pointer-events:none; z-index:-1; }
-.pp-hands{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:25px; height:25px; z-index:2; pointer-events:none; }
+.pp-hands{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:34px; height:34px; z-index:2; pointer-events:none; }
 .pp-hands svg{ width:100%; height:100%; display:block; }
 .r-dot{ width:22px; height:22px; background:none !important; -webkit-mask:none; mask:none; }
 .r-dot i, .r-dot::before, .r-dot::after{ display:none !important; }
@@ -227,7 +227,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="calibBtn">カメラで自動調整</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 206</div>
+    <div id="menuVer">バンドル 207</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1229,7 +1229,8 @@ function renderRemotePresets(){
         if (tmin>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (!ten) bd.style.opacity='.45';
           const ma=(tmin%60)*6, ha=((Math.floor(tmin/60)%12)*30)+(tmin%60)*0.5;
           const pt=(a,len)=>{ const r=(a-90)*Math.PI/180; return (12+len*Math.cos(r)).toFixed(1)+' '+(12+len*Math.sin(r)).toFixed(1); };
-          bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 12L'+pt(ha,4.6)+' M12 12L'+pt(ma,6.8)+'" stroke="rgba(0,0,0,.5)" stroke-width="3.6"/><path d="M12 12L'+pt(ha,4.6)+' M12 12L'+pt(ma,6.8)+'" stroke="#fff" stroke-width="2.1"/><circle cx="12" cy="12" r="1.8" fill="rgba(0,0,0,.5)" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="#fff" stroke="none"/></svg>';
+          const tc2=tempColor(p.colorTemp||0); const hc=[179,174,164].map((v,ix)=>Math.round(v+(tc2[ix]-v)*0.5)); const hcol='rgb('+hc[0]+','+hc[1]+','+hc[2]+')';
+          bd.innerHTML='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M'+pt(ha,2.6)+'L'+pt(ha,5.4)+'\" stroke=\"'+hcol+'\" stroke-width=\"3.1\"/><path d=\"M'+pt(ma,2.6)+'L'+pt(ma,10.8)+'\" stroke=\"'+hcol+'\" stroke-width=\"1.15\"/></svg>';
           pp.appendChild(bd); } }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
       if(isSel) d.classList.add('sel');
