@@ -224,7 +224,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 164</div>
+    <div id="menuVer">バンドル 165</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1250,10 +1250,10 @@ detailScreen.addEventListener('pointermove',e=>{
 function presetTimerArgs(){
   let mask=0;
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ mask|=(1<<Number(b.dataset.d)); });
-  const te=document.getElementById('timerTime');
-  if (mask===0 || !te || !te.value) return [-1, 0];
-  const tp=te.value.split(':').map(Number);
   if (!presetTimerEnabled) mask|=256;
+  const te=document.getElementById('timerTime');
+  if (!te || !te.value || (mask&127)===0) return [-1, mask];
+  const tp=te.value.split(':').map(Number);
   return [tp[0]*60+tp[1], mask];
 }
 function savePresetFlow(label){
@@ -1293,7 +1293,7 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
     let oneShotMs=0;
     if (args[0]<0 && presetTimerEnabled){
       const dEl=document.getElementById('timerDate'), tEl=document.getElementById('timerTime');
-      if (dEl && tEl && dEl.value && tEl.value){ const ms=new Date(dEl.value+'T'+tEl.value+':00').getTime(); if (!isNaN(ms) && ms>Date.now()) oneShotMs=ms; }
+      if (dEl && tEl && tEl.value){ const ms=dEl.value? new Date(dEl.value+'T'+tEl.value+':00').getTime() : nextOccurrenceMs(tEl.value); if (!isNaN(ms) && ms>Date.now()) oneShotMs=ms; }
     }
     N.updatePreset(presetTargetId, label, args[0], args[1]);
     if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false);
