@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 147</div>
+    <div id="menuVer">バンドル 148</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -529,7 +529,7 @@ const stage=document.getElementById('rStage'), knob=document.getElementById('rKn
       dotW=document.getElementById('dotWarm'), dotC=document.getElementById('dotCool');
 let nightOn=false, prevMain=null, savedRgbOn=false, lastPreset=-1, presetTarget=null, presetTargetId=null;
 
-let __bumpKey='', __bumpQueued=false, __lastBumpDraw=0, __glowCv=null, __farCols=null, __farKey=-1, __coreCols=null, __glowW=0, __flare=null, __shadow=0, __whiteSpread=1, __whiteRamp=1, __whiteT0=0, __bumpWasOn=false, __dragLight=false, __hueHalo=false;
+let __bumpKey='', __bumpQueued=false, __lastBumpDraw=0, __glowCv=null, __farCols=null, __farKey=-1, __coreCols=null, __glowW=0, __flare=null, __shadow=0, __whiteSpread=1, __whiteRamp=1, __whiteT0=0, __bumpWasOn=false, __dragLight=false, __hueHalo=false, __coreTint=-1, __coreWScale=1, __coreStack=1;
 function drawBump(){
   const stg=document.getElementById('rStage'); const W=stg? (stg.clientWidth||292) : 292;
   const key=Math.round(S.hue)+'|'+S.rgbValue+'|'+(S.rgbOn?1:0)+'|'+W;
@@ -603,13 +603,13 @@ function drawBumpNow(){
           if (core){
             const lf=0.15+0.85*ggW;
             if (__hueHalo){ const c=hsvToRgb(tt,1,1); col='rgba('+c[0]+','+c[1]+','+c[2]+','+lf.toFixed(3)+')'; }
-            else { const c=hsvToRgb(tt,1,1); const mx=0.6*(1-ggW); col='rgba('+Math.round(255+(c[0]-255)*mx)+','+Math.round(255+(c[1]-255)*mx)+','+Math.round(255+(c[2]-255)*mx)+','+lf.toFixed(3)+')'; }
+            else { const c=hsvToRgb(tt,1,1); const mx=__coreTint>=0? __coreTint : 0.6*(1-ggW); const lfB=__coreStack>1? 1-Math.pow(1-lf,1/__coreStack) : lf; col='rgba('+Math.round(255+(c[0]-255)*mx)+','+Math.round(255+(c[1]-255)*mx)+','+Math.round(255+(c[2]-255)*mx)+','+lfB.toFixed(3)+')'; }
           } else { const df=S.rgbOn? 0.25+0.75*Math.exp(-(d*d)/(95*95)) : 1; const c=hsvToRgb(tt,1,df); col='rgb('+c[0]+','+c[1]+','+c[2]+')'; }
           grad.addColorStop(t/360, col);
         }
         const pts=[];
         for (let t=0;t<=360;t+=2){
-          const wm=wmodAt(t), wdt=1.8*wm*k*(core?1.25:1), r=(Rbase+1.8*(wm-1)/2)*k;
+          const wm=wmodAt(t), wdt=1.8*wm*k*(core?1.25:1)*(core?__coreWScale:1), r=(Rbase+1.8*(wm-1)/2-((core&&__coreWScale<1)?1.125*wm*(1-__coreWScale):0))*k;
           const a=(t-90)*Math.PI/180;
           pts.push([C*q+(r+wdt/2)*q*Math.cos(a), C*q+(r+wdt/2)*q*Math.sin(a), C*q+(r-wdt/2)*q*Math.cos(a), C*q+(r-wdt/2)*q*Math.sin(a)]);
         }
@@ -625,6 +625,7 @@ function drawBumpNow(){
         return;
       }
     }
+    if (core && __coreStack>1 && __coreTint>=0) return;
     c2.lineCap='butt';
     let t=0;
     while(t<360){
@@ -706,7 +707,7 @@ function drawBumpNow(){
     __shadow=0; ctx.shadowBlur=0;
   }
   seg(ctx, 1, 1, false);
-  if (S.rgbOn) seg(ctx, 1, 0.95, false, true);
+  if (S.rgbOn){ const passes=__dragLight? [[1,0.5],[0.76,0.26],[0.52,-1]] : [[1,0.5],[0.9,0.42],[0.8,0.33],[0.7,0.24],[0.61,0.15],[0.52,-1]]; __coreStack=passes.length; for (const ps of passes){ __coreWScale=ps[0]; __coreTint=ps[1]; seg(ctx, 1, 0.95, false, true); } __coreStack=1; __coreWScale=1; __coreTint=-1; }
   ctx.globalAlpha=1;
 }
 let __ambKey='';
