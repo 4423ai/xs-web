@@ -226,7 +226,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 174</div>
+    <div id="menuVer">バンドル 175</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1155,6 +1155,12 @@ timerOnOff.addEventListener('click',()=>{ if (timerCardEditing) presetTimerEnabl
 function timerChipMask(){ let m=0; document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ m|=(1<<Number(b.dataset.d)); }); return m; }
 function syncTimerDateState(){ const d=document.getElementById('timerDate'); if (d) d.disabled = timerChipMask()>0; }
 function nextOccurrenceMs(timeStr){ const tp=timeStr.split(':').map(Number); const now=new Date(); let ms=new Date(now.getFullYear(), now.getMonth(), now.getDate(), tp[0], tp[1]).getTime(); if (ms<=Date.now()) ms+=86400000; return ms; }
+function oneShotMsFrom(dEl, tEl){
+  if (!tEl || !tEl.value) return 0;
+  let ms = dEl && dEl.value ? new Date(dEl.value+'T'+tEl.value+':00').getTime() : NaN;
+  if (isNaN(ms) || ms<=Date.now()) ms = nextOccurrenceMs(tEl.value);
+  return (!isNaN(ms) && ms>Date.now()) ? ms : 0;
+}
 function fmtDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 let autoDateVal='';
 function autoFillTimerDate(){
@@ -1301,7 +1307,7 @@ function savePresetFlow(label){
   let oneShotMs=0;
   if (args[0]<0 && presetTimerEnabled){
     const dEl=document.getElementById('timerDate'), tEl=document.getElementById('timerTime');
-    if (dEl && tEl && tEl.value){ const ms=dEl.value? new Date(dEl.value+'T'+tEl.value+':00').getTime() : nextOccurrenceMs(tEl.value); if (!isNaN(ms) && ms>Date.now()) oneShotMs=ms; }
+    oneShotMs=oneShotMsFrom(dEl, tEl);
   }
   if(N){ if(N.savePresetWithTimer) N.savePresetWithTimer(label, args[0], args[1]); else N.savePreset(label); }
   if (oneShotMs && N && N.addTimer) N.addTimer(oneShotMs, false);
@@ -1333,7 +1339,7 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
     let oneShotMs=0;
     if (args[0]<0 && presetTimerEnabled){
       const dEl=document.getElementById('timerDate'), tEl=document.getElementById('timerTime');
-      if (dEl && tEl && tEl.value){ const ms=dEl.value? new Date(dEl.value+'T'+tEl.value+':00').getTime() : nextOccurrenceMs(tEl.value); if (!isNaN(ms) && ms>Date.now()) oneShotMs=ms; }
+      oneShotMs=oneShotMsFrom(dEl, tEl);
     }
     N.updatePreset(presetTargetId, label, args[0], args[1]);
     if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false);
