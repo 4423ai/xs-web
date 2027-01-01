@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 144</div>
+    <div id="menuVer">バンドル 145</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -664,7 +664,7 @@ function drawBumpNow(){
     c2.globalAlpha=1;
   };
   if (S.rgbOn){
-    const q=0.3;
+    const q=0.5;
     if(!__glowCv) __glowCv=document.createElement('canvas');
     const gw=Math.max(2,Math.round(px*q));
     if(__glowCv.width!==gw){ __glowCv.width=gw; __glowCv.height=gw; }
@@ -673,8 +673,11 @@ function drawBumpNow(){
     if(__flare){ const fc=__flare.c, fa2=__flare.a, fxq=__flare.x*q, fyq=__flare.y*q, frq=__flare.r*q;
       const gr2=gtx.createRadialGradient(fxq,fyq,0,fxq,fyq,frq);
       gr2.addColorStop(0,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.85)+')');
+      gr2.addColorStop(0.18,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.58)+')');
       gr2.addColorStop(0.3,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.42)+')');
+      gr2.addColorStop(0.48,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.25)+')');
       gr2.addColorStop(0.65,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.15)+')');
+      gr2.addColorStop(0.82,'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+(fa2*0.05)+')');
       gr2.addColorStop(1,'rgba('+fc[0]+','+fc[1]+','+fc[2]+',0)');
       gtx.fillStyle=gr2; gtx.fillRect(fxq-frq,fyq-frq,frq*2,frq*2); }
     ctx.imageSmoothingEnabled=true;
@@ -713,7 +716,9 @@ function updateAmbient(){
   const cxp=tr.left-sr.left+R, cyp=tr.top-sr.top+R;
   const kc=hsvToRgb(S.hue,1,1), krgb=kc[0]+','+kc[1]+','+kc[2];
   const ia=0.26*(S.rgbValue/100);
-  el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, rgba('+krgb+','+ia+') 0%, rgba('+krgb+','+(ia*0.6)+') 30%, rgba('+krgb+','+(ia*0.20)+') 65%, rgba('+krgb+','+(ia*0.05)+') 100%)';
+  let stops='';
+  for(let i=0;i<=12;i++){ const t=i/12; const rel=0.05+0.95*Math.pow(1-t,1.8); stops+=(i?', ':'')+'rgba('+krgb+','+(ia*rel).toFixed(3)+') '+(t*100).toFixed(0)+'%'; }
+  el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, '+stops+')';
 }
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
 let __clusterKey='', __gradKey=-1;
