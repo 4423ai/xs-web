@@ -85,7 +85,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .timer-wd{ display:flex; gap:5px; margin-top:8px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
 .timer-wd .save-chip{ margin-left:auto; width:auto; height:auto; border-radius:999px; font-size:12.5px; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border:none; padding:8px 12px; font-weight:700; }
 .timer-wd button{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:14px; cursor:pointer; padding:0; }
-.timer-wd button.on{ background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-color:transparent; }
+.timer-wd button.on{ background:var(--tcbtn, #8a6a45); color:#fff; border-color:transparent; box-shadow:0 3px 10px rgba(0,0,0,.35); }
 .timer-note{ font-size:11.5px; color:#8f8b82; margin:6px 0 0; }
 .timer-add input[type="date"]{ flex:1 1 116px; min-width:0; }
 .timer-add input[type="time"]{ flex:1 1 88px; min-width:0; }
@@ -213,7 +213,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 154</div>
+    <div id="menuVer">バンドル 155</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -328,7 +328,7 @@ function renderMain(){
   if (S.powerOn){ mainPower.style.background=tcs; mainPower.style.borderColor='transparent'; mainPower.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.45)'; }
   else { mainPower.style.background=''; mainPower.style.borderColor=''; mainPower.style.boxShadow=''; }
   try{ renderTimerOnOff(); }catch(e){}
-  try{ const tcb=tc.map(x=>Math.round(x*0.74)), tcbs='rgb('+tcb[0]+','+tcb[1]+','+tcb[2]+')'; ['paOverwrite'].forEach(id=>{ const b=document.getElementById(id); if(!b) return; if (S.powerOn){ b.style.background=tcbs; b.style.color='#fff'; b.style.borderColor='transparent'; b.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.40)'; } else { b.style.background=''; b.style.color=''; b.style.borderColor=''; b.style.boxShadow=''; } }); }catch(e){}
+  try{ const tcb=tc.map(x=>Math.round(x*0.74)), tcbs='rgb('+tcb[0]+','+tcb[1]+','+tcb[2]+')'; document.documentElement.style.setProperty('--tcbtn', tcbs); ['paOverwrite'].forEach(id=>{ const b=document.getElementById(id); if(!b) return; if (S.powerOn){ b.style.background=tcbs; b.style.color='#fff'; b.style.borderColor='transparent'; b.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.40)'; } else { b.style.background=''; b.style.color=''; b.style.borderColor=''; b.style.boxShadow=''; } }); }catch(e){}
 }
 function mainInput(send){
   if (N) N.mainInput(S.brightness,S.colorTemp);
@@ -1136,7 +1136,7 @@ function renderTimers(){
     else label=(d.getMonth()+1) + '月' + d.getDate() + '日 ' + hm;
     const row=document.createElement('div'); row.className='timer-row'+(t.enabled?'':' off');
     const lab=document.createElement('span'); lab.className='t-label'; lab.textContent=label; row.appendChild(lab);
-    const sw=document.createElement('button'); sw.className='switch sm'+(t.enabled?' on':''); sw.setAttribute('role','switch'); sw.setAttribute('aria-checked', t.enabled?'true':'false'); sw.innerHTML='<span class="knob"></span>';
+    const sw=document.createElement('button'); sw.className='switch sm'+(t.enabled?' on':''); sw.setAttribute('role','switch'); sw.setAttribute('aria-checked', t.enabled?'true':'false'); sw.innerHTML='<span class="knob"></span>'; if (t.enabled){ try{ const tc=tempColor(S.colorTemp); sw.style.background='rgb('+tc[0]+','+tc[1]+','+tc[2]+')'; sw.style.borderColor='transparent'; sw.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.45)'; }catch(e){} }
     sw.addEventListener('click', ()=>{ N.setTimerEnabled(t.id, !t.enabled); renderTimers(); });
     row.appendChild(sw);
     const del=document.createElement('button'); del.className='timer-del'; del.textContent='削除';
