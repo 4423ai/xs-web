@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 142</div>
+    <div id="menuVer">バンドル 143</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -316,13 +316,13 @@ function mainInput(send){
   if (send && N) N.sendLevelNow();
 }
 function mainMaybeSend(){
-  if (!S.realtimeSend) return;
+  if (!S.realtimeSend || !S.powerOn) return;
   const now=Date.now(); if (now-lastMainSend>=180){ lastMainSend=now; mainInput(true); }
 }
 bri.addEventListener('input',()=>{ S.brightness=Math.max(1,+bri.value); renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
 tmp.addEventListener('input',()=>{ S.colorTemp=+tmp.value; renderMain(); if(N)N.mainInput(S.brightness,S.colorTemp); mainMaybeSend(); });
-bri.addEventListener('change',()=>mainInput(true));
-tmp.addEventListener('change',()=>mainInput(true));
+bri.addEventListener('change',()=>{ if(S.powerOn) mainInput(true); });
+tmp.addEventListener('change',()=>{ if(S.powerOn) mainInput(true); });
 mainPower.addEventListener('click',()=>{ S.powerOn=!S.powerOn; renderMain(); if(S.powerOn){ if(needPower){ needPower=false; if(N)N.setPower(true); setTimeout(()=>{ if(S.powerOn) mainInput(true); }, 500); if(!S.rgbOn) setTimeout(()=>{ if(S.powerOn && !S.rgbOn && N) N.setRgbPower(false); }, 1600); } else mainInput(true); } else sendMainOff(); if(N&&N.setMainState)N.setMainState(S.powerOn); });
 
 // ---------- RGB ----------
