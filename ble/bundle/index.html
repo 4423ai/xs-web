@@ -10,7 +10,7 @@ input, textarea{ -webkit-user-select:text; user-select:text; }
 :root{ --accent:#8f7bff; --accent2:#c86bff; }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body{ margin:0; padding:0; }
-body{ font-family:"Hiragino Sans","Noto Sans JP",sans-serif; background:#0a0c11; color:#f2f3f7; font-size:14px; min-height:100dvh; transition:background .6s; }
+body{ font-family:"Hiragino Sans","Noto Sans JP",sans-serif; background:#12151c; color:#f2f3f7; font-size:14px; min-height:100dvh; transition:background .6s; }
 .wrap{ max-width:520px; margin:0 auto; padding:6px 12px 8px; display:flex; flex-direction:column; gap:6px; min-height:100dvh; position:relative; }
 header{ display:flex; align-items:center; justify-content:space-between; padding:2px 2px 0; }
 h1{ font-size:16px; margin:0; font-weight:700; letter-spacing:.14em; background:linear-gradient(90deg,#fff,#c9bfff); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -91,7 +91,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 
 /* ===== リモコン画面 ===== */
 html,body{ overflow-x:hidden; }
-#remoteScreen{ max-width:520px; margin:0 auto; padding:14px 18px 22px; min-height:100dvh; display:flex; flex-direction:column; background:#0a0b0d; overflow:hidden; touch-action:none; overscroll-behavior:none; }
+#remoteScreen{ max-width:520px; margin:0 auto; padding:14px 18px 22px; min-height:100dvh; display:flex; flex-direction:column; background:#12151c; overflow:hidden; touch-action:none; overscroll-behavior:none; }
 .r-top{ display:flex; justify-content:space-between; align-items:center; padding:2px 4px 0; }
 .r-ble{ font-size:11.5px; letter-spacing:.22em; color:#b9b4aa; display:flex; align-items:center; gap:7px; }
 .r-ble i{ width:7px; height:7px; border-radius:50%; background:#ffd9a0; box-shadow:0 0 8px rgba(255,217,160,.9); }
@@ -196,7 +196,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 148</div>
+    <div id="menuVer">バンドル 149</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -723,9 +723,9 @@ function updateAmbient(){
   const R=tr.width/2;
   const cxp=tr.left-sr.left+R, cyp=tr.top-sr.top+R;
   const kc=hsvToRgb(S.hue,1,1), krgb=kc[0]+','+kc[1]+','+kc[2];
-  const ia=0.26*(S.rgbValue/100);
+  const ia=0.30*(S.rgbValue/100);
   let stops='';
-  for(let i=0;i<=24;i++){ const t=i/24; const rel=0.05+0.95*Math.pow(1-t,1.8); stops+=(i?', ':'')+'rgba('+krgb+','+(ia*rel).toFixed(3)+') '+(t*100).toFixed(1)+'%'; }
+  for(let i=0;i<=24;i++){ const t=i/24; const rel=0.03+0.97*Math.pow(1-t,2.6); stops+=(i?', ':'')+'rgba('+krgb+','+(ia*rel).toFixed(3)+') '+(t*100).toFixed(1)+'%'; }
   el.style.background='radial-gradient(circle farthest-corner at '+cxp+'px '+cyp+'px, '+stops+')';
 }
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
