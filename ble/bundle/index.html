@@ -220,7 +220,7 @@ header h1{ flex:1; margin-left:8px; }
 </style>
 </head>
 <body>
-<div id="remoteScreen"><div id="rAmbient"></div><div id="rTempWash"></div>
+<div id="remoteScreen"><canvas id="rAmbient"></canvas><div id="rTempWash"></div>
   <div class="r-top">
     <div class="r-ble"><i></i>BLE<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b9b4aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-left:2px"><path d="M7 8l10 8-5 4V4l5 4L7 16"/></svg></div>
   </div>
@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 188</div>
+    <div id="menuVer">バンドル 189</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -820,7 +820,7 @@ function drawBumpNow(){
 let __ambKey='';
 function updateAmbient(){
   const el=document.getElementById('rAmbient'); if(!el) return;
-  if(!S.rgbOn){ el.style.background='none'; __ambKey=''; return; }
+  if(!S.rgbOn){ const cx0=el.getContext&&el.getContext('2d'); if(cx0) cx0.clearRect(0,0,el.width,el.height); __ambKey=''; return; }
   const stg0=document.getElementById('rStage');
   const akey=(stg0? stg0.clientWidth:0)+'|'+Math.round(S.hue/3)+'|'+S.rgbValue;
   if (akey===__ambKey) return;
@@ -830,14 +830,16 @@ function updateAmbient(){
   const R=tr.width/2;
   const cxp=tr.left-sr.left+R, cyp=tr.top-sr.top+R;
   const kc=hsvToRgb(S.hue,1,1), krgb=kc[0]+','+kc[1]+','+kc[2];
-  const ia=0.30*(S.rgbValue/100);
+  const ia=0.24*(S.rgbValue/100);
   const rad=Math.round(Math.max(sr.width, sr.height)*0.62);
   const K=3.0, eK=Math.exp(-K);
-  let stops='';
-  for(let i=0;i<=40;i++){ const t=i/40; const rel=(Math.exp(-K*t)-eK)/(1-eK); stops+=(i?', ':'')+'rgba('+krgb+','+(ia*rel).toFixed(3)+') '+(t*100).toFixed(1)+'%'; }
-  const gOk='radial-gradient(circle '+rad+'px at '+cxp+'px '+cyp+'px in oklch, '+stops+')';
-  el.style.background=''; el.style.background=gOk;
-  if(el.style.background.indexOf('gradient')<0) el.style.background='radial-gradient(circle '+rad+'px at '+cxp+'px '+cyp+'px, '+stops+')';
+  const ctx=el.getContext&&el.getContext('2d'); if(!ctx) return;
+  const W=Math.round(sr.width), H=Math.round(sr.height);
+  if (el.width!==W||el.height!==H){ el.width=W; el.height=H; }
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createRadialGradient(cxp,cyp,0,cxp,cyp,rad);
+  for(let i=0;i<=40;i++){ const t=i/40; const rel=(Math.exp(-K*t)-eK)/(1-eK); g.addColorStop(t,'rgba('+krgb+','+(ia*rel).toFixed(3)+')'); }
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
 }
 function centerMode(){ if(!S.powerOn) return 'off'; return nightOn?'night':'on'; }
 let __clusterKey='', __gradKey=-1;
@@ -1128,7 +1130,7 @@ const rPresets=document.getElementById('rPresets');
 let rpTimer=null, rpLong=false;
 function glowBg(rgb, peak, start){
   const stops=[]; const N=22;
-  for (let i=0;i<=N;i++){ const t=i/N; const a=peak*Math.pow(1-t,2.4); stops.push('rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+','+a.toFixed(3)+') '+(start+(100-start)*t).toFixed(1)+'%'); }
+  for (let i=0;i<=N;i++){ const t=i/N; const a=peak*(Math.exp(-3*t)-0.0498)/0.9502; stops.push('rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+','+a.toFixed(3)+') '+(start+(100-start)*t).toFixed(1)+'%'); }
   return 'radial-gradient(circle, '+stops.join(',')+')';
 }
 function glowEl(rgb, peak, start, inset){
@@ -1144,10 +1146,10 @@ function renderRemotePresets(){
       const p=S.presets[i];
       const pp=document.createElement('span'); pp.className='pp';
       const rg=document.createElement('span'); rg.className='rg';
-      if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); const w=Math.max(0.04, Math.min(1,(p.rgbValue==null?100:p.rgbValue)/100)); const outer=(56+14.5*w).toFixed(1); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 54.5%, rgb('+c[0]+','+c[1]+','+c[2]+') 56%, rgb('+c[0]+','+c[1]+','+c[2]+') '+outer+'%, rgba(0,0,0,0) '+(+outer+1.5)+'%'; rg.appendChild(glowEl(c, .06, 40, -18)); rg.appendChild(glowEl(c, .34, 46, -6)); }
+      if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); const w=Math.max(0.04, Math.min(1,(p.rgbValue==null?100:p.rgbValue)/100)); const outer=(56+14.5*w).toFixed(1); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 54.5%, rgb('+c[0]+','+c[1]+','+c[2]+') 56%, rgb('+c[0]+','+c[1]+','+c[2]+') '+outer+'%, rgba(0,0,0,0) '+(+outer+1.5)+'%'; rg.appendChild(glowEl(c, .15, 30, -12)); }
       else rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 54.5%, rgba(255,255,255,.22) 56%, rgba(255,255,255,.22) 63%, rgba(0,0,0,0) 64.5%)';
       const cr=document.createElement('span'); cr.className='cr';
-      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.appendChild(glowEl(tc.map(Math.round), 0.04, 38, -18)); cr.appendChild(glowEl(tc.map(Math.round), 0.12+0.24*bri, 42, -6)); }
+      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.appendChild(glowEl(tc.map(Math.round), 0.05+0.10*bri, 30, -12)); }
       else { cr.style.background='#141519'; }
       if (p.timerMinutes>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (p.timerEnabled===false) bd.style.opacity='.45'; bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 5.5V12l4.2 2.6" stroke="rgba(0,0,0,.5)" stroke-width="3.6"/><path d="M12 5.5V12l4.2 2.6" stroke="#fff" stroke-width="2.1"/><circle cx="12" cy="12" r="1.8" fill="rgba(0,0,0,.5)" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="#fff" stroke="none"/></svg>'; pp.appendChild(bd); }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
