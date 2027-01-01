@@ -226,7 +226,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 170</div>
+    <div id="menuVer">バンドル 171</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1167,6 +1167,11 @@ function autoFillTimerDate(){
   if (nd){ dEl.value=nd; autoDateVal=nd; }
 }
 (function(){ const tEl=document.getElementById('timerTime'); if (tEl && !tEl.__autoWired){ tEl.__autoWired=true; tEl.addEventListener('change', autoFillTimerDate); tEl.addEventListener('input', autoFillTimerDate); } })();
+(function(){ const tt=document.getElementById('timerTime'); if (!tt) return;
+  window.__onTimePicked=function(v){ if (!v) return; tt.value=v; tt.dispatchEvent(new Event('input')); tt.dispatchEvent(new Event('change')); };
+  window.__onTimePickerFailed=function(){ tt.readOnly=false; };
+  if (N && N.showTimePicker){ tt.readOnly=true; tt.addEventListener('click', ()=>{ const pr=(tt.value||'').split(':'); const hh=pr.length? (parseInt(pr[0],10)||0):7; const mm=pr.length>1? (parseInt(pr[1],10)||0):45; try{ N.showTimePicker(hh, mm); }catch(e){ tt.readOnly=false; } }); }
+})();
 // 単発タイマーはプリセット本体に残らないため、保存した日時を控えておき、開き直したときに復元する
 function loadOneShots(){ try{ return JSON.parse(localStorage.getItem('bleOneShots')||'{}'); }catch(e){ return {}; } }
 function saveOneShots(m){ try{ localStorage.setItem('bleOneShots', JSON.stringify(m)); }catch(e){} }
