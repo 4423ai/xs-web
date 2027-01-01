@@ -189,8 +189,8 @@ header h1{ flex:1; margin-left:8px; }
 .pa-row button{ flex:none; padding:10px 26px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#eef; }
 #paOverwrite{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:#fff; }
 #paDelete{ color:#ff9a8a; }
-.pp-clock{ position:absolute; right:-3px; bottom:-3px; width:17px; height:17px; border-radius:50%; background:#101114; border:1px solid rgba(255,255,255,.45); display:flex; align-items:center; justify-content:center; z-index:2; }
-.pp-clock svg{ width:11px; height:11px; }
+.pp-hands{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:25px; height:25px; z-index:2; pointer-events:none; }
+.pp-hands svg{ width:100%; height:100%; display:block; }
 .r-dot{ width:22px; height:22px; background:none !important; -webkit-mask:none; mask:none; }
 .r-dot i, .r-dot::before, .r-dot::after{ display:none !important; }
 .r-dot.warm{ border:2px solid rgba(255,180,94,.95); box-shadow:0 0 10px rgba(255,170,80,.55), inset 0 0 6px rgba(255,170,80,.35); }
@@ -224,7 +224,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 165</div>
+    <div id="menuVer">バンドル 166</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1132,7 +1132,7 @@ function renderRemotePresets(){
       const cr=document.createElement('span'); cr.className='cr';
       if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.style.boxShadow='0 0 10px rgba('+tc[0]+','+tc[1]+','+tc[2]+','+(0.18+0.37*bri)+')'; }
       else { cr.style.background='#141519'; cr.style.boxShadow='inset 0 0 0 1px rgba(255,255,255,.07)'; }
-      if (p.timerMinutes>=0){ const bd=document.createElement('span'); bd.className='pp-clock'; if (p.timerEnabled===false) bd.style.opacity='.45'; bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/></svg>'; pp.appendChild(bd); }
+      if (p.timerMinutes>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (p.timerEnabled===false) bd.style.opacity='.45'; bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 5.5V12l4.2 2.6" stroke="rgba(0,0,0,.5)" stroke-width="3.6"/><path d="M12 5.5V12l4.2 2.6" stroke="#fff" stroke-width="2.1"/><circle cx="12" cy="12" r="1.8" fill="rgba(0,0,0,.5)" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="#fff" stroke="none"/></svg>'; pp.appendChild(bd); }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
       if(i===lastPreset) d.classList.add('sel');
       d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); const p=S.presets[i]; if(p){ S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.rgbOn=p.rgbOn; S.hue=p.hue; S.saturation=p.saturation; S.rgbValue=p.rgbValue; nightOn=!!(p.mainOn && p.brightness<=10 && p.colorTemp<=0); invertCalibratedState(); renderMain(); renderRemote(); } refreshSoon(); });
