@@ -227,7 +227,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="calibBtn">カメラで自動調整</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 209</div>
+    <div id="menuVer">バンドル 210</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1222,14 +1222,14 @@ function renderRemotePresets(){
       if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); const w=Math.max(0.04, Math.min(1,(p.rgbValue==null?100:p.rgbValue)/100)); const outer=(56+14.5*w).toFixed(1); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 54.5%, rgb('+c[0]+','+c[1]+','+c[2]+') 56%, rgb('+c[0]+','+c[1]+','+c[2]+') '+outer+'%, rgba(0,0,0,0) '+(+outer+1.5)+'%'; if(isSel) rg.appendChild(iconGlowCanvas([[c, .26]])); }
       else rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 54.5%, rgba(255,255,255,.22) 56%, rgba(255,255,255,.22) 63%, rgba(0,0,0,0) 64.5%)';
       const cr=document.createElement('span'); cr.className='cr';
-      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; if(isSel) cr.appendChild(iconGlowCanvas([[tc.map(Math.round), 0.10+0.16*bri]])); }
+      if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const mc=tc.map(v=>Math.round(v)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; if(isSel) cr.appendChild(iconGlowCanvas([[tc.map(Math.round), 0.10+0.16*bri]])); }
       else { cr.style.background='#141519'; }
       { let tmin=(p.timerMinutes>=0)?p.timerMinutes:-1; let ten=p.timerEnabled!==false;
         if (tmin<0 && p.id && N){ try{ const ts3=JSON.parse(N.getTimersJson()||'[]'); const lt3=ts3.find(t=>t.presetId===p.id && !t.daily && !(t.weekdays>0)); if (lt3 && lt3.triggerAt){ const dd=new Date(lt3.triggerAt); tmin=dd.getHours()*60+dd.getMinutes(); ten=!!lt3.enabled; } }catch(e){} }
         if (tmin>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (!ten) bd.style.opacity='.45';
           const ma=(tmin%60)*6, ha=((Math.floor(tmin/60)%12)*30)+(tmin%60)*0.5;
           const pt=(a,len)=>{ const r=(a-90)*Math.PI/180; return (12+len*Math.cos(r)).toFixed(1)+' '+(12+len*Math.sin(r)).toFixed(1); };
-          const tc2=tempColor(p.colorTemp||0); const hc=p.mainOn?[179,174,164].map((v,ix)=>Math.round(v+(tc2[ix]-v)*0.5)):[179,174,164]; const hcol='rgb('+hc[0]+','+hc[1]+','+hc[2]+')';
+          const tc2=tempColor(p.colorTemp||0); const hc=p.mainOn?[148,144,136].map((v,ix)=>Math.round(v+(tc2[ix]-v)*0.5)):[148,144,136]; const hcol='rgb('+hc[0]+','+hc[1]+','+hc[2]+')';
           bd.innerHTML='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M12 12L'+pt(ha,5.6)+'\" stroke=\"'+hcol+'\" stroke-width=\"2.2\"/><path d=\"M12 12L'+pt(ma,10.8)+'\" stroke=\"'+hcol+'\" stroke-width=\"1.15\"/><circle cx=\"12\" cy=\"12\" r=\"0.95\" fill=\"'+hcol+'\" stroke=\"none\"/></svg>';
           pp.appendChild(bd); } }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
