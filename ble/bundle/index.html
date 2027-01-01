@@ -224,7 +224,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 166</div>
+    <div id="menuVer">バンドル 168</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1150,11 +1150,27 @@ function renderRemotePresets(){
 const presetActions=document.getElementById('presetActions'), presetNameInput=document.getElementById('presetNameInput'), detailTitle=document.getElementById('detailTitle');
 const timerOnOff=document.getElementById('timerOnOff');
 let presetTimerEnabled=true, timerFormEnabled=true, timerCardEditing=false;
+let preEditSnapshot=null, detailSaved=false;
 function renderTimerOnOff(){ const on=timerCardEditing?presetTimerEnabled:timerFormEnabled; timerOnOff.classList.toggle('on',on); timerOnOff.setAttribute('aria-checked',on); if(on){ const tc=tempColor(S.colorTemp); timerOnOff.style.background='rgb('+tc[0]+','+tc[1]+','+tc[2]+')'; timerOnOff.style.borderColor='transparent'; timerOnOff.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.45)'; } else { timerOnOff.style.background=''; timerOnOff.style.borderColor=''; timerOnOff.style.boxShadow=''; } }
 timerOnOff.addEventListener('click',()=>{ if (timerCardEditing) presetTimerEnabled=!presetTimerEnabled; else timerFormEnabled=!timerFormEnabled; renderTimerOnOff(); });
 function timerChipMask(){ let m=0; document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ m|=(1<<Number(b.dataset.d)); }); return m; }
 function syncTimerDateState(){ const d=document.getElementById('timerDate'); if (d) d.disabled = timerChipMask()>0; }
 function nextOccurrenceMs(timeStr){ const tp=timeStr.split(':').map(Number); const now=new Date(); let ms=new Date(now.getFullYear(), now.getMonth(), now.getDate(), tp[0], tp[1]).getTime(); if (ms<=Date.now()) ms+=86400000; return ms; }
+function fmtDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+let autoDateVal='';
+function autoFillTimerDate(){
+  const tEl=document.getElementById('timerTime'), dEl=document.getElementById('timerDate');
+  if (!tEl || !dEl || !timerCardEditing || !tEl.value) return;
+  if (document.querySelector('#timerWd button.on[data-d]')) return;
+  if (dEl.value && dEl.value!==autoDateVal) return; // 手入力の日付は上書きしない
+  const nd=fmtDate(new Date(nextOccurrenceMs(tEl.value)));
+  if (nd){ dEl.value=nd; autoDateVal=nd; }
+}
+(function(){ const tEl=document.getElementById('timerTime'); if (tEl && !tEl.__autoWired){ tEl.__autoWired=true; tEl.addEventListener('change', autoFillTimerDate); tEl.addEventListener('input', autoFillTimerDate); } })();
+// 単発タイマーはプリセット本体に残らないため、保存した日時を控えておき、開き直したときに復元する
+function loadOneShots(){ try{ return JSON.parse(localStorage.getItem('bleOneShots')||'{}'); }catch(e){ return {}; } }
+function saveOneShots(m){ try{ localStorage.setItem('bleOneShots', JSON.stringify(m)); }catch(e){} }
+function oneShotTimerExists(ms){ if (!N || !N.getTimersJson) return true; try{ const ts=JSON.parse(N.getTimersJson()||'[]'); return ts.some(t=>!t.daily && Math.abs((t.triggerAt||0)-ms)<60000); }catch(e){ return true; } }
 function setTimerCardMode(editing){
   timerCardEditing=!!editing;
   const tl=document.getElementById('timerList'), addForm=document.querySelector('.timer-add'), wdRow=document.getElementById('timerWd');
@@ -1215,6 +1231,16 @@ function openDetail(target){
     document.getElementById('paOverwrite').textContent = '保存';
     document.getElementById('paDelete').style.display = presetTarget==='new' ? 'none' : '';
     const p = presetTarget==='new' ? null : S.presets[presetTarget];
+    if (p){
+      try{ preEditSnapshot = N ? JSON.parse(N.getStateJson()) : null; }catch(e){ preEditSnapshot=null; }
+      detailSaved=false;
+      // 長押しで開いたときは、そのプリセットの中身を表示する（現在の照明の状態ではない）
+      S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.hue=p.hue; S.saturation=(p.saturation==null?1:p.saturation); S.rgbValue=(p.rgbValue==null?100:p.rgbValue);
+      if (N && N.setRgbState) S.rgbOn=p.rgbOn;
+      invertCalibratedState();
+      if (N){ if (N.mainInput) N.mainInput(S.brightness,S.colorTemp); if (N.setMainState) N.setMainState(S.powerOn); if (N.setRgbState) N.setRgbState(S.rgbOn); rgbInput(false); }
+      renderMain(); renderRgb();
+    }
     presetTimerEnabled = p ? (p.timerEnabled!==false) : true;
     if (p && p.timerMinutes>=0 && N){ try{ const ts=JSON.parse(N.getTimersJson()); const linked=ts.find(t=>t.presetId && p.id && t.presetId===p.id); if (linked) presetTimerEnabled=!!linked.enabled; }catch(e){} }
     renderTimerOnOff();
@@ -1222,13 +1248,22 @@ function openDetail(target){
     if (wdBox){ const mask=(p&&p.timerMinutes>=0)?(p.timerWeekdays||0):0; wdBox.querySelectorAll('button[data-d]').forEach(b=>b.classList.toggle('on', ((mask>>Number(b.dataset.d))&1)===1)); }
     syncTimerDateState();
     if (p && p.timerMinutes>=0){ const te=document.getElementById('timerTime'); if(te) te.value=String(Math.floor(p.timerMinutes/60)).padStart(2,'0')+':'+String(p.timerMinutes%60).padStart(2,'0'); }
-    // 編集モードでは日付の初期値（明日）を消す。残っていると、保存のたびに
-    // 意図しない単発タイマーが登録されてしまうため。単発にしたいときは日付を選び直す。
-    const dEl0=document.getElementById('timerDate'); if (dEl0) dEl0.value='';
+    else if (p && p.id){ const osm=loadOneShots(); const oms=osm[p.id]; if (oms){ if (oms>Date.now() && oneShotTimerExists(oms)){ const odt=new Date(oms); const te2=document.getElementById('timerTime'); if (te2) te2.value=String(odt.getHours()).padStart(2,'0')+':'+String(odt.getMinutes()).padStart(2,'0'); const de2=document.getElementById('timerDate'); if (de2){ de2.value=fmtDate(odt); autoDateVal=de2.value; } } else { delete osm[p.id]; saveOneShots(osm); } } }
+    // 日付はフォーム初期化（resetTimerForm）で空になっており、単発タイマーの控えがある場合だけ上の復元で入る
   }
 }
 function closeDetail(){
   if (N && N.setDetailOpen) N.setDetailOpen(false);
+  if (preEditSnapshot && !detailSaved && N){
+    const pv=preEditSnapshot;
+    if (N.mainInput) N.mainInput(pv.brightness, pv.colorTemp);
+    if (N.setMainState) N.setMainState(pv.powerOn);
+    if (N.setRgbState) N.setRgbState(pv.rgbOn);
+    S.brightness=pv.brightness; S.colorTemp=pv.colorTemp; S.powerOn=pv.powerOn; S.hue=pv.hue; S.saturation=pv.saturation; S.rgbValue=pv.rgbValue; if (N.setRgbState) S.rgbOn=pv.rgbOn;
+    invertCalibratedState(); rgbInput(false);
+  }
+  preEditSnapshot=null;
+  if (N){ try{ S=Object.assign(S,JSON.parse(N.getStateJson())); invertCalibratedState(); }catch(e){} }
   presetTarget=null; presetTargetId=null; presetActions.style.display='none'; setTimerCardMode(false);
   detailScreen.style.display='none'; remoteScreen.style.display='flex';
   renderRemote();
@@ -1289,6 +1324,7 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
   if (N && N.updatePreset && presetTargetId){
     // IDで指名して、その場で置き換える（位置もIDも保つ）
     if(N.setMainState)N.setMainState(S.powerOn);
+    if(N.setRgbState)N.setRgbState(S.rgbOn);
     const args=presetTimerArgs();
     let oneShotMs=0;
     if (args[0]<0 && presetTimerEnabled){
@@ -1297,14 +1333,17 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
     }
     N.updatePreset(presetTargetId, label, args[0], args[1]);
     if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false);
+    const osm2=loadOneShots(); if (oneShotMs>0) osm2[presetTargetId]=oneShotMs; else delete osm2[presetTargetId]; saveOneShots(osm2);
   } else {
     if(N)N.deletePreset(presetTarget);
     savePresetFlow(label);
   }
+  detailSaved=true;
   closeDetail(); refreshSoon(); toast('保存しました');
 });
 document.getElementById('paDelete').addEventListener('click',()=>{
   if (presetTarget===null || presetTarget==='new') return;
+  if (presetTargetId){ const osm3=loadOneShots(); if (osm3[presetTargetId]){ delete osm3[presetTargetId]; saveOneShots(osm3); } }
   if (N && N.deletePresetById && presetTargetId) N.deletePresetById(presetTargetId);
   else if(N) N.deletePreset(presetTarget);
   closeDetail(); refreshSoon(); toast('削除しました');
