@@ -96,6 +96,8 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .timer-add input[type="time"]{ font-size:21px; font-weight:700; letter-spacing:.5px; }
 .timer-add input[type="date"]::-webkit-calendar-picker-indicator, .timer-add input[type="time"]::-webkit-calendar-picker-indicator{ position:absolute; left:0; top:50%; transform:translateY(-50%); margin:0; padding:0; }
 .timer-wd{ display:flex; gap:5px; margin-top:8px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
+.timer-fade{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:13px; color:#cfd3da; }
+.timer-fade select{ background:#1d212e; color:#eef; border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:6px 8px; font-size:13px; }
 .timer-wd .save-chip{ margin-left:auto; width:auto; height:auto; border-radius:999px; font-size:12.5px; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border:none; padding:8px 12px; font-weight:700; }
 .timer-wd button{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:14px; cursor:pointer; padding:0; }
 .timer-wd button.on{ background:var(--tcbtn, #8a6a45); color:#fff; border-color:transparent; box-shadow:0 3px 10px rgba(0,0,0,.35); }
@@ -222,11 +224,10 @@ header h1{ flex:1; margin-left:8px; }
   <div class="r-top"></div>
   <div id="menu">
     <button id="pairOne">ペアリング送信</button>
-    <button id="pairAll">全方式一括ペアリング</button>
-    <button id="rawToggle">色補正をオフにする</button>
+    <button id="calibBtn">カメラで自動調整</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 205</div>
+    <div id="menuVer">バンドル 206</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -281,6 +282,7 @@ header h1{ flex:1; margin-left:8px; }
     <div class="timer-wd" id="timerWd">
       <button data-d="0">日</button><button data-d="1">月</button><button data-d="2">火</button><button data-d="3">水</button><button data-d="4">木</button><button data-d="5">金</button><button data-d="6">土</button>
     </div>
+    <div class="timer-fade"><span>フェード</span><select id="timerFade"><option value="0">なし</option><option value="5">5分</option><option value="10">10分</option><option value="20">20分</option><option value="30">30分</option></select></div>
   </section>
 
   <div id="presetActions" style="display:none">
@@ -385,9 +387,9 @@ let lastRgbSend=0;
 // 絶対値ではなく倍率でつなぐことで、点と点の間で色の比率が崩れない。
 // 実測点はプロジェクトの CALIBRATION.md に記録。
 const CAL_W=[ [0.07,13,18,13], [0.10,19,26,18], [0.15,28,37,27], [0.16,30,41,29], [0.30,44,76,40], [1.00,110,255,102] ];
-const CAL_G=CAL_W.map(([L,r,g,b])=>[L, r/(255*L), g/(255*L), b/(255*L)]);
-function channelCurve(ci){
-  const xs=CAL_G.map(p=>p[0]), ys=CAL_G.map(p=>p[ci+1]), n=xs.length;
+let CAL_G=CAL_W.map(([L,r,g,b])=>[L, r/(255*L), g/(255*L), b/(255*L)]);
+function channelCurveFrom(G, ci){
+  const xs=G.map(p=>p[0]), ys=G.map(p=>p[ci+1]), n=xs.length;
   const tanL=[], tanR=[];
   for (let i=0;i<n;i++){
     tanL.push(i===0? null : (ys[i]-ys[i-1])/(xs[i]-xs[i-1]));
@@ -407,7 +409,7 @@ function channelCurve(ci){
     return Math.max(0, u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d);
   };
 }
-const CAL_F=[0,1,2].map(channelCurve);
+let CAL_F=[0,1,2].map(ci=>channelCurveFrom(CAL_G, ci));
 function gainAt(L){
   const f=CAL_G[0], l=CAL_G[CAL_G.length-1];
   if (L<=f[0]) return [f[1], f[2], f[3]];
@@ -433,15 +435,54 @@ function rgbSendV(v){ v=+v||0; if (v<=0) return 0; const n=Math.max(1,v); return
 function rgbDispV(p){ p=+p||0; if (p<=0) return 0; if (p<=RGB_FLOOR) return 1; return 1 + (p-RGB_FLOOR)*99/(100-RGB_FLOOR); }
 // 色相の付け替え（実機測定 2027-01-01: 表示147°で送ると実機は161°の色に見えた＝この付近は実機が+14°青寄り）。
 // 表示の色を出すため、送る色相をアンカー147°の周辺だけ手前（緑側）へずらす。補正オフ時は無効。
+let CAL_HUES=null; // カメラ自動調整の色相表 [[表示色相, 送る色相], ...]
+function hueFromTable(h){
+  const a=CAL_HUES, n=a.length;
+  let i=0; while (i<n && a[i][0]<h) i++;
+  const p1=a[i%n], p0=a[(i-1+n)%n];
+  let d0=p0[0], d1=p1[0]; if (d1<=d0) d1+=360;
+  let hh=h; if (hh<d0) hh+=360;
+  const t=(hh-d0)/Math.max(0.001,(d1-d0));
+  let s0=p0[1], s1=p1[1]; if (s1<s0) s1+=360;
+  return (((s0+(s1-s0)*t)%360)+360)%360;
+}
 function warpHue(h){
+  if (CAL_HUES && CAL_HUES.length>=3) return hueFromTable(h);
   const d=((h-147+540)%360)-180;
   return (h - 14*Math.exp(-(d*d)/(55*55)) + 360)%360;
 }
 function unwarpHue(s){
   let h=((s%360)+360)%360;
-  for(let i=0;i<4;i++){ const d=((h-147+540)%360)-180; h=(s + 14*Math.exp(-(d*d)/(55*55)))%360; }
+  for(let i=0;i<6;i++){ const diff=((s - warpHue(h) + 540)%360)-180; h=((h+diff)%360+360)%360; }
   return h;
 }
+// カメラ自動調整の結果を取り込む
+let lastCalAt=0;
+function loadCalibration(){
+  if (!N || !N.getCalibrationJson) return false;
+  let raw=''; try{ raw=N.getCalibrationJson()||''; }catch(e){}
+  if (!raw) return false;
+  try{
+    const c=JSON.parse(raw);
+    if (!c.at || c.at===lastCalAt) return false;
+    if (c.nodes && c.nodes.length>=2){
+      CAL_G=c.nodes.map(([L,r,g,b])=>[L, r/(255*Math.max(0.01,L)), g/(255*Math.max(0.01,L)), b/(255*Math.max(0.01,L))]);
+      CAL_F=[0,1,2].map(ci=>channelCurveFrom(CAL_G, ci));
+    }
+    if (c.hues && c.hues.length>=3) CAL_HUES=c.hues;
+    lastCalAt=c.at;
+    return true;
+  }catch(e){ return false; }
+}
+window.__calibChanged=function(){
+  if (loadCalibration()){
+    try{ updateGradients(); }catch(e){}
+    try{ renderRemote(true); }catch(e){}
+    rgbInput(true);
+    if (S.powerOn && N && N.sendLevelNow) N.sendLevelNow();
+    toast('自動調整を反映しました');
+  }
+};
 // 一番暗い所では緑が黄色に寄る（実機測定 2027-01-01: 明るさ1%・表示115°が黄色く見え、134°までずらすと狙いの緑になった）。
 // 暗いときだけ、115°付近の送る色相を青緑側へ上乗せする。25%以上では消える。
 function lowHueExtra(h, v){
@@ -619,12 +660,10 @@ menu.addEventListener('pointermove',e=>{
 ['pointerup','pointercancel'].forEach(ev=>menu.addEventListener(ev,()=>{ menuSwipeY=null; }));
 document.getElementById('addPresetBtn').addEventListener('click',()=>openDetail('new'));
 function renderAddBtn(){ const b=document.getElementById('addPresetBtn'); if(!b) return; const full=S.presets.length>=8; b.style.opacity=full?'.32':'1'; b.style.pointerEvents=full?'none':'auto'; }
-document.getElementById('pairOne').addEventListener('click',()=>{ setMenuOpen(false); if(N)N.pairing(); toast('ペアリング送信'); });
+document.getElementById('pairOne').addEventListener('click',()=>{ setMenuOpen(false); if(N)N.pairingAll(); toast('ペアリング送信'); });
 document.getElementById('appUpdateBtn').addEventListener('click',()=>{ setMenuOpen(false); if(N&&N.checkAppUpdate)N.checkAppUpdate(); else toast('この機能は新しいアプリで使えます'); });
 document.getElementById('diagShareBtn').addEventListener('click',()=>{ setMenuOpen(false); if(N&&N.shareDiag)N.shareDiag(diagPayload()); else toast('この機能は新しいアプリで使えます'); });
-document.getElementById('pairAll').addEventListener('click',()=>{ setMenuOpen(false); if(N)N.pairingAll(); toast('全方式一括ペアリング送信'); });
-const rawToggle=document.getElementById('rawToggle');
-rawToggle.addEventListener('click',()=>{ setMenuOpen(false); rawMode=!rawMode; rawToggle.textContent=rawMode?'色補正をオンにする':'色補正をオフにする'; toast(rawMode?'補正オフ':'補正オン'); updateGradients(); renderRemote(true); rgbInput(true); });
+document.getElementById('calibBtn').addEventListener('click',()=>{ setMenuOpen(false); if(N&&N.startCalibration)N.startCalibration(); });
 
 
 // ---------- デバッグ診断（自動でPCへ送る。届かない分は端末に貯まる） ----------
@@ -1185,7 +1224,13 @@ function renderRemotePresets(){
       const cr=document.createElement('span'); cr.className='cr';
       if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; if(isSel) cr.appendChild(iconGlowCanvas([[tc.map(Math.round), 0.10+0.16*bri]])); }
       else { cr.style.background='#141519'; }
-      if (p.timerMinutes>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (p.timerEnabled===false) bd.style.opacity='.45'; bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 5.5V12l4.2 2.6" stroke="rgba(0,0,0,.5)" stroke-width="3.6"/><path d="M12 5.5V12l4.2 2.6" stroke="#fff" stroke-width="2.1"/><circle cx="12" cy="12" r="1.8" fill="rgba(0,0,0,.5)" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="#fff" stroke="none"/></svg>'; pp.appendChild(bd); }
+      { let tmin=(p.timerMinutes>=0)?p.timerMinutes:-1; let ten=p.timerEnabled!==false;
+        if (tmin<0 && p.id && N){ try{ const ts3=JSON.parse(N.getTimersJson()||'[]'); const lt3=ts3.find(t=>t.presetId===p.id && !t.daily && !(t.weekdays>0)); if (lt3 && lt3.triggerAt){ const dd=new Date(lt3.triggerAt); tmin=dd.getHours()*60+dd.getMinutes(); ten=!!lt3.enabled; } }catch(e){} }
+        if (tmin>=0){ const bd=document.createElement('span'); bd.className='pp-hands'; if (!ten) bd.style.opacity='.45';
+          const ma=(tmin%60)*6, ha=((Math.floor(tmin/60)%12)*30)+(tmin%60)*0.5;
+          const pt=(a,len)=>{ const r=(a-90)*Math.PI/180; return (12+len*Math.cos(r)).toFixed(1)+' '+(12+len*Math.sin(r)).toFixed(1); };
+          bd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 12L'+pt(ha,4.6)+' M12 12L'+pt(ma,6.8)+'" stroke="rgba(0,0,0,.5)" stroke-width="3.6"/><path d="M12 12L'+pt(ha,4.6)+' M12 12L'+pt(ma,6.8)+'" stroke="#fff" stroke-width="2.1"/><circle cx="12" cy="12" r="1.8" fill="rgba(0,0,0,.5)" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="#fff" stroke="none"/></svg>';
+          pp.appendChild(bd); } }
       pp.appendChild(rg); pp.appendChild(cr); d.appendChild(pp);
       if(isSel) d.classList.add('sel');
       d.addEventListener('click',()=>{ if(rpLong){ rpLong=false; return; } lastPreset=i; if(N)N.applyPreset(i); const p=S.presets[i]; if(p){ S.brightness=p.brightness; S.colorTemp=p.colorTemp; S.powerOn=p.mainOn; S.rgbOn=p.rgbOn; S.hue=p.hue; S.saturation=p.saturation; S.rgbValue=p.rgbValue; nightOn=!!(p.mainOn && p.brightness<=10 && p.colorTemp<=0); invertCalibratedState(); renderMain(); renderRemote(); lastPresetSnap=presetSnapNow(); renderRemotePresets(); } refreshSoon(); });
@@ -1259,6 +1304,7 @@ function renderTimers(){
     if (t.weekdays){ const names=['日','月','火','水','木','金','土']; label = t.weekdays===127 ? ('毎日 ' + hm) : (names.filter((_,i)=> (t.weekdays>>i)&1).join('') + ' ' + hm); }
     else if (t.daily) label='毎日 ' + hm;
     else label=(d.getMonth()+1) + '月' + d.getDate() + '日 ' + hm;
+    if (t.fadeMinutes) label += ' ・フェード' + t.fadeMinutes + '分';
     const row=document.createElement('div'); row.className='timer-row'+(t.enabled?'':' off');
     const lab=document.createElement('span'); lab.className='t-label'; lab.textContent=label; row.appendChild(lab);
     const sw=document.createElement('button'); sw.className='switch sm'+(t.enabled?' on':''); sw.setAttribute('role','switch'); sw.setAttribute('aria-checked', t.enabled?'true':'false'); sw.innerHTML='<span class="knob"></span>'; if (t.enabled){ try{ const tc=tempColor(S.colorTemp); sw.style.background='rgb('+tc[0]+','+tc[1]+','+tc[2]+')'; sw.style.borderColor='transparent'; sw.style.boxShadow='0 4px 14px rgba('+tc[0]+','+tc[1]+','+tc[2]+',.45)'; }catch(e){} }
@@ -1274,6 +1320,7 @@ function resetTimerForm(){
   const dateEl=document.getElementById('timerDate'), timeEl=document.getElementById('timerTime');
   if (dateEl) dateEl.value='';
   if (timeEl) timeEl.value='';
+  const fadeEl0=document.getElementById('timerFade'); if (fadeEl0) fadeEl0.value='0';
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>b.classList.remove('on'));
   syncTimerDateState();
 }
@@ -1307,6 +1354,7 @@ function openDetail(target){
       renderMain(); renderRgb();
     }
     presetTimerEnabled = p ? (p.timerEnabled!==false) : true;
+    { const fe=document.getElementById('timerFade'); if (fe){ let fv=(p&&p.timerFade)||0; if (p && p.id && N){ try{ const ts2=JSON.parse(N.getTimersJson()||'[]'); const lt2=ts2.find(t=>t.presetId===p.id); if (lt2 && lt2.fadeMinutes) fv=lt2.fadeMinutes; }catch(e){} } fe.value=String([0,5,10,20,30].indexOf(fv)>=0?fv:0); } }
     if (p && p.timerMinutes>=0 && N){ try{ const ts=JSON.parse(N.getTimersJson()); const linked=ts.find(t=>t.presetId && p.id && t.presetId===p.id); if (linked) presetTimerEnabled=!!linked.enabled; }catch(e){} }
     renderTimerOnOff();
     const wdBox=document.getElementById('timerWd');
@@ -1351,10 +1399,24 @@ function presetTimerArgs(){
   let mask=0;
   document.querySelectorAll('#timerWd button.on[data-d]').forEach(b=>{ mask|=(1<<Number(b.dataset.d)); });
   if (!presetTimerEnabled) mask|=256;
+  const fadeEl=document.getElementById('timerFade');
+  const fade=fadeEl? (Number(fadeEl.value)||0) : 0;
   const te=document.getElementById('timerTime');
-  if (!te || !te.value || (mask&127)===0) return [-1, mask];
+  if (!te || !te.value || (mask&127)===0) return [-1, mask, fade];
   const tp=te.value.split(':').map(Number);
-  return [tp[0]*60+tp[1], mask];
+  return [tp[0]*60+tp[1], mask, fade];
+}
+function savePresetWithTimerCompat(label, a){
+  try{ N.savePresetWithTimer(label, a[0], a[1], a[2]); }
+  catch(e){ N.savePresetWithTimer(label, a[0], a[1]); }
+}
+function addTimerForPresetCompat(id, ms, fade){
+  try{ N.addTimerForPreset(id, ms, fade); return true; }
+  catch(e){ try{ N.addTimerForPreset(id, ms); return true; }catch(e2){ return false; } }
+}
+function addTimerCompat(ms, fade){
+  try{ N.addTimer(ms, false, fade); }
+  catch(e){ try{ N.addTimer(ms, false); }catch(e2){} }
 }
 function savePresetFlow(label){
   if(N&&N.setMainState)N.setMainState(S.powerOn);
@@ -1364,11 +1426,11 @@ function savePresetFlow(label){
     const dEl=document.getElementById('timerDate'), tEl=document.getElementById('timerTime');
     oneShotMs=oneShotMsFrom(dEl, tEl);
   }
-  if(N){ if(N.savePresetWithTimer) N.savePresetWithTimer(label, args[0], args[1]); else N.savePreset(label); }
+  if(N){ if(N.savePresetWithTimer) savePresetWithTimerCompat(label, args); else N.savePreset(label); }
   if (oneShotMs && N){
     let linked=false;
-    if (N.addTimerForPreset){ try{ const st=JSON.parse(N.getStateJson()); const cand=(st.presets||[]).filter(x=>x.label===label); if (cand.length){ N.addTimerForPreset(cand[cand.length-1].id, oneShotMs); linked=true; } }catch(e){} }
-    if (!linked && N.addTimer) N.addTimer(oneShotMs, false);
+    if (N.addTimerForPreset){ try{ const st=JSON.parse(N.getStateJson()); const cand=(st.presets||[]).filter(x=>x.label===label); if (cand.length){ linked=addTimerForPresetCompat(cand[cand.length-1].id, oneShotMs, args[2]); } }catch(e){} }
+    if (!linked && N.addTimer) addTimerCompat(oneShotMs, args[2]);
   }
 }
 function exitPresetEdit(){
@@ -1401,8 +1463,9 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
       oneShotMs=oneShotMsFrom(dEl, tEl);
     }
     diagLog('saveOneShot',{args:args, te:(document.getElementById('timerTime')||{}).value||'', de:(document.getElementById('timerDate')||{}).value||'', ms:oneShotMs, kv:!!(N&&N.getNote)});
-    N.updatePreset(presetTargetId, label, args[0], args[1]);
-    try{ if (N.addTimerForPreset) N.addTimerForPreset(presetTargetId, oneShotMs); else if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false); diagLog('timerRegOk',{ms:oneShotMs}); }catch(e){ diagLog('timerRegErr',{err:(''+e).slice(0,120)}); }
+    try{ N.updatePreset(presetTargetId, label, args[0], args[1], args[2]); }
+    catch(e){ N.updatePreset(presetTargetId, label, args[0], args[1]); }
+    try{ let ok=false; if (N.addTimerForPreset) ok=addTimerForPresetCompat(presetTargetId, oneShotMs, args[2]); if (!ok && oneShotMs && N.addTimer) addTimerCompat(oneShotMs, args[2]); diagLog('timerRegOk',{ms:oneShotMs}); }catch(e){ diagLog('timerRegErr',{err:(''+e).slice(0,120)}); }
     const osm2=loadOneShots(); if (oneShotMs>0) osm2[presetTargetId]=oneShotMs; else delete osm2[presetTargetId]; saveOneShots(osm2);
   } else {
     if(N)N.deletePreset(presetTarget);
