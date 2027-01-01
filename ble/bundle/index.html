@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 203</div>
+    <div id="menuVer">バンドル 204</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1167,6 +1167,8 @@ function iconGlowCanvas(layers){
 let suppressTapUntil=0;
 document.addEventListener('pointerdown', e=>{ if (Date.now()<suppressTapUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('click', e=>{ if (Date.now()<suppressTapUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('contextmenu', e=>{ if (Date.now()<suppressTapUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('focusin', e=>{ if (Date.now()<suppressTapUntil && e.target && e.target.blur) e.target.blur(); }, true);
 function refreshPresetSel(){
   if (lastPreset<0 || !lastPresetSnap) return;
   const nowSel = presetSnapNow()===lastPresetSnap;
