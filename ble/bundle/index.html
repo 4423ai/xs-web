@@ -226,7 +226,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 178</div>
+    <div id="menuVer">バンドル 179</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1137,7 +1137,7 @@ function renderRemotePresets(){
       const p=S.presets[i];
       const pp=document.createElement('span'); pp.className='pp';
       const rg=document.createElement('span'); rg.className='rg';
-      if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 62%, rgb('+c[0]+','+c[1]+','+c[2]+') 63.5%, rgb('+c[0]+','+c[1]+','+c[2]+') 70%, rgba(0,0,0,0) 71.5%)'; rg.appendChild(glowEl(c, .38, 52, -11)); }
+      if (p.rgbOn){ const c=hsvToRgb(p.hue||0, p.saturation==null?1:p.saturation, Math.max(0.55,(p.rgbValue==null?100:p.rgbValue)/100)); const w=Math.max(0.04, Math.min(1,(p.rgbValue==null?100:p.rgbValue)/100)); const inner=(70-15*w).toFixed(1); rg.style.background='radial-gradient(circle, rgba(0,0,0,0) '+(inner-1.5)+'%, rgb('+c[0]+','+c[1]+','+c[2]+') '+inner+'%, rgb('+c[0]+','+c[1]+','+c[2]+') 70%, rgba(0,0,0,0) 71.5%)'; rg.appendChild(glowEl(c, .38, 52, -11)); }
       else rg.style.background='radial-gradient(circle, rgba(0,0,0,0) 62%, rgba(255,255,255,.22) 63.5%, rgba(255,255,255,.22) 70%, rgba(0,0,0,0) 71.5%)';
       const cr=document.createElement('span'); cr.className='cr';
       if (p.mainOn){ const t=(p.colorTemp||0)/100, bri=(p.brightness||0)/100; const tc=[255+(170-255)*t, 170+(205-170)*t, 80+(255-80)*t]; const f=0.45+0.55*bri; const mc=tc.map(v=>Math.round(v*f)); cr.style.background='rgb('+mc[0]+','+mc[1]+','+mc[2]+')'; cr.appendChild(glowEl(tc.map(Math.round), 0.14+0.30*bri, 40, -13)); }
