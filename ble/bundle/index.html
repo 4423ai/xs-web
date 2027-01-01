@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 185</div>
+    <div id="menuVer">バンドル 186</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1362,10 +1362,10 @@ document.getElementById('paOverwrite').addEventListener('click',()=>{
       const dEl=document.getElementById('timerDate'), tEl=document.getElementById('timerTime');
       oneShotMs=oneShotMsFrom(dEl, tEl);
     }
+    diagLog('saveOneShot',{args:args, te:(document.getElementById('timerTime')||{}).value||'', de:(document.getElementById('timerDate')||{}).value||'', ms:oneShotMs, kv:!!(N&&N.getNote)});
     N.updatePreset(presetTargetId, label, args[0], args[1]);
-    if (N.addTimerForPreset) N.addTimerForPreset(presetTargetId, oneShotMs);
-    else if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false);
-    const osm2=loadOneShots(); if (oneShotMs>0) osm2[presetTargetId]=oneShotMs; else delete osm2[presetTargetId]; saveOneShots(osm2); diagLog('saveOneShot',{args:args, te:(document.getElementById('timerTime')||{}).value||'', de:(document.getElementById('timerDate')||{}).value||'', ms:oneShotMs, kv:!!(N&&N.getNote)});
+    try{ if (N.addTimerForPreset) N.addTimerForPreset(presetTargetId, oneShotMs); else if (oneShotMs && N.addTimer) N.addTimer(oneShotMs, false); diagLog('timerRegOk',{ms:oneShotMs}); }catch(e){ diagLog('timerRegErr',{err:(''+e).slice(0,120)}); }
+    const osm2=loadOneShots(); if (oneShotMs>0) osm2[presetTargetId]=oneShotMs; else delete osm2[presetTargetId]; saveOneShots(osm2);
   } else {
     if(N)N.deletePreset(presetTarget);
     savePresetFlow(label);
