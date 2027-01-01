@@ -230,7 +230,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 195</div>
+    <div id="menuVer">バンドル 196</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -925,7 +925,7 @@ function renderRemote(light){
   const m=centerMode();
   centerBtn.classList.toggle('night', m==='night');
   centerBtn.classList.toggle('off', m==='off');
-  if (!light) renderRemotePresets();
+  if (!light) renderRemotePresets(); else refreshPresetSel();
 }
 // リング操作：回す動き＝色相、内←→外へのスライド＝色の強さ（彩度）。指の動きを「回転」と「半径方向」に分け、
 // 強い方の動きだけを効かせる（回している最中に彩度が勝手に下がったり、スライドで色相がずれたりしないように）。
@@ -1140,6 +1140,12 @@ function iconGlowCanvas(layers){
     ctx.fillStyle=g; ctx.fillRect(0,0,220,220);
   }
   return cv;
+}
+function refreshPresetSel(){
+  if (lastPreset<0 || !lastPresetSnap) return;
+  const nowSel = presetSnapNow()===lastPresetSnap;
+  const has = !!document.querySelector('.r-preset.sel');
+  if (nowSel!==has) renderRemotePresets();
 }
 function renderRemotePresets(){
   rPresets.innerHTML='';
