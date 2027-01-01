@@ -96,14 +96,14 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .timer-add input[type="time"]{ font-size:21px; font-weight:700; letter-spacing:.5px; }
 .timer-add input[type="date"]::-webkit-calendar-picker-indicator, .timer-add input[type="time"]::-webkit-calendar-picker-indicator{ position:absolute; left:0; top:50%; transform:translateY(-50%); margin:0; padding:0; }
 .timer-wd{ display:flex; gap:5px; margin-top:8px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
-.timer-fade{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:13px; color:#cfd3da; }
-.timer-fade select{ background:#1d212e; color:#eef; border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:6px 8px; font-size:13px; }
+.timer-fade{ display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#cfc9bd; flex:0 0 auto; }
+.timer-fade select{ background:rgba(255,255,255,.06); color:#f3ead8; border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:6px 10px; font-size:12.5px; color-scheme:dark; }
 .timer-wd .save-chip{ margin-left:auto; width:auto; height:auto; border-radius:999px; font-size:12.5px; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border:none; padding:8px 12px; font-weight:700; }
 .timer-wd button{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:14px; cursor:pointer; padding:0; }
 .timer-wd button.on{ background:var(--tcbtn, #8a6a45); color:#fff; border-color:transparent; box-shadow:0 3px 10px rgba(0,0,0,.35); }
 .timer-note{ font-size:11.5px; color:#8f8b82; margin:6px 0 0; }
-.timer-add input[type="date"]{ flex:1 1 116px; min-width:0; }
-.timer-add input[type="time"]{ flex:1 1 88px; min-width:0; }
+.timer-add input[type="date"]{ flex:1 1 100px; min-width:0; }
+.timer-add input[type="time"]{ flex:1 1 76px; min-width:0; }
 .timer-add input:disabled{ opacity:.4; }
 .switch.sm{ width:44px; height:26px; }
 .switch.sm .knob{ width:20px; height:20px; }
@@ -227,7 +227,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="calibBtn">カメラで自動調整</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 208</div>
+    <div id="menuVer">バンドル 209</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -277,12 +277,12 @@ header h1{ flex:1; margin-left:8px; }
     <div id="timerList"></div>
     <div class="timer-add">
       <input type="time" id="timerTime">
+      <span class="timer-fade"><span>フェード</span><select id="timerFade"><option value="0">なし</option><option value="5">5分</option><option value="10">10分</option><option value="20">20分</option><option value="30">30分</option></select></span>
       <input type="date" id="timerDate">
     </div>
     <div class="timer-wd" id="timerWd">
       <button data-d="0">日</button><button data-d="1">月</button><button data-d="2">火</button><button data-d="3">水</button><button data-d="4">木</button><button data-d="5">金</button><button data-d="6">土</button>
     </div>
-    <div class="timer-fade"><span>フェード</span><select id="timerFade"><option value="0">なし</option><option value="5">5分</option><option value="10">10分</option><option value="20">20分</option><option value="30">30分</option></select></div>
   </section>
 
   <div id="presetActions" style="display:none">
