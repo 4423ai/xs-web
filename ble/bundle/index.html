@@ -87,7 +87,7 @@ input[type=range]::-moz-range-thumb{ width:17px; height:17px; border-radius:50%;
 .chip.colorchip{ width:28px; height:28px; flex:none; border-radius:50%; border:2px solid rgba(255,255,255,.16); padding:0; transition:transform .12s; }
 .chip.colorchip.sel{ border-color:#fff; transform:scale(1.14); box-shadow:0 0 10px rgba(255,255,255,.35); }
 .timer-add{ display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-top:8px; }
-.timer-add input[type="date"], .timer-add input[type="time"]{ background:rgba(255,255,255,.08); color:#f3ead8; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:6px 7px; font-size:13.5px; color-scheme:dark; }
+.timer-add input[type="date"], .timer-add input[type="time"]{ background:transparent; color:#f3ead8; border:none; border-radius:0; padding:6px 2px; font-size:13.5px; color-scheme:dark; }
 .timer-wd{ display:flex; gap:5px; margin-top:8px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
 .timer-wd .save-chip{ margin-left:auto; width:auto; height:auto; border-radius:999px; font-size:12.5px; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border:none; padding:8px 12px; font-weight:700; }
 .timer-wd button{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#cfc9bd; font-size:14px; cursor:pointer; padding:0; }
@@ -220,7 +220,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 160</div>
+    <div id="menuVer">バンドル 161</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
