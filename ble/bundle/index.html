@@ -227,7 +227,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 181</div>
+    <div id="menuVer">バンドル 182</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -600,6 +600,7 @@ document.querySelectorAll('.sbtn').forEach(btn=>{
 const menu=document.getElementById('menu');
 document.getElementById('menuBtn').addEventListener('click',()=>{ menu.style.display=menu.style.display==='block'?'none':'block'; });
 document.getElementById('addPresetBtn').addEventListener('click',()=>openDetail('new'));
+function renderAddBtn(){ const b=document.getElementById('addPresetBtn'); if(!b) return; const full=S.presets.length>=8; b.style.opacity=full?'.32':'1'; b.style.pointerEvents=full?'none':'auto'; }
 document.getElementById('pairOne').addEventListener('click',()=>{ menu.style.display='none'; if(N)N.pairing(); toast('ペアリング送信'); });
 document.getElementById('appUpdateBtn').addEventListener('click',()=>{ menu.style.display='none'; if(N&&N.checkAppUpdate)N.checkAppUpdate(); else toast('この機能は新しいアプリで使えます'); });
 document.getElementById('diagShareBtn').addEventListener('click',()=>{ menu.style.display='none'; if(N&&N.shareDiag)N.shareDiag(diagPayload()); else toast('この機能は新しいアプリで使えます'); });
@@ -1153,6 +1154,7 @@ function renderRemotePresets(){
     }
     rPresets.appendChild(d);
   }
+  renderAddBtn();
 }
 // 詳細設定の開閉
 const presetActions=document.getElementById('presetActions'), presetNameInput=document.getElementById('presetNameInput'), detailTitle=document.getElementById('detailTitle');
