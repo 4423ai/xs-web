@@ -226,11 +226,10 @@ header h1{ flex:1; margin-left:8px; }
     <button id="rawToggle">色補正をオフにする</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 172</div>
+    <div id="menuVer">バンドル 173</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
-    <div class="r-lines"><i class="a"></i><i class="b"></i></div>
     <div class="r-pm plus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#f3ead8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
     <div class="r-pm minus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h14" stroke="#f3ead8" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
     <div class="r-dot warm" id="dotWarm"><i></i></div>
@@ -1170,7 +1169,7 @@ function autoFillTimerDate(){
 (function(){ const tt=document.getElementById('timerTime'); if (!tt) return;
   window.__onTimePicked=function(v){ if (!v) return; diagLog('picked',{v:v}); tt.value=v; tt.dispatchEvent(new Event('input')); tt.dispatchEvent(new Event('change')); };
   window.__onTimePickerFailed=function(){ tt.readOnly=false; };
-  if (N && N.showTimePicker){ tt.readOnly=true; tt.addEventListener('click', ()=>{ const pr=(tt.value||'').split(':'); const hh=pr.length? (parseInt(pr[0],10)||0):7; const mm=pr.length>1? (parseInt(pr[1],10)||0):45; try{ N.showTimePicker(hh, mm); }catch(e){ tt.readOnly=false; } }); }
+  if (N && N.showTimePicker){ tt.readOnly=true; tt.addEventListener('click', ()=>{ const pr=(tt.value||'').split(':'); const now=new Date(); const hh=pr.length&&pr[0]!==''? (parseInt(pr[0],10)||0):now.getHours(); const mm=pr.length>1&&pr[1]!==''? (parseInt(pr[1],10)||0):now.getMinutes(); try{ N.showTimePicker(hh, mm); }catch(e){ tt.readOnly=false; } }); }
 })();
 // 単発タイマーはプリセット本体に残らないため、保存した日時を控えておき、開き直したときに復元する
 function loadOneShots(){ try{ if (N && N.getNote){ const raw=N.getNote('bleOneShots'); return raw? JSON.parse(raw): {}; } }catch(e){} try{ return JSON.parse(localStorage.getItem('bleOneShots')||'{}'); }catch(e){ return {}; } }
