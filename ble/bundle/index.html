@@ -194,7 +194,7 @@ html,body{ overflow-x:hidden; }
 header h1{ flex:1; margin-left:8px; }
 #presetNameInput{ display:block; width:100%; box-sizing:border-box; margin:0 0 9px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:8px 11px; color:#fff; font-size:16px; font-weight:700; -webkit-tap-highlight-color:transparent; }
 #presetNameInput:focus{ outline:none; border-color:var(--tcbtn,#ffd8a8); box-shadow:0 0 12px var(--tcbtn,rgba(255,216,168,.55)); }
-#presetActions{ background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:10px 12px 12px; }
+#presetActions{ position:relative; z-index:5; transform:translateY(calc(-1 * var(--kbh,0px))); transition:transform .18s ease; background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:10px 12px 12px; }
 .pa-row{ display:flex; gap:8px; justify-content:space-between; }
 .pa-row button{ flex:none; padding:10px 26px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#eef; }
 #paOverwrite{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:#fff; }
@@ -228,7 +228,7 @@ header h1{ flex:1; margin-left:8px; }
     <button id="calibBtn">カメラで自動調整</button>
     <button id="appUpdateBtn">アプリの更新を確認</button>
     <button id="diagShareBtn">デバッグ情報を共有</button>
-    <div id="menuVer">バンドル 218</div>
+    <div id="menuVer">バンドル 219</div>
   </div>
   <div class="r-stage" id="rStage">
     <div class="r-halo" id="rHalo"></div><div class="r-glow" id="rGlow"></div><div class="r-line" id="rLine"></div><div id="rSwell"></div><canvas id="rBump"></canvas><div id="rShield"></div><div id="rVeil"></div><div id="rTempGlow"></div>
@@ -1251,6 +1251,8 @@ function renderRemotePresets(){
 // 詳細設定の開閉
 const presetActions=document.getElementById('presetActions'), presetNameInput=document.getElementById('presetNameInput'), detailTitle=document.getElementById('detailTitle');
 presetNameInput.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); presetNameInput.blur(); } });
+/* キーボードで名前欄が隠れないよう、見える高さの変化を --kbh に反映する */
+if (window.visualViewport){ const kbFix=()=>{ const vv=window.visualViewport; const kb=Math.max(0, window.innerHeight - vv.height - vv.offsetTop); document.documentElement.style.setProperty('--kbh', kb+'px'); }; window.visualViewport.addEventListener('resize', kbFix); window.visualViewport.addEventListener('scroll', kbFix); }
 const timerOnOff=document.getElementById('timerOnOff');
 let presetTimerEnabled=true, timerFormEnabled=true, timerCardEditing=false;
 let preEditSnapshot=null, detailSaved=false;
